@@ -8,18 +8,19 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
 header{background:#173d2b;color:white;padding:18px;text-align:center}
-header img{width:85px;height:85px;object-fit:contain;border-radius:50%;background:white;cursor:pointer;transition:transform .12s}
-header img:active,.cover img:active,.item img:active{transform:scale(.97)}
-header h1{margin:8px 0}
+header h1{margin:0 0 6px}
+header p{margin:0}
 main{max-width:950px;margin:auto;padding:16px}
 .cover{background:white;border-radius:15px;overflow:hidden;margin-bottom:20px;box-shadow:0 2px 9px #0001}
 .cover img{width:100%;max-height:300px;object-fit:cover;display:block;cursor:pointer;transition:transform .12s}
-.cover div{padding:15px}
+.cover img:active,.item img:active{transform:scale(.97)}
+.cover-body{padding:15px}
 .menu-badge{display:inline-block;margin-top:6px;background:#173d2b;color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;cursor:pointer}
 h2{color:#173d2b}
-#menuPanel{display:none;margin-top:10px;animation:fadeIn .2s ease}
+#menuPanel{display:none;padding:0 15px 18px;border-top:1px solid #eee;animation:fadeIn .2s ease}
 #menuPanel.open{display:block}
-.menu-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#menuPanel:not(.open){display:none !important}
+.menu-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 0 12px}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
 .item,.cart{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 9px #0001}
 .item img{width:100%;height:175px;object-fit:cover;display:block;cursor:pointer;transition:transform .12s}
@@ -40,7 +41,6 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 <body>
 
 <header>
-<img src="logo.jpg" alt="شعار العرّاب" onclick="openMenu(true)">
 <h1>دليل البلد</h1>
 <p>اطلب من مطاعم بلدك بسهولة</p>
 </header>
@@ -48,14 +48,13 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 <main>
 <section class="cover">
 <img src="ad.jpg" alt="إعلان شاورما العرّاب — اضغط لفتح المنيو" onclick="toggleMenu()">
-<div>
+<div class="cover-body">
 <h2>شاورما العرّاب</h2>
 <p>إنخل – شرق مفترق سليمة بـ200 متر</p>
 <p>للطلب والاستفسار: 0994693968</p>
 <p>التوصيل من خلال المطعم</p>
 <span class="menu-badge" id="menuStatus" onclick="toggleMenu()">اضغط على الصورة لفتح المنيو</span>
 </div>
-</section>
 
 <section id="menuPanel" aria-hidden="true">
 <div class="menu-top">
@@ -63,6 +62,7 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 <button type="button" class="btn-secondary" onclick="toggleMenu()">إخفاء المنيو</button>
 </div>
 <div class="menu" id="menu"></div>
+</section>
 </section>
 
 <section class="cart" id="cartSection">
@@ -125,14 +125,6 @@ function setMenuState(isOpen){
 menuPanel.classList.toggle("open",isOpen);
 menuPanel.setAttribute("aria-hidden",String(!isOpen));
 menuStatus.textContent=isOpen?"المنيو مفتوح — اضغط لإغلاقه":"اضغط على الصورة لفتح المنيو";
-if(isOpen){
-menuPanel.scrollIntoView({behavior:"smooth",block:"start"});
-}
-}
-
-function openMenu(forceOpen){
-const nextState=typeof forceOpen==="boolean"?forceOpen:true;
-setMenuState(nextState);
 }
 
 function toggleMenu(){
