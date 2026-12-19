@@ -72,6 +72,7 @@
       font-size: 14px;
     }
 
+    /* نافذة المنيو */
     .menu-modal {
       display: none;
       position: fixed;
@@ -114,6 +115,7 @@
 </head>
 <body>
 
+  <!-- بطاقة المطعم: الضغط على الصورة يفتح المنيو مباشرة -->
   <article class="restaurant-card">
     <button
       type="button"
@@ -131,6 +133,7 @@
     </div>
   </article>
 
+  <!-- نافذة المنيو -->
   <div id="menuModal" class="menu-modal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
     <div class="menu-sheet">
       <div class="menu-header">
@@ -156,4 +159,39 @@
     const modal = document.getElementById('menuModal');
     const menuTitle = document.getElementById('menuTitle');
     const menuItems = document.getElementById('menuItems');
-    const closeMenuBtn = document.getElementById
+    const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+    function openMenu(restaurantId) {
+      const menu = MENUS[restaurantId];
+      if (!menu) return;
+
+      menuTitle.textContent = menu.title;
+      menuItems.innerHTML = menu.items
+        .map(
+          (item) => `
+            <div class="menu-item">
+              <span>${item.name}</span>
+              <strong>${item.price}</strong>
+            </div>
+          `
+        )
+        .join('');
+
+      modal.classList.add('open');
+    }
+
+    function closeMenu() {
+      modal.classList.remove('open');
+    }
+
+    document.querySelectorAll('.restaurant-cover-btn').forEach((btn) => {
+      btn.addEventListener('click', () => openMenu(btn.dataset.restaurant));
+    });
+
+    closeMenuBtn.addEventListener('click', closeMenu);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeMenu();
+    });
+  </script>
+</body>
+</html>
