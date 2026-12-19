@@ -1,280 +1,159 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دليل البلد | مطاعم إنخل</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
-header{background:#173d2b;color:#fff;padding:18px;text-align:center}
-header img{width:80px;height:80px;object-fit:contain;border-radius:50%;background:#fff}
-header h1{margin:8px 0 4px}
-main{max-width:980px;margin:auto;padding:16px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.toolbar input,.toolbar select{flex:1;min-width:180px;padding:10px 12px;border:1px solid #ccc;border-radius:8px;background:#fff;font:inherit}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.card,.cart,.cover{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 9px #0001}
-.card img,.cover img{width:100%;height:175px;object-fit:cover}
-.card-body,.cover-body{padding:14px}
-.meta{color:#526b58;font-size:13px;margin:4px 0}
-.price{color:#526b58;font-weight:bold;margin:6px 0}
-button{border:0;background:#e9782d;color:#fff;padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}
-button.secondary{background:#173d2b}
-button.danger{background:#b83227;padding:6px 10px;font-size:13px}
-.cover{margin-bottom:18px}
-.cover img{max-height:290px}
-.cart{padding:16px;margin-top:24px}
-.cart-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #eee}
-.qty-controls{display:flex;align-items:center;gap:6px}
-form input,form textarea,form select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font:inherit}
-.note{background:#fff3dc;padding:12px;border-radius:9px;font-size:13px;line-height:1.8;margin-top:12px}
-.hidden{display:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل البلد — شاورما العراب</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f5f5f5;
+      color: #1c1917;
+    }
+
+    .restaurant-card {
+      max-width: 440px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .restaurant-cover-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      position: relative;
+      text-align: right;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.12s ease;
+    }
+
+    .restaurant-cover-btn:active {
+      transform: scale(0.98);
+    }
+
+    .restaurant-cover-btn img {
+      display: block;
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+    }
+
+    .cover-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .restaurant-info {
+      padding: 14px 16px;
+    }
+
+    .restaurant-info h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    .restaurant-info p {
+      margin: 0;
+      color: #57534e;
+      font-size: 14px;
+    }
+
+    .menu-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .menu-modal.open {
+      display: flex;
+    }
+
+    .menu-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 18px;
+    }
+
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .menu-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #ececec;
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <img id="headerLogo" src="logo.jpg" alt="دليل البلد">
-  <h1>دليل البلد</h1>
-  <p>مطاعم إنخل — اختر المطعم واطلب بسهولة</p>
-</header>
+  <article class="restaurant-card">
+    <button
+      type="button"
+      class="restaurant-cover-btn"
+      data-restaurant="shawarma-al-arrab"
+      aria-label="افتح منيو شاورما العراب"
+    >
+      <img src="./shawarma.jpg" alt="شاورما العراب" />
+      <span class="cover-hint">اضغط على الصورة لفتح المنيو</span>
+    </button>
 
-<main>
-  <!-- شاشة قائمة المطاعم -->
-  <section id="restaurantsView">
-    <div class="toolbar">
-      <input id="searchInput" type="search" placeholder="ابحث عن مطعم في إنخل...">
-      <select id="categoryFilter">
-        <option value="all">كل التصنيفات</option>
-        <option value="مشاوي وشاورما">مشاوي وشاورما</option>
-        <option value="وجبات سريعة">وجبات سريعة</option>
-      </select>
+    <div class="restaurant-info">
+      <h2>شاورما العراب</h2>
+      <p>إنخل — شاورما، كريسبي، بطاطا</p>
     </div>
-    <div class="grid" id="restaurantsGrid"></div>
-  </section>
+  </article>
 
-  <!-- شاشة المطعم والمنيو -->
-  <section id="menuView" class="hidden">
-    <div style="margin-bottom:12px">
-      <button class="secondary" onclick="backToRestaurants()">← العودة إلى قائمة المطاعم</button>
-    </div>
-    <div class="cover" id="restaurantCover"></div>
-    <h2 style="color:#173d2b">قائمة الطعام</h2>
-    <div class="grid" id="menuGrid"></div>
-  </section>
-
-  <!-- السلة والطلب -->
-  <section class="cart">
-    <h2 style="color:#173d2b;margin-top:0">سلة الطلب</h2>
-    <div id="cartItems">السلة فارغة حالياً.</div>
-    <h3 id="cartTotal">المجموع: 0 ل.س قديمة</h3>
-
-    <form id="orderForm">
-      <input required id="customerName" placeholder="اسم الزبون">
-      <input required id="customerPhone" type="tel" placeholder="رقم الهاتف">
-      <textarea required id="customerAddress" placeholder="العنوان بالتفصيل"></textarea>
-      <select id="paymentMethod">
-        <option value="الدفع نقداً عند الاستلام">الدفع نقداً عند الاستلام</option>
-        <option value="الدفع الإلكتروني (غير مفعّل)">الدفع الإلكتروني (غير مفعّل)</option>
-      </select>
-      <button type="submit">إرسال الطلب عبر واتساب للمطعم</button>
-    </form>
-
-    <div class="note">
-      الأسعار بالليرة السورية القديمة وتحتاج إلى تأكيد المطعم قبل الإطلاق الفعلي.
-    </div>
-  </section>
-</main>
-
-<script>
-const FALLBACK_IMG = "logo.jpg";
-
-const RESTAURANTS = [
-  {
-    id: "arrab",
-    name: "شاورما العرّاب",
-    category: "مشاوي وشاورما",
-    address: "إنخل – شرق مفترق سليمة بـ200 متر",
-    phone: "0994693968",
-    whatsapp: "963994693968",
-    deliveryNote: "التوصيل من خلال المطعم",
-    logo: "logo.jpg",
-    cover: "ad.jpg",
-    menu: [
-      { id: "shawarma", name: "وجبة شاورما", price: 25000, img: "shawarma.jpg" },
-      { id: "grill-fries", name: "مشوي مع بطاطا", price: 75000, img: "grill-fries.jpg" },
-      { id: "crispy", name: "وجبة كريسبي", price: 45000, img: "crispy.jpg" },
-      { id: "grill-rice", name: "مشوي مع رز", price: 80000, img: "grill-rice.jpg" },
-      { id: "mandi", name: "المندي", price: 120000, img: "mandi.jpg" },
-      { id: "broasted", name: "البروستد", price: 90000, img: "broasted.jpg" },
-      { id: "crispy-sandwich", name: "سندويشة كريسبي", price: 20000, img: "crispy-sandwich.jpg" },
-      { id: "shawarma-lg", name: "شاورما كبيرة", price: 10000, img: "logo.jpg" },
-      { id: "potato-sandwich", name: "سندويشة البطاطا", price: 10000, img: "logo.jpg" }
-    ]
-  }
-];
-
-let currentRestaurantId = RESTAURANTS[0].id;
-const cart = {}; // { "restaurantId:itemId": { restaurant, item, qty } }
-
-function handleImgError(img) {
-  if (img.dataset.fallbackApplied) return;
-  img.dataset.fallbackApplied = "1";
-  img.src = FALLBACK_IMG;
-}
-
-function renderRestaurants() {
-  const q = document.getElementById("searchInput").value.trim().toLowerCase();
-  const cat = document.getElementById("categoryFilter").value;
-  const grid = document.getElementById("restaurantsGrid");
-
-  const filtered = RESTAURANTS.filter(r => {
-    const matchName = r.name.toLowerCase().includes(q) || r.address.toLowerCase().includes(q);
-    const matchCat = cat === "all" || r.category === cat;
-    return matchName && matchCat;
-  });
-
-  grid.innerHTML = filtered.map(r => `
-    <article class="card">
-      <img src="${r.cover}" alt="${r.name}" onerror="handleImgError(this)">
-      <div class="card-body">
-        <h3>${r.name}</h3>
-        <div class="meta">${r.category} • ${r.address}</div>
-        <button onclick="openRestaurant('${r.id}')">عرض المنيو</button>
+  <div id="menuModal" class="menu-modal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="menu-sheet">
+      <div class="menu-header">
+        <h3 id="menuTitle" style="margin: 0;">المنيو</h3>
+        <button type="button" id="closeMenuBtn">إغلاق</button>
       </div>
-    </article>
-  `).join("") || "<p>لا توجد مطاعم مطابقة للبحث.</p>";
-}
-
-function openRestaurant(id) {
-  currentRestaurantId = id;
-  const r = RESTAURANTS.find(x => x.id === id);
-  if (!r) return;
-
-  document.getElementById("headerLogo").src = r.logo || FALLBACK_IMG;
-  document.getElementById("restaurantsView").classList.add("hidden");
-  document.getElementById("menuView").classList.remove("hidden");
-
-  document.getElementById("restaurantCover").innerHTML = `
-    <img src="${r.cover}" alt="${r.name}" onerror="handleImgError(this)">
-    <div class="cover-body">
-      <h2>${r.name}</h2>
-      <p>${r.address}</p>
-      <p>للطلب والاستفسار: ${r.phone}</p>
-      <p>${r.deliveryNote}</p>
+      <div id="menuItems"></div>
     </div>
-  `;
+  </div>
 
-  document.getElementById("menuGrid").innerHTML = r.menu.map(item => `
-    <article class="card">
-      <img src="${item.img}" alt="${item.name}" onerror="handleImgError(this)">
-      <div class="card-body">
-        <h3>${item.name}</h3>
-        <div class="price">${item.price.toLocaleString("en-US")} ل.س قديمة</div>
-        <button onclick="addToCart('${r.id}','${item.id}')">أضف للسلة</button>
-      </div>
-    </article>
-  `).join("");
-}
+  <script>
+    const MENUS = {
+      'shawarma-al-arrab': {
+        title: 'منيو شاورما العراب',
+        items: [
+          { name: 'سندويش شاورما عربي', price: '—' },
+          { name: 'وجبة شاورما دبل', price: '—' },
+          { name: 'سندويش كريسبي', price: '—' }
+        ]
+      }
+    };
 
-function backToRestaurants() {
-  document.getElementById("menuView").classList.add("hidden");
-  document.getElementById("restaurantsView").classList.remove("hidden");
-  document.getElementById("headerLogo").src = FALLBACK_IMG;
-}
-
-function addToCart(restaurantId, itemId) {
-  const r = RESTAURANTS.find(x => x.id === restaurantId);
-  const item = r?.menu.find(m => m.id === itemId);
-  if (!r || !item) return;
-
-  const key = `${restaurantId}:${itemId}`;
-  if (!cart[key]) cart[key] = { restaurant: r, item, qty: 0 };
-  cart[key].qty += 1;
-  renderCart();
-}
-
-function changeQty(key, delta) {
-  if (!cart[key]) return;
-  cart[key].qty += delta;
-  if (cart[key].qty <= 0) delete cart[key];
-  renderCart();
-}
-
-function renderCart() {
-  const container = document.getElementById("cartItems");
-  const keys = Object.keys(cart);
-  let total = 0;
-
-  if (!keys.length) {
-    container.textContent = "السلة فارغة حالياً.";
-  } else {
-    container.innerHTML = keys.map(key => {
-      const { restaurant, item, qty } = cart[key];
-      const lineTotal = item.price * qty;
-      total += lineTotal;
-      return `
-        <div class="cart-row">
-          <div>
-            <strong>${item.name}</strong>
-            <div class="meta">${restaurant.name} — ${lineTotal.toLocaleString("en-US")} ل.س قديمة</div>
-          </div>
-          <div class="qty-controls">
-            <button type="button" onclick="changeQty('${key}', -1)">-</button>
-            <span>${qty}</span>
-            <button type="button" onclick="changeQty('${key}', 1)">+</button>
-            <button type="button" class="danger" onclick="delete cart['${key}'];renderCart()">حذف</button>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  document.getElementById("cartTotal").textContent =
-    "المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة";
-}
-
-document.getElementById("orderForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const keys = Object.keys(cart);
-  if (!keys.length) {
-    alert("أضف صنفاً واحداً على الأقل إلى السلة.");
-    return;
-  }
-
-  const name = document.getElementById("customerName").value.trim();
-  const phone = document.getElementById("customerPhone").value.trim();
-  const address = document.getElementById("customerAddress").value.trim();
-  const payment = document.getElementById("paymentMethod").value;
-
-  const targetRestaurant = cart[keys[0]].restaurant;
-  let total = 0;
-  const lines = keys.map(key => {
-    const { item, qty } = cart[key];
-    total += item.price * qty;
-    return `- ${item.name} × ${qty} (${(item.price * qty).toLocaleString("en-US")} ل.س)`;
-  });
-
-  const message = [
-    `طلب جديد من دليل البلد (${targetRestaurant.name})`,
-    ...lines,
-    `المجموع: ${total.toLocaleString("en-US")} ل.س قديمة`,
-    `الاسم: ${name}`,
-    `الهاتف: ${phone}`,
-    `العنوان: ${address}`,
-    `الدفع: ${payment}`
-  ].join("\n");
-
-  const url = `https://wa.me/${targetRestaurant.whatsapp}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank", "noopener");
-});
-
-document.getElementById("searchInput").addEventListener("input", renderRestaurants);
-document.getElementById("categoryFilter").addEventListener("change", renderRestaurants);
-
-renderRestaurants();
-renderCart();
-</script>
-</body>
-</html>
+    const modal = document.getElementById('menuModal');
+    const menuTitle = document.getElementById('menuTitle');
+    const menuItems = document.getElementById('menuItems');
+    const closeMenuBtn = document.getElementById
