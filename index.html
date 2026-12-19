@@ -1,197 +1,155 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دليل البلد — شاورما العراب</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      margin: 0;
-      padding: 16px;
-      background: #f5f5f5;
-      color: #1c1917;
-    }
-
-    .restaurant-card {
-      max-width: 440px;
-      margin: 0 auto;
-      background: #ffffff;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-    }
-
-    .restaurant-cover-btn {
-      display: block;
-      width: 100%;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      cursor: pointer;
-      position: relative;
-      text-align: right;
-      -webkit-tap-highlight-color: transparent;
-      transition: transform 0.12s ease;
-    }
-
-    .restaurant-cover-btn:active {
-      transform: scale(0.98);
-    }
-
-    .restaurant-cover-btn img {
-      display: block;
-      width: 100%;
-      height: 230px;
-      object-fit: cover;
-    }
-
-    .cover-hint {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      background: rgba(0, 0, 0, 0.72);
-      color: #fff;
-      font-size: 13px;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
-
-    .restaurant-info {
-      padding: 14px 16px;
-    }
-
-    .restaurant-info h2 {
-      margin: 0 0 4px;
-      font-size: 20px;
-    }
-
-    .restaurant-info p {
-      margin: 0;
-      color: #57534e;
-      font-size: 14px;
-    }
-
-    /* نافذة المنيو */
-    .menu-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 999;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .menu-modal.open {
-      display: flex;
-    }
-
-    .menu-sheet {
-      width: 100%;
-      max-width: 480px;
-      max-height: 82vh;
-      overflow-y: auto;
-      background: #fff;
-      border-radius: 20px 20px 0 0;
-      padding: 18px;
-    }
-
-    .menu-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .menu-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #ececec;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل البلد | شاورما العرّاب</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
+header{background:#173d2b;color:white;padding:18px;text-align:center}
+header img{width:85px;height:85px;object-fit:contain;border-radius:50%;background:white;cursor:pointer;transition:transform .12s}
+header img:active,.cover img:active,.item img:active{transform:scale(.97)}
+header h1{margin:8px 0}
+main{max-width:950px;margin:auto;padding:16px}
+.cover{background:white;border-radius:15px;overflow:hidden;margin-bottom:20px;box-shadow:0 2px 9px #0001}
+.cover img{width:100%;max-height:300px;object-fit:cover;display:block;cursor:pointer;transition:transform .12s}
+.cover div{padding:15px}
+h2{color:#173d2b}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.item,.cart{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 9px #0001}
+.item img{width:100%;height:175px;object-fit:cover;display:block;cursor:pointer;transition:transform .12s}
+.item-content{padding:12px}
+.item h3{margin:5px 0}
+.price{color:#526b58;font-weight:bold}
+button{border:0;background:#e9782d;color:white;padding:10px 15px;border-radius:8px;cursor:pointer}
+.cart{padding:16px;margin-top:25px}
+.cart-row{display:flex;justify-content:space-between;align-items:center;padding:9px;border-bottom:1px solid #eee}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font:inherit}
+.note{background:#fff3dc;padding:12px;border-radius:9px;font-size:13px;line-height:1.8}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d2b;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+</style>
 </head>
 <body>
 
-  <!-- بطاقة المطعم: الضغط على الصورة يفتح المنيو مباشرة -->
-  <article class="restaurant-card">
-    <button
-      type="button"
-      class="restaurant-cover-btn"
-      data-restaurant="shawarma-al-arrab"
-      aria-label="افتح منيو شاورما العراب"
-    >
-      <img src="./shawarma.jpg" alt="شاورما العراب" />
-      <span class="cover-hint">اضغط على الصورة لفتح المنيو</span>
-    </button>
+<header>
+<img src="logo.jpg" alt="شعار العرّاب" onclick="jumpToMenu()">
+<h1>دليل البلد</h1>
+<p>اطلب من مطاعم بلدك بسهولة</p>
+</header>
 
-    <div class="restaurant-info">
-      <h2>شاورما العراب</h2>
-      <p>إنخل — شاورما، كريسبي، بطاطا</p>
-    </div>
-  </article>
+<main>
+<section class="cover">
+<img src="ad.jpg" alt="إعلان شاورما العرّاب — اضغط لفتح المنيو" onclick="jumpToMenu()">
+<div>
+<h2>شاورما العرّاب</h2>
+<p>إنخل – شرق مفترق سليمة بـ200 متر</p>
+<p>للطلب والاستفسار: 0994693968</p>
+<p>التوصيل من خلال المطعم</p>
+</div>
+</section>
 
-  <!-- نافذة المنيو -->
-  <div id="menuModal" class="menu-modal" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-    <div class="menu-sheet">
-      <div class="menu-header">
-        <h3 id="menuTitle" style="margin: 0;">المنيو</h3>
-        <button type="button" id="closeMenuBtn">إغلاق</button>
-      </div>
-      <div id="menuItems"></div>
-    </div>
-  </div>
+<h2 id="menuHeading">قائمة الطعام</h2>
+<div class="menu" id="menu"></div>
 
-  <script>
-    const MENUS = {
-      'shawarma-al-arrab': {
-        title: 'منيو شاورما العراب',
-        items: [
-          { name: 'سندويش شاورما عربي', price: '—' },
-          { name: 'وجبة شاورما دبل', price: '—' },
-          { name: 'سندويش كريسبي', price: '—' }
-        ]
-      }
-    };
+<section class="cart" id="cartSection">
+<h2>سلة الطلب</h2>
+<div id="cart">السلة فارغة حالياً.</div>
+<h3 id="total">المجموع: 0 ل.س قديمة</h3>
 
-    const modal = document.getElementById('menuModal');
-    const menuTitle = document.getElementById('menuTitle');
-    const menuItems = document.getElementById('menuItems');
-    const closeMenuBtn = document.getElementById('closeMenuBtn');
+<h2>معلومات الزبون</h2>
+<form onsubmit="event.preventDefault();alert('هذا نموذج تجريبي، لم يتم إرسال الطلب للمطعم.');">
+<input required placeholder="اسم الزبون">
+<input required type="tel" placeholder="رقم الهاتف">
+<textarea required placeholder="العنوان بالتفصيل"></textarea>
+<select>
+<option>الدفع نقداً عند الاستلام</option>
+<option>الدفع الإلكتروني (غير مفعّل)</option>
+</select>
+<button type="submit">تجربة تأكيد الطلب</button>
+</form>
 
-    function openMenu(restaurantId) {
-      const menu = MENUS[restaurantId];
-      if (!menu) return;
+<p class="note">
+هذه نسخة تجريبية فقط. لا يتم إرسال الطلبات إلى المطعم ولا تنفيذ أي عملية دفع.
+الأسعار بالليرة السورية القديمة وتحتاج إلى تأكيد المطعم قبل الإطلاق.
+</p>
+</section>
+</main>
 
-      menuTitle.textContent = menu.title;
-      menuItems.innerHTML = menu.items
-        .map(
-          (item) => `
-            <div class="menu-item">
-              <span>${item.name}</span>
-              <strong>${item.price}</strong>
-            </div>
-          `
-        )
-        .join('');
+<div class="toast" id="toast"></div>
 
-      modal.classList.add('open');
-    }
+<script>
+const products=[
+["وجبة شاورما",25000,"shawarma.jpg"],
+["مشوي مع بطاطا",75000,"grill-fries.jpg"],
+["وجبة كريسبي",45000,"crispy.jpg"],
+["مشوي مع رز",80000,"grill-rice.jpg"],
+["المندي",120000,"mandi.jpg"],
+["البروستد",90000,"broasted.jpg"],
+["سندويشة كريسبي",20000,"crispy-sandwich.jpg"],
+["شاورما كبيرة",10000,"logo.jpg"],
+["سندويشة البطاطا",10000,"logo.jpg"]
+];
 
-    function closeMenu() {
-      modal.classList.remove('open');
-    }
+const basket={};
+const menu=document.getElementById("menu");
 
-    document.querySelectorAll('.restaurant-cover-btn').forEach((btn) => {
-      btn.addEventListener('click', () => openMenu(btn.dataset.restaurant));
-    });
+products.forEach((p,i)=>{
+menu.innerHTML+=`
+<article class="item">
+<img src="${p[2]}" alt="${p[0]}" onclick="add(${i},true)">
+<div class="item-content">
+<h3>${p[0]}</h3>
+<p class="price">${p[1].toLocaleString("en-US")} ل.س قديمة</p>
+<button onclick="add(${i},false)">أضف للسلة</button>
+</div>
+</article>`;
+});
 
-    closeMenuBtn.addEventListener('click', closeMenu);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeMenu();
-    });
-  </script>
+function jumpToMenu(){
+document.getElementById("menuHeading").scrollIntoView({behavior:"smooth"});
+}
+
+function showToast(msg){
+const t=document.getElementById("toast");
+t.textContent=msg;
+t.classList.add("show");
+clearTimeout(showToast._timer);
+showToast._timer=setTimeout(()=>t.classList.remove("show"),1600);
+}
+
+function add(i,fromImage){
+basket[i]=(basket[i]||0)+1;
+render();
+if(fromImage) showToast("تمت إضافة "+products[i][0]+" إلى السلة");
+}
+
+function removeItem(i){
+basket[i]--;
+if(basket[i]<=0) delete basket[i];
+render();
+}
+
+function render(){
+const cart=document.getElementById("cart");
+const ids=Object.keys(basket);
+let total=0;
+if(!ids.length){
+cart.textContent="السلة فارغة حالياً.";
+}else{
+cart.innerHTML=ids.map(id=>{
+const p=products[id],qty=basket[id];
+total+=p[1]*qty;
+return `<div class="cart-row">
+<span>${p[0]} × ${qty}</span>
+<button onclick="removeItem(${id})">حذف</button>
+</div>`;
+}).join("");
+}
+document.getElementById("total").textContent=
+"المجموع: "+total.toLocaleString("en-US")+" ل.س قديمة";
+}
+</script>
 </body>
 </html>
