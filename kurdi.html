@@ -1,1 +1,145 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سوبر ماركت وفروج وأسماك الكردي | دليل البلد</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
+header{background:#173d2b;color:#fff;padding:18px;text-align:center}
+header h1{margin:0 0 6px}
+header p{margin:0;font-size:14px;opacity:.92}
+main{max-width:950px;margin:auto;padding:16px}
+.page-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.back-btn{background:#173d2b;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;display:inline-block}
+.back-btn.alt{background:#eef3ef;color:#173d2b}
+.hero{background:#fff;border-radius:15px;padding:16px;box-shadow:0 2px 9px #0001;display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.hero-img{width:200px;height:150px;object-fit:cover;border-radius:12px;flex-shrink:0;background:#eef3ef}
+.hero-body h2{margin:0 0 6px;color:#173d2b;font-size:21px}
+.hero-body p{margin:4px 0;color:#444;font-size:14px;line-height:1.6}
+.badge{display:inline-block;background:#fee2e2;color:#991b1b;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:6px}
+h3.sec-title{color:#173d2b;margin:0 0 12px}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:20px}
+.item{background:#fff;border-radius:13px;padding:14px;box-shadow:0 2px 8px #0001;display:flex;flex-direction:column;gap:8px}
+.item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.item strong{color:#173d2b;font-size:16px}
+.tag{background:#eef3ef;color:#173d2b;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.item p{margin:0;color:#555;font-size:13px;line-height:1.5}
+.item button{margin-top:auto;border:0;background:#173d2b;color:#fff;padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px;font-weight:bold}
+.box{background:#fff;border-radius:15px;padding:18px;box-shadow:0 2px 9px #0001}
+.box h3{margin:0 0 10px;color:#173d2b}
+select,input,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font:inherit}
+button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:12px 16px;border-radius:8px;cursor:pointer;font:inherit;font-weight:bold;margin-top:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d2b;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.show{opacity:1}
+@media (max-width:600px){
+  .hero{flex-direction:column;align-items:stretch}
+  .hero-img{width:100%;height:210px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>دليل البلد</h1>
+  <p>سوبر ماركت وفروج وأسماك الكردي — إنخل</p>
+</header>
+
+<main>
+  <div class="page-bar">
+    <a class="back-btn" href="butcher.html">← اللحومات</a>
+    <a class="back-btn alt" href="index.html">الرئيسية</a>
+  </div>
+
+  <section class="hero">
+    <img class="hero-img" src="kurdi-chicken.jpg" alt="شعار وإعلان الكردي" onerror="this.style.display='none'">
+    <div class="hero-body">
+      <span class="badge">عرض خاص • إنخل</span>
+      <h2>سوبر ماركت وفروج وأسماك الكردي</h2>
+      <p>الموقع: إنخل — غرب البلدية 100 متر</p>
+      <p>عرض الإعلان: سعر الفروج النظامي بـ 30 (يُؤكّد حسب السوق عند الطلب)</p>
+      <p>الأرقام: 0983556590 — 0964730541</p>
+    </div>
+  </section>
+
+  <h3 class="sec-title">الأصناف المتوفرة</h3>
+  <div class="items-grid" id="itemsGrid"></div>
+
+  <section class="box">
+    <h3>إرسال طلب سريع عبر واتساب</h3>
+    <form onsubmit="sendOrder(event)">
+      <select id="lineSelect">
+        <option value="963983556590">واتساب 1 — 0983556590</option>
+        <option value="963964730541">واتساب 2 — 0964730541</option>
+      </select>
+      <input required id="customerName" placeholder="الاسم">
+      <input required id="customerPhone" type="tel" placeholder="رقم الهاتف">
+      <textarea required id="orderItems" rows="4" placeholder="الأصناف والكميات المطلوبة (مثال: فروج نظامي × 2، سفاين 1 كغ)"></textarea>
+      <input id="address" placeholder="العنوان / ملاحظات التوصيل (أو استلام من المحل)">
+      <button type="submit">إرسال الطلب عبر واتساب</button>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const products = [
+  { name: "فروج نظامي كامل", unit: "عرض الإعلان: 30", desc: "فروج طازج جاهز للتنظيف أو الطبخ حسب الطلب." },
+  { name: "فخاذ فروج", unit: "بالكيلو / حسب الطلب", desc: "فخاذ طازجة مناسبة للشواء أو الطبخ." },
+  { name: "سفاين فروج", unit: "بالكيلو / حسب الطلب", desc: "صدور وسفاين صافية للشرحات أو الشاورما." },
+  { name: "جوانح فروج", unit: "بالكيلو / حسب الطلب", desc: "جوانح طازجة للقلي أو التتبيل." },
+  { name: "سودة فروج", unit: "بالكيلو / حسب الطلب", desc: "كبدة وسودة طازجة يومياً." },
+  { name: "سمك طازج", unit: "حسب التوفر اليومي", desc: "تشكيلة سمك طازج (يُستفسر عن النوع والسعر)." },
+  { name: "مواد غذائية وتموينية", unit: "سوبر ماركت", desc: "بيض، زيوت، معلبات، واحتياجات المنزل اليومية." }
+];
+
+const grid = document.getElementById("itemsGrid");
+const orderBox = document.getElementById("orderItems");
+
+grid.innerHTML = products.map(p => `
+  <article class="item">
+    <div class="item-top">
+      <strong>${p.name}</strong>
+      <span class="tag">${p.unit}</span>
+    </div>
+    <p>${p.desc}</p>
+    <button type="button" onclick="addProduct('${p.name.replace(/'/g, "\\'")}')">إضافة للطلب</button>
+  </article>
+`).join("");
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 1500);
+}
+
+function addProduct(name) {
+  const current = orderBox.value.trim();
+  const line = `${name} — الكمية: `;
+  if (!current.includes(name)) {
+    orderBox.value = current ? `${current}\n${line}` : line;
+  }
+  showToast(`تمت إضافة ${name}`);
+  orderBox.focus();
+}
+
+function sendOrder(e) {
+  e.preventDefault();
+  const phone = document.getElementById("lineSelect").value;
+  const text = [
+    "طلب جديد من دليل البلد — سوبر ماركت وفروج وأسماك الكردي",
+    `الاسم: ${document.getElementById("customerName").value.trim()}`,
+    `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
+    `الأصناف:\n${document.getElementById("orderItems").value.trim()}`,
+    `العنوان / ملاحظات: ${document.getElementById("address").value.trim() || "استلام من المحل"}`
+  ].join("\n");
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+}
+</script>
+</body>
+</html>
