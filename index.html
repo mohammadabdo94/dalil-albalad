@@ -18,7 +18,83 @@
       </a>
       <nav class="nav-links" aria-label="التنقل الرئيسي">
         <a class="nav-pill active" href="index.html">الرئيسية</a>
-        <a class="nav-pill" href="kurdi.html">الكردي</a>
-        <a class="nav-pill" href="butcher.html">اللحومات</a>
-        <a class="nav-pill" href="restaurants.html">المطاعم</a>
-        <a class="nav-pill" href="taxi.html">التكسي
+        <a class="nav-pill" href="restaurants.html">مطاعم</a>
+        <a class="nav-pill" href="kurdi.html">سوبر ماركت</a>
+        <a class="nav-pill" href="butcher.html">لحومات</a>
+        <a class="nav-pill" href="taxi.html">تاكسي</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="sec-title" style="margin-top: 22px;">أقسام دليل البلد — إنخل</h1>
+    <section class="items-grid" id="hubGrid"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • إشراف وتنفيذ الجود للإعلان</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=69"></script>
+  <script>
+    const VER = "69";
+    const sections = [
+      {
+        title: "مطاعم",
+        badge: "العرّاب وبانوزو",
+        desc: "قوائم الطعام، سلة الطلب، والطلب المباشر عبر واتساب.",
+        image: "ad.jpg",
+        fallback: "kurdi-chicken.jpg",
+        href: "restaurants.html"
+      },
+      {
+        title: "سوبر ماركت",
+        badge: "الكردي",
+        desc: "فروج، أسماك طازجة، ومواد غذائية وتموينية.",
+        image: "kurdi-chicken.jpg",
+        fallback: "ad.jpg",
+        href: "kurdi.html"
+      },
+      {
+        title: "لحومات",
+        badge: "حسب الطلب",
+        desc: "تجهيز وتقطيع اللحوم الطازجة وتنسيق الطلبات.",
+        image: "kurdi-thighs.jpg",
+        fallback: "kurdi-chicken.jpg",
+        href: "butcher.html"
+      },
+      {
+        title: "تاكسي",
+        badge: "24/7",
+        desc: "حجز ومشاوير داخل إنخل وإلى المحافظات والمعابر.",
+        image: "lafi-taxi.jpg",
+        fallback: "kurdi-chicken.jpg",
+        href: "taxi.html"
+      }
+    ];
+
+    const hub = document.getElementById("hubGrid");
+    hub.innerHTML = sections.map((s) => `
+      <article class="item">
+        <img
+          class="item-img"
+          src="${s.image}?v=${VER}"
+          alt="${s.title}"
+          loading="lazy"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${s.fallback}?v=${VER}';}"
+        >
+        <div class="item-body">
+          <div class="item-top">
+            <strong>${s.title}</strong>
+            <span class="tag">${s.badge}</span>
+          </div>
+          <p>${s.desc}</p>
+          <a class="btn btn-brand" href="${s.href}">دخول القسم</a>
+        </div>
+      </article>
+    `).join("");
+  </script>
+</body>
+</html>
