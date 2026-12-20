@@ -8,8 +8,6 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
 header{background:#173d2b;color:#fff;padding:20px;text-align:center}
-.brand{display:inline-flex;align-items:center;gap:12px}
-.brand img{width:56px;height:56px;object-fit:cover;border-radius:12px;background:#fff}
 header h1{margin:0;font-size:24px}
 header p{margin:4px 0 0;font-size:14px;opacity:.92}
 main{max-width:980px;margin:auto;padding:18px}
@@ -25,34 +23,29 @@ main{max-width:980px;margin:auto;padding:18px}
 </head>
 <body>
 <header>
-  <div class="brand">
-    <img src="logo.jpg" alt="شعار دليل البلد" onerror="this.style.display='none'">
-    <div>
-      <h1>دليل البلد</h1>
-      <p>خدمات ومتاجر إنخل</p>
-    </div>
-  </div>
+  <h1>دليل البلد</h1>
+  <p>خدمات ومتاجر إنخل</p>
 </header>
 <main>
   <input id="q" class="search-input" type="search" placeholder="ابحث عن قسم...">
   <div class="grid" id="grid">
     <a class="card" href="restaurants.html">
-      <img class="card-logo" src="logo-restaurants.png" alt="لوجو المطاعم" onerror="this.src='logo.jpg'">
+      <img class="card-logo" src="logo-restaurants.png" alt="لوجو المطاعم" onerror="this.style.display='none'">
       <div class="card-title">المطاعم</div>
       <span>شاورما، مشاوي، وجبات</span>
     </a>
     <a class="card" href="supermarket.html">
-      <img class="card-logo" src="logo-supermarket.webp" alt="لوجو السوبر ماركت" onerror="this.src='logo.jpg'">
+      <img class="card-logo" src="logo-supermarket.webp" alt="لوجو السوبر ماركت" onerror="this.style.display='none'">
       <div class="card-title">السوبر ماركت</div>
       <span>مواد غذائية وتموينية</span>
     </a>
     <a class="card" href="taxi.html">
-      <img class="card-logo" src="logo-taxi.png" alt="لوجو تاكسي طلب" onerror="this.src='logo.jpg'">
+      <img class="card-logo" src="logo-taxi.png" alt="لوجو تاكسي طلب" onerror="this.style.display='none'">
       <div class="card-title">تاكسي طلب</div>
       <span>توصيل وتنقل داخل وخارج إنخل</span>
     </a>
     <a class="card" href="butcher.html">
-      <img class="card-logo" src="logo-butcher.png" alt="لوجو اللحومات" onerror="this.src='logo.jpg'">
+      <img class="card-logo" src="logo-butcher.png" alt="لوجو اللحومات" onerror="this.style.display='none'">
       <div class="card-title">اللحومات</div>
       <span>ملاحم، فروج، وأسماك</span>
     </a>
