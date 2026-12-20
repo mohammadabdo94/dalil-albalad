@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -19,10 +18,11 @@ main{max-width:950px;margin:auto;padding:16px}
 .hero-img{width:200px;height:150px;object-fit:cover;border-radius:12px;flex-shrink:0;background:#eef3ef}
 .hero-body h2{margin:0 0 6px;color:#173d2b;font-size:21px}
 .hero-body p{margin:4px 0;color:#444;font-size:14px;line-height:1.6}
-.badge{display:inline-block;background:#fee2e2;color:#991b1b;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:6px}
+.badge{display:inline-block;background:#eef3ef;color:#173d2b;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:6px;font-weight:bold}
 h3.sec-title{color:#173d2b;margin:0 0 12px}
-.items-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:20px}
-.item{background:#fff;border-radius:13px;padding:14px;box-shadow:0 2px 8px #0001;display:flex;flex-direction:column;gap:8px}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:20px}
+.item{background:#fff;border-radius:13px;padding:12px;box-shadow:0 2px 8px #0001;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.item-img{width:100%;height:145px;object-fit:cover;border-radius:10px;background:#eef3ef}
 .item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .item strong{color:#173d2b;font-size:16px}
 .tag{background:#eef3ef;color:#173d2b;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
@@ -56,10 +56,9 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
   <section class="hero">
     <img class="hero-img" src="kurdi-chicken.jpg" alt="شعار وإعلان الكردي" onerror="this.style.display='none'">
     <div class="hero-body">
-      <span class="badge">عرض خاص • إنخل</span>
+      <span class="badge">إنخل</span>
       <h2>سوبر ماركت وفروج وأسماك الكردي</h2>
       <p>الموقع: إنخل — غرب البلدية 100 متر</p>
-      <p>عرض الإعلان: سعر الفروج النظامي بـ 30 (يُؤكّد حسب السوق عند الطلب)</p>
       <p>الأرقام: 0983556590 — 0964730541</p>
     </div>
   </section>
@@ -76,7 +75,7 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
       </select>
       <input required id="customerName" placeholder="الاسم">
       <input required id="customerPhone" type="tel" placeholder="رقم الهاتف">
-      <textarea required id="orderItems" rows="4" placeholder="الأصناف والكميات المطلوبة (مثال: فروج نظامي × 2، سفاين 1 كغ)"></textarea>
+      <textarea required id="orderItems" rows="4" placeholder="الأصناف والكميات المطلوبة (مثال: فروج كامل × 2، سفاين 1 كغ)"></textarea>
       <input id="address" placeholder="العنوان / ملاحظات التوصيل (أو استلام من المحل)">
       <button type="submit">إرسال الطلب عبر واتساب</button>
     </form>
@@ -87,28 +86,69 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
 
 <script>
 const products = [
-  { name: "فروج نظامي كامل", unit: "عرض الإعلان: 30", desc: "فروج طازج جاهز للتنظيف أو الطبخ حسب الطلب." },
-  { name: "فخاذ فروج", unit: "بالكيلو / حسب الطلب", desc: "فخاذ طازجة مناسبة للشواء أو الطبخ." },
-  { name: "سفاين فروج", unit: "بالكيلو / حسب الطلب", desc: "صدور وسفاين صافية للشرحات أو الشاورما." },
-  { name: "جوانح فروج", unit: "بالكيلو / حسب الطلب", desc: "جوانح طازجة للقلي أو التتبيل." },
-  { name: "سودة فروج", unit: "بالكيلو / حسب الطلب", desc: "كبدة وسودة طازجة يومياً." },
-  { name: "سمك طازج", unit: "حسب التوفر اليومي", desc: "تشكيلة سمك طازج (يُستفسر عن النوع والسعر)." },
-  { name: "مواد غذائية وتموينية", unit: "سوبر ماركت", desc: "بيض، زيوت، معلبات، واحتياجات المنزل اليومية." }
+  {
+    name: "فروج كامل",
+    unit: "طازج",
+    desc: "فروج كامل جاهز للتنظيف أو الطبخ حسب الطلب.",
+    image: "kurdi-whole.jpg"
+  },
+  {
+    name: "فخاذ فروج",
+    unit: "حسب الطلب",
+    desc: "فخاذ طازجة مناسبة للشواء أو الطبخ.",
+    image: "kurdi-thighs.jpg"
+  },
+  {
+    name: "سفاين فروج",
+    unit: "حسب الطلب",
+    desc: "صدور وسفاين صافية للشرحات أو الشاورما.",
+    image: "kurdi-fillet.jpg"
+  },
+  {
+    name: "جوانح فروج",
+    unit: "حسب الطلب",
+    desc: "جوانح طازجة للقلي أو التتبيل.",
+    image: "kurdi-wings.jpg"
+  },
+  {
+    name: "سودة فروج",
+    unit: "حسب الطلب",
+    desc: "كبدة وسودة طازجة يومياً.",
+    image: "kurdi-liver.jpg"
+  },
+  {
+    name: "سمك طازج",
+    unit: "حسب التوفر",
+    desc: "تشكيلة سمك طازج يُستفسر عن توفرها عند الطلب.",
+    image: "kurdi-fish.jpg"
+  },
+  {
+    name: "مواد غذائية وتموينية",
+    unit: "سوبر ماركت",
+    desc: "بيض، زيوت، معلبات، واحتياجات المنزل اليومية.",
+    image: "kurdi-grocery.jpg"
+  }
 ];
 
 const grid = document.getElementById("itemsGrid");
 const orderBox = document.getElementById("orderItems");
 
-grid.innerHTML = products.map(p => `
-  <article class="item">
-    <div class="item-top">
-      <strong>${p.name}</strong>
-      <span class="tag">${p.unit}</span>
-    </div>
-    <p>${p.desc}</p>
-    <button type="button" onclick="addProduct('${p.name.replace(/'/g, "\\'")}')">إضافة للطلب</button>
-  </article>
-`).join("");
+grid.innerHTML = products.map(p => {
+  const imgHtml = p.image
+    ? `<img class="item-img" src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">`
+    : "";
+  return `
+    <article class="item">
+      ${imgHtml}
+      <div class="item-top">
+        <strong>${p.name}</strong>
+        <span class="tag">${p.unit}</span>
+      </div>
+      <p>${p.desc}</p>
+      <button type="button" onclick="addProduct('${p.name.replace(/'/g, "\\'")}')">إضافة للطلب</button>
+    </article>
+  `;
+}).join("");
 
 function showToast(msg) {
   const t = document.getElementById("toast");
