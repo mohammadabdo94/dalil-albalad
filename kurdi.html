@@ -54,7 +54,7 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
   </div>
 
   <section class="hero">
-<img class="hero-img" src="kurdi-chicken.jpg?v=66" alt="شعار وإعلان الكردي">
+<img class="hero-img" src="kurdi-chicken.jpg?v=68" alt="شعار وإعلان الكردي">
       <span class="badge">إنخل</span>
       <h2>سوبر ماركت وفروج وأسماك الكردي</h2>
       <p>الموقع: إنخل — غرب البلدية 100 متر</p>
@@ -84,17 +84,16 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
 <div class="toast" id="toast"></div>
 
 <script>
-const VER = "66";
+const VER = "68";
 const products = [
   { name: "فروج كامل", unit: "طازج", desc: "فروج كامل جاهز للتنظيف أو الطبخ حسب الطلب.", image: "k-whole.jpg" },
-  { name: "فخاذ فروج", unit: "حسب الطلب", desc: "فخاذ طازجة مناسبة للشواء أو الطبخ.", image: "k-thighs.jpg" },
-  { name: "سفاين فروج", unit: "حسب الطلب", desc: "صدور وسفاين صافية للشرحات أو الشاورما.", image: "k-fillet.jpg" },
-  { name: "جوانح فروج", unit: "حسب الطلب", desc: "جوانح طازجة للقلي أو التتبيل.", image: "k-wings.jpg" },
-  { name: "سودة فروج", unit: "حسب الطلب", desc: "كبدة وسودة طازجة يومياً.", image: "k-liver.jpg" },
-  { name: "سمك طازج", unit: "حسب التوفر", desc: "تشكيلة سمك طازج يُستفسر عن توفرها عند الطلب.", image: "k-fish.jpg" },
+  { name: "فخاذ فروج", unit: "حسب الطلب", desc: "فخاذ طازجة مناسبة للشواء أو الطبخ.", image: "kurdi-thighs.jpg" },
+  { name: "سفاين فروج", unit: "حسب الطلب", desc: "صدور وسفاين صافية للشرحات أو الشاورما.", image: "kurdi-fillet.jpg" },
+  { name: "جوانح فروج", unit: "حسب الطلب", desc: "جوانح طازجة للقلي أو التتبيل.", image: "kurdi-wings.jpg" },
+  { name: "سودة فروج", unit: "حسب الطلب", desc: "كبدة وسودة طازجة يومياً.", image: "kurdi-liver.jpg" },
+  { name: "سمك طازج", unit: "حسب التوفر", desc: "تشكيلة سمك طازج يُستفسر عن توفرها عند الطلب.", image: "kurdi-fish.jpg" },
   { name: "مواد غذائية وتموينية", unit: "سوبر ماركت", desc: "بيض، زيوت، معلبات، واحتياجات المنزل اليومية.", image: "kurdi-chicken.jpg" }
 ];
-
 const grid = document.getElementById("itemsGrid");
 const orderBox = document.getElementById("orderItems");
 
