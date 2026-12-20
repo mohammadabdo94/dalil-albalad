@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=69" />
+  <link rel="stylesheet" href="theme.css?v=70" />
   <style>
     .hub-grid {
       display: grid;
@@ -25,7 +25,7 @@
       overflow: hidden;
       text-decoration: none;
       color: #fff;
-      background: var(--brand);
+      background: linear-gradient(145deg, #173d2b 0%, #275c43 100%);
       border: 1px solid var(--line);
       box-shadow: var(--shadow);
       transition: transform 0.16s ease, box-shadow 0.16s ease;
@@ -49,8 +49,8 @@
       background: linear-gradient(
         180deg,
         rgba(15, 36, 26, 0.12) 0%,
-        rgba(15, 36, 26, 0.52) 52%,
-        rgba(15, 36, 26, 0.90) 100%
+        rgba(15, 36, 26, 0.55) 52%,
+        rgba(15, 36, 26, 0.92) 100%
       );
     }
     .hub-content {
@@ -70,7 +70,7 @@
     .hub-sub {
       margin: 0;
       font-size: 0.98rem;
-      color: rgba(255, 255, 255, 0.9);
+      color: rgba(255, 255, 255, 0.92);
       line-height: 1.6;
     }
     .hub-cta {
@@ -101,13 +101,6 @@
         <span class="brand-dot"></span>
         <span>دليل البلد</span>
       </a>
-      <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a class="nav-pill active" href="index.html">الرئيسية</a>
-        <a class="nav-pill" href="restaurants.html">المطاعم</a>
-        <a class="nav-pill" href="butcher.html">لحومات</a>
-        <a class="nav-pill" href="taxi.html">تكسي طلب</a>
-        <a class="nav-pill" href="kurdi.html">سوبر ماركت</a>
-      </nav>
     </div>
   </header>
 
@@ -115,9 +108,10 @@
     <section class="hub-grid" aria-label="أقسام دليل البلد">
       <a class="hub-tile" href="restaurants.html">
         <img
-          src="ad.jpg?v=69"
+          src="ad.jpg?v=70"
           alt="المطاعم"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='kurdi-chicken.jpg?v=69';}"
+          loading="eager"
+          onerror="this.remove();"
         />
         <div class="hub-content">
           <span class="badge">إنخل</span>
@@ -129,11 +123,56 @@
 
       <a class="hub-tile" href="butcher.html">
         <img
-          src="kurdi-thighs.jpg?v=69"
+          src="kurdi-thighs.jpg?v=70"
           alt="لحومات"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='kurdi-chicken.jpg?v=69';}"
+          loading="eager"
+          onerror="this.remove();"
         />
         <div class="hub-content">
           <span class="badge">طازج</span>
           <h2 class="hub-title">لحومات</h2>
-          <p class="hub-sub">تجهيز وتقط
+          <p class="hub-sub">تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.</p>
+          <span class="hub-cta">دخول القسم</span>
+        </div>
+      </a>
+
+      <a class="hub-tile" href="taxi.html">
+        <img
+          src="lafi-taxi.jpg?v=70"
+          alt="تكسي طلب"
+          loading="eager"
+          onerror="this.remove();"
+        />
+        <div class="hub-content">
+          <span class="badge">24/7</span>
+          <h2 class="hub-title">تكسي طلب</h2>
+          <p class="hub-sub">بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.</p>
+          <span class="hub-cta">دخول القسم</span>
+        </div>
+      </a>
+
+      <a class="hub-tile" href="kurdi.html">
+        <img
+          src="kurdi-chicken.jpg?v=70"
+          alt="سوبر ماركت"
+          loading="eager"
+          onerror="this.remove();"
+        />
+        <div class="hub-content">
+          <span class="badge">الكردي</span>
+          <h2 class="hub-title">سوبر ماركت</h2>
+          <p class="hub-sub">فروج، أسماك طازجة، ومواد غذائية وتموينية.</p>
+          <span class="hub-cta">دخول القسم</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • إشراف وتنفيذ الجود للإعلان</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=70"></script>
+</body>
+</html>
