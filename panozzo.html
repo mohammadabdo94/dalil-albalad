@@ -3,32 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مطعم بانوزو — دليل البلد</title>
+  <title>مطعم بانوزو | دليل البلد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=69" />
+  <link rel="stylesheet" href="theme.css?v=70" />
   <style>
-    .price {
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+    }
+    .item-card {
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+    }
+    .item-content {
+      padding: 14px;
+    }
+    .item-content h3 {
+      margin: 0 0 8px;
       color: var(--brand);
-      font-weight: 800;
-      margin: 0;
-      font-size: 0.96rem;
+    }
+    .price {
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 12px;
+    }
+    .cart {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 25px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
     }
     .cart-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 10px 4px;
+      padding: 9px;
       border-bottom: 1px solid var(--line);
     }
     .note {
       background: var(--accent-soft);
       color: var(--accent-2);
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      line-height: 1.75;
-      margin: 14px 0 0;
-      font-weight: 600;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      line-height: 1.8;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-dot"></span>
+        <span>دليل البلد</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-bar">
+      <a class="btn btn-brand" href="restaurants.html">← المطاعم</a>
+      <a class="btn" href="index.html">الرئيسية</a>
+    </div>
+
+    <h2 class="sec-title">مطعم بانوزو — القائمة</h2>
+    <div class="menu" id="menu"></div>
+
+    <section class="cart">
+      <h2>سلة الطلب</h2>
+      <div id="cart">السلة فارغة حالياً.</div>
+      <h3 id="total">المجموع: 0 ل.س قديمة</h3>
+
+      <h2>معلومات الزبون</h2>
+      <form class="form-grid" onsubmit="submitOrder(event)">
+        <input required id="customerName" placeholder="اسم الزبون" />
+        <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
+        <textarea required id="customerAddress" rows="3" placeholder="العنوان بالتفصيل"></textarea>
+        <select id="paymentMethod">
+          <option>الدفع نقداً عند الاستلام</option>
+          <option>الدفع الإلكتروني (غير مفعّل)</option>
+        </select>
+        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+      </form>
+
+      <p class="note">
+        الأسعار بالليرة السورية القديمة وتحتاج إلى تأكيد المطعم قبل الإطلاق.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • مطعم بانوزو</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=70"></script>
+  <script>
+    const whatsappNumber = "963985008415";
+    const products = [
+      ["شاورما", 25000],
+      ["فروج", 80000],
+      ["بروستد", 90000],
+      ["سناك", 20000]
+    ];
+
+    const basket = {};
+    const menuEl = document.getElementById("menu");
+
+    menuEl.innerHTML = products.map((p, i) => `
+      <article class="item-card">
+        <div class="item-content">
+          <h3>${p[0]}</h3>
+          <p class="price">${p[1].toLocaleString("en-US")} ل.س قديمة</p>
+          <button type="button" class="btn btn-accent" onclick="add(${i})">أضف للسلة</button>
+        </div>
+      </article>
+    `).join("");
+
+    function showToast(msg) {
+      if (window.DalilApp && typeof DalilApp.showToast === "function") {
+        DalilApp.showToast(msg);
+        return;
+      }
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function add(i) {
+      basket[i] = (basket[i] || 0) + 1;
+      renderCart();
+      showToast("تمت إضافة " + products[i][0] + " إلى السلة");
+    }
+
+    function removeItem(i) {
+      basket[i]--;
+      if (basket[i] <= 0) delete basket[i];
+      renderCart();
+    }
+
+    function renderCart() {
+      const cart = document.getElementById("cart");
+      const ids = Object.keys(basket);
+      let total = 0;
+
+      if (!ids.length) {
+        cart.textContent = "السلة فارغة حالياً.";
+      } else {
+        cart.innerHTML = ids.map((id) => {
+          const p = products[id];
+          const qty = basket[id];
+          total += p[1] * qty;
+          return `<div class="cart-row">
+            <span>${p[0]} × ${qty}</span>
+            <button type="button" class="btn btn-accent" onclick="removeItem(${id})">حذف</button>
+          </div>`;
+        }).join("");
+      }
+      document.getElementById("total").textContent = "المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة";
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const ids = Object.keys(basket);
+      if (!ids.length) {
+        alert("أضف صنفاً واحداً على الأقل إلى السلة.");
+        return;
+      }
+
+      let total = 0;
+      const lines = ids.map((id) => {
+        const p = products[id];
+        const qty = basket[id];
+        total += p[1] * qty;
+        return `- ${p[0]} × ${qty} (${(p[1] * qty).toLocaleString("en-US")} ل.س قديمة)`;
+      });
+
+      const text = [
+        "طلب جديد من دليل البلد — مطعم بانوزو",
+        ...lines,
+        `المجموع: ${total.toLocaleString("en-US")} ل.س قديمة`,
+        `الاسم: ${document.getElementById("customerName").value.trim()}`,
+        `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
+        `العنوان: ${document.getElementById("customerAddress").value.trim()}`,
+        `الدفع: ${document.getElementById("paymentMethod").value}`
+      ].join("\n");
+
+      window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+  </script>
+</body>
+</html>
