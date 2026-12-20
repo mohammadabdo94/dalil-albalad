@@ -1,1 +1,194 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تاكسي طلب | دليل البلد</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
+header{background:#173d2b;color:#fff;padding:18px;text-align:center}
+header h1{margin:0 0 6px}
+header p{margin:0;font-size:14px;opacity:.92}
+main{max-width:950px;margin:auto;padding:16px}
+.page-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.back-btn{background:#173d2b;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;display:inline-block}
+.search-box{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px #0001;margin-bottom:16px}
+.search-input{width:100%;padding:11px 13px;border:1px solid #d5dbd5;border-radius:9px;font:inherit;background:#fafbf9}
+h2{color:#173d2b;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:15px;margin-bottom:22px}
+.driver{background:#fff;border-radius:15px;padding:16px;box-shadow:0 2px 9px #0001;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;transition:border-color .15s}
+.driver.selected{border-color:#e9782d}
+.driver-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.driver h3{margin:0;color:#173d2b;font-size:18px}
+.badge{background:#eef3ef;color:#173d2b;font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.driver p{margin:0;font-size:14px;color:#444;line-height:1.55}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.btn{border:0;text-decoration:none;padding:9px 13px;border-radius:8px;font-size:13px;font-weight:bold;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center}
+.btn-select{background:#173d2b;color:#fff;flex:1}
+.btn-wa{background:#eef3ef;color:#173d2b}
+.box{background:#fff;border-radius:15px;padding:18px;box-shadow:0 2px 9px #0001}
+.selected-pill{background:#fff3dc;color:#8a4b08;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:bold;margin-bottom:10px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font:inherit}
+button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:12px 16px;border-radius:8px;cursor:pointer;font:inherit;font-weight:bold;margin-top:8px}
+.empty{display:none;background:#fff;padding:20px;border-radius:12px;text-align:center;color:#555;margin-bottom:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d2b;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>دليل البلد</h1>
+  <p>تاكسي طلب — إنخل</p>
+</header>
+
+<main>
+  <div class="page-bar">
+    <a class="back-btn" href="index.html">← الرئيسية</a>
+  </div>
+
+  <div class="search-box">
+    <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن سائق، نوع سيارة، أو منطقة تغطية...">
+  </div>
+
+  <h2>السائقون المتاحون</h2>
+  <div class="grid" id="driversGrid"></div>
+  <div class="empty" id="emptyMsg">لا يوجد سائق مطابق لبحثك حالياً.</div>
+
+  <section class="box" id="orderBox">
+    <h2>إرسال طلب للسيارة المختارة</h2>
+    <div class="selected-pill" id="selectedSummary">السائق المحدد: —</div>
+    <form onsubmit="submitTaxi(event)">
+      <select id="driverSelect" onchange="syncSelectedCard()"></select>
+      <input required id="passengerName" placeholder="الاسم">
+      <input required id="passengerPhone" type="tel" placeholder="رقم الهاتف">
+      <input required id="pickup" placeholder="نقطة الانطلاق (مثال: مفترق سليمة)">
+      <input required id="dropoff" placeholder="الوجهة المطلوبة">
+      <select id="rideType">
+        <option>مشوار شخصي</option>
+        <option>توصيل غرض / طرد صغير</option>
+        <option>حجز مسبق</option>
+      </select>
+      <textarea id="notes" placeholder="ملاحظات إضافية (عدد الركاب، الموعد، أو تفاصيل الطرد)"></textarea>
+      <button type="submit">إرسال الطلب عبر واتساب</button>
+    </form>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const drivers = [
+  {
+    name: "كابتن 1 (نموذج)",
+    car: "سيارة سياحية",
+    area: "إنخل والمناطق المجاورة",
+    phone: "963900000002",
+    status: "متاح"
+  },
+  {
+    name: "كابتن 2 (نموذج)",
+    car: "توصيل سريع / مشاوير",
+    area: "داخل إنخل",
+    phone: "963900000003",
+    status: "متاح"
+  },
+  {
+    name: "كابتن 3 (نموذج)",
+    car: "فان / عائلي",
+    area: "إنخل — درعا — دمشق",
+    phone: "963900000004",
+    status: "حجز مسبق"
+  }
+];
+
+const grid = document.getElementById("driversGrid");
+const select = document.getElementById("driverSelect");
+const searchInput = document.getElementById("searchInput");
+const emptyMsg = document.getElementById("emptyMsg");
+const selectedSummary = document.getElementById("selectedSummary");
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 1500);
+}
+
+function renderDrivers(filterText = "") {
+  const q = filterText.trim().toLowerCase();
+  const activeIndex = Number(select.value || 0);
+  let visible = 0;
+
+  grid.innerHTML = drivers.map((d, i) => {
+    const hay = `${d.name} ${d.car} ${d.area} ${d.phone}`.toLowerCase();
+    const hidden = q && !hay.includes(q);
+    if (!hidden) visible++;
+
+    const quickMsg = encodeURIComponent(`مرحباً ${d.name}، أريد طلب تاكسي عبر دليل البلد (إنخل).`);
+    return `
+      <article class="driver ${i === activeIndex ? "selected" : ""}" data-index="${i}" style="${hidden ? "display:none" : ""}">
+        <div class="driver-top">
+          <h3>${d.name}</h3>
+          <span class="badge">${d.status}</span>
+        </div>
+        <p>النوع: ${d.car}</p>
+        <p>التغطية: ${d.area}</p>
+        <p>واتساب: ${d.phone}</p>
+        <div class="actions">
+          <button type="button" class="btn btn-select" onclick="chooseDriver(${i})">اختيار للطلب</button>
+          <a class="btn btn-wa" href="https://wa.me/${d.phone}?text=${quickMsg}" target="_blank" rel="noopener">واتساب مباشر</a>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  emptyMsg.style.display = visible === 0 ? "block" : "none";
+}
+
+function syncSelectedCard() {
+  const idx = Number(select.value || 0);
+  const d = drivers[idx];
+  selectedSummary.textContent = `السائق المحدد: ${d.name} — ${d.car} (${d.phone})`;
+  document.querySelectorAll(".driver").forEach(card => {
+    card.classList.toggle("selected", Number(card.dataset.index) === idx);
+  });
+}
+
+function chooseDriver(i) {
+  select.value = String(i);
+  syncSelectedCard();
+  showToast(`تم اختيار ${drivers[i].name}`);
+  document.getElementById("orderBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+select.innerHTML = drivers.map((d, i) =>
+  `<option value="${i}">${d.name} — ${d.car}</option>`
+).join("");
+
+searchInput.addEventListener("input", () => renderDrivers(searchInput.value));
+
+renderDrivers();
+syncSelectedCard();
+
+function submitTaxi(e) {
+  e.preventDefault();
+  const d = drivers[Number(select.value || 0)];
+  const text = [
+    `طلب تاكسي من دليل البلد — ${d.name}`,
+    `الاسم: ${document.getElementById("passengerName").value.trim()}`,
+    `الهاتف: ${document.getElementById("passengerPhone").value.trim()}`,
+    `الانطلاق: ${document.getElementById("pickup").value.trim()}`,
+    `الوجهة: ${document.getElementById("dropoff").value.trim()}`,
+    `النوع: ${document.getElementById("rideType").value}`,
+    `ملاحظات: ${document.getElementById("notes").value.trim() || "لا يوجد"}`
+  ].join("\n");
+
+  window.open(`https://wa.me/${d.phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+}
+</script>
+</body>
+</html>
