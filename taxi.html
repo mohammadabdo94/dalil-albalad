@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -50,7 +49,7 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
   </div>
 
   <div class="search-box">
-    <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن سائق، نوع سيارة، أو منطقة تغطية...">
+    <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن سائق، معبر، محافظة، أو إسعاف...">
   </div>
 
   <h2>السائقون المتاحون</h2>
@@ -65,10 +64,11 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
       <input required id="passengerName" placeholder="الاسم">
       <input required id="passengerPhone" type="tel" placeholder="رقم الهاتف">
       <input required id="pickup" placeholder="نقطة الانطلاق (مثال: مفترق سليمة)">
-      <input required id="dropoff" placeholder="الوجهة المطلوبة">
+      <input required id="dropoff" placeholder="الوجهة المطلوبة (محافظة، معبر، أو داخلية)">
       <select id="rideType">
         <option>مشوار شخصي</option>
         <option>توصيل غرض / طرد صغير</option>
+        <option>خدمة إسعافية طارئة</option>
         <option>حجز مسبق</option>
       </select>
       <textarea id="notes" placeholder="ملاحظات إضافية (عدد الركاب، الموعد، أو تفاصيل الطرد)"></textarea>
@@ -82,25 +82,20 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
 <script>
 const drivers = [
   {
-    name: "كابتن 1 (نموذج)",
-    car: "سيارة سياحية",
-    area: "إنخل والمناطق المجاورة",
-    phone: "963900000002",
-    status: "متاح"
+    name: "لافي الحناوي (أبو محمد)",
+    car: "سيارة سياحية — تاكسي دمشق",
+    area: "كامل المحافظات، الحدود (جديدة يابوس، معبر نصيب)، وطلبات داخلية",
+    extra: "خدمات إسعافية طارئة • أمان • سرعة • راحة",
+    phone: "963992002430",
+    status: "24/7"
   },
   {
-    name: "كابتن 2 (نموذج)",
+    name: "كابتن 2 (قريباً)",
     car: "توصيل سريع / مشاوير",
     area: "داخل إنخل",
+    extra: "جاهز لإضافة بيانات سائق آخر",
     phone: "963900000003",
-    status: "متاح"
-  },
-  {
-    name: "كابتن 3 (نموذج)",
-    car: "فان / عائلي",
-    area: "إنخل — درعا — دمشق",
-    phone: "963900000004",
-    status: "حجز مسبق"
+    status: "قيد الإضافة"
   }
 ];
 
@@ -124,11 +119,11 @@ function renderDrivers(filterText = "") {
   let visible = 0;
 
   grid.innerHTML = drivers.map((d, i) => {
-    const hay = `${d.name} ${d.car} ${d.area} ${d.phone}`.toLowerCase();
+    const hay = `${d.name} ${d.car} ${d.area} ${d.extra || ""} ${d.phone}`.toLowerCase();
     const hidden = q && !hay.includes(q);
     if (!hidden) visible++;
 
-    const quickMsg = encodeURIComponent(`مرحباً ${d.name}، أريد طلب تاكسي عبر دليل البلد (إنخل).`);
+    const quickMsg = encodeURIComponent(`مرحباً ${d.name}، أريد حجز/استعلام تاكسي عبر دليل البلد (إنخل).`);
     return `
       <article class="driver ${i === activeIndex ? "selected" : ""}" data-index="${i}" style="${hidden ? "display:none" : ""}">
         <div class="driver-top">
@@ -137,6 +132,7 @@ function renderDrivers(filterText = "") {
         </div>
         <p>النوع: ${d.car}</p>
         <p>التغطية: ${d.area}</p>
+        ${d.extra ? `<p>${d.extra}</p>` : ""}
         <p>واتساب: ${d.phone}</p>
         <div class="actions">
           <button type="button" class="btn btn-select" onclick="chooseDriver(${i})">اختيار للطلب</button>
