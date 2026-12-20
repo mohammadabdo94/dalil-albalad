@@ -97,4 +97,67 @@
       padding: 18px;
       box-shadow: var(--shadow);
       border: 1px solid var(--line);
-      margin-
+      margin-bottom: 30px;
+    }
+    .selected-pill {
+      background: var(--accent-soft);
+      color: var(--accent-2);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .empty {
+      display: none;
+      background: var(--surface);
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    @media (max-width: 600px) {
+      .driver {
+        flex-direction: column;
+      }
+      .driver-img {
+        width: 100%;
+        max-height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-dot"></span>
+        <span>دليل البلد</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-bar">
+      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
+    </div>
+
+    <div class="search-box">
+      <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن سائق، معبر، محافظة، أو إسعاف..." />
+    </div>
+
+    <h2 class="sec-title">السائقون المتاحون</h2>
+    <div class="grid" id="driversGrid"></div>
+    <div class="empty" id="emptyMsg">لا يوجد سائق مطابق لبحثك حالياً.</div>
+
+    <section class="box" id="orderBox">
+      <h2>إرسال طلب للسيارة المختارة</h2>
+      <div class="selected-pill" id="selectedSummary">السائق المحدد: —</div>
+      <form class="form-grid" onsubmit="submitTaxi(event)">
+        <select id="driverSelect" onchange="syncSelectedCard()"></select>
+        <input required id="passengerName" placeholder="الاسم" />
+        <input required id="passengerPhone" type="tel" placeholder="رقم الهاتف" />
+        <input required id="pickup" placeholder="نقطة الانطلاق (مثال: مفترق سليمة)" />
+        <input required id
