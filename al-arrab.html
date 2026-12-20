@@ -13,11 +13,9 @@ header p{margin:0}
 main{max-width:950px;margin:auto;padding:16px}
 .page-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
 .back-btn{background:#173d2b;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;display:inline-block}
-.cover{background:#fff;border-radius:15px;overflow:hidden;margin-bottom:20px;box-shadow:0 2px 9px #0001}
-.cover img{width:100%;max-height:300px;object-fit:cover;display:block}
-.cover-body{padding:15px}
-.cover-body h2{margin:0 0 8px;color:#173d2b}
-.cover-body p{margin:5px 0}
+.info-card{background:#fff;border-radius:15px;padding:15px;margin-bottom:20px;box-shadow:0 2px 9px #0001}
+.info-card h2{margin:0 0 8px;color:#173d2b}
+.info-card p{margin:5px 0}
 h2{color:#173d2b}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
 .item,.cart{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 9px #0001}
@@ -44,17 +42,14 @@ input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 
 <main>
 <div class="page-bar">
-  <a class="back-btn" href="index.html">← كل المطاعم</a>
+  <a class="back-btn" href="index.html">← الرئيسية</a>
 </div>
 
-<section class="cover">
-  <img src="ad.jpg" alt="شاورما العرّاب">
-  <div class="cover-body">
-    <h2>شاورما العرّاب</h2>
-    <p>إنخل – شرق مفترق سليمة بـ200 متر</p>
-    <p>للطلب والاستفسار: 0994693968</p>
-    <p>التوصيل من خلال المطعم</p>
-  </div>
+<section class="info-card">
+  <h2>شاورما العرّاب</h2>
+  <p>إنخل – شرق مفترق سليمة بـ200 متر</p>
+  <p>للطلب والاستفسار: 0994693968</p>
+  <p>التوصيل من خلال المطعم</p>
 </section>
 
 <h2>قائمة الطعام</h2>
