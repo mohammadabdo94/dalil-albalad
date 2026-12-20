@@ -3,11 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المطاعم — دليل البلد</title>
+  <title>المطاعم | دليل البلد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=69" />
+  <link rel="stylesheet" href="theme.css?v=70" />
+  <style>
+    .restaurants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+    .cover {
+      background: var(--surface);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: transform 0.12s ease;
+    }
+    .cover:active {
+      transform: scale(0.98);
+    }
+    .cover img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-body {
+      padding: 16px;
+    }
+    .cover-body h2 {
+      margin: 0 0 8px;
+      color: var(--brand);
+      font-size: 1.25rem;
+    }
+    .cover-body p {
+      margin: 5px 0;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+    .cta {
+      margin-top: 12px;
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -16,87 +67,44 @@
         <span class="brand-dot"></span>
         <span>دليل البلد</span>
       </a>
-      <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a class="nav-pill" href="index.html">الرئيسية</a>
-        <a class="nav-pill" href="kurdi.html">الكردي</a>
-        <a class="nav-pill" href="butcher.html">اللحومات</a>
-        <a class="nav-pill active" href="restaurants.html">المطاعم</a>
-        <a class="nav-pill" href="taxi.html">التكسي</a>
-      </nav>
     </div>
   </header>
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn" href="index.html">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
     </div>
 
-    <section class="hero-card">
-      <img class="hero-img" src="ad.jpg?v=69" alt="مطاعم إنخل — دليل البلد" />
-      <div class="hero-overlay">
-        <span class="badge">إنخل</span>
-        <h2>مطاعم إنخل</h2>
-        <p>تصفّح القوائم، انسخ أرقام الطلب المباشرة، واطلب عبر واتساب بسرعة.</p>
-      </div>
-    </section>
+    <h2 class="sec-title">القائمة</h2>
+    <div class="restaurants-grid">
+      <a class="cover" href="al-arrab.html">
+        <img src="ad.jpg?v=70" alt="شاورما العرّاب" onerror="this.remove();" />
+        <div class="cover-body">
+          <h2>شاورما العرّاب</h2>
+          <p>إنخل – شرق مفترق سليمة بـ200 متر</p>
+          <p>للطلب والاستفسار: 0994693968</p>
+          <p>التوصيل من خلال المطعم</p>
+          <span class="cta">افتح القائمة والطلب</span>
+        </div>
+      </a>
 
-    <h3 class="sec-title">القائمة</h3>
-    <section class="items-grid" id="restaurantsGrid"></section>
+      <a class="cover" href="panozzo.html">
+        <img src="panozzo.jpg?v=70" alt="مطعم بانوزو" onerror="this.remove();" />
+        <div class="cover-body">
+          <h2>مطعم بانوزو</h2>
+          <p>شاورما، فروج، بروستد، سناك</p>
+          <p>للطلب والاستفسار: 0985008415</p>
+          <span class="cta">افتح القائمة والطلب</span>
+        </div>
+      </a>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • قسم المطاعم</div>
+    <div class="container">دليل البلد — إنخل • مطاعم إنخل</div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="app.js?v=69"></script>
-  <script>
-    const VER = "69";
-    const restaurants = [
-      {
-        name: "شاورما العرّاب",
-        unit: "توصيل عبر المطعم",
-        desc: "إنخل – شرق مفترق سليمة بـ200 متر • التوصيل من خلال المطعم.",
-        phone: "0994693968",
-        image: "ad.jpg",
-        href: "al-arrab.html"
-      },
-      {
-        name: "مطعم بانوزو",
-        unit: "سناك ومشاوي",
-        desc: "شاورما، فروج، بروستد، سناك.",
-        phone: "0985008415",
-        image: "panozzo.jpg",
-        href: "panozzo.html"
-      }
-    ];
-
-    const grid = document.getElementById("restaurantsGrid");
-    grid.innerHTML = restaurants.map((r) => `
-      <article class="item">
-        <a href="${r.href}">
-          <img
-            class="item-img"
-            src="${r.image}?v=${VER}"
-            alt="${r.name}"
-            loading="lazy"
-            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='kurdi-chicken.jpg?v=${VER}';}"
-          >
-        </a>
-        <div class="item-body">
-          <div class="item-top">
-            <strong>${r.name}</strong>
-            <span class="tag">${r.unit}</span>
-          </div>
-          <p>${r.desc}</p>
-          <div class="contact-row" style="margin-bottom: 6px;">
-            <button type="button" class="btn" onclick="DalilApp.copyPhone('${r.phone}')">نسخ ${r.phone}</button>
-          </div>
-          <a class="btn btn-accent" href="${r.href}">افتح القائمة والطلب</a>
-        </div>
-      </article>
-    `).join("");
-  </script>
+  <script src="app.js?v=70"></script>
 </body>
 </html>
