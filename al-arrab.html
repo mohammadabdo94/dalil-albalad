@@ -3,35 +3,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شاورما العرّاب — دليل البلد</title>
+  <title>شاورما العرّاب | دليل البلد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=69" />
+  <link rel="stylesheet" href="theme.css?v=70" />
   <style>
-    .price {
+    .menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 15px;
+    }
+    .item-card {
+      background: var(--surface);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+    }
+    .item-card img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .item-card img:active {
+      transform: scale(0.97);
+    }
+    .item-content {
+      padding: 12px;
+    }
+    .item-content h3 {
+      margin: 5px 0;
       color: var(--brand);
-      font-weight: 800;
-      margin: 0;
-      font-size: 0.96rem;
+    }
+    .price {
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+    .cart {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 25px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
     }
     .cart-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 10px 4px;
+      padding: 9px;
       border-bottom: 1px solid var(--line);
     }
     .note {
       background: var(--accent-soft);
       color: var(--accent-2);
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      line-height: 1.75;
-      margin: 14px 0 0;
-      font-weight: 600;
+      padding: 12px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      line-height: 1.8;
+      margin-top: 12px;
     }
   </style>
 </head>
@@ -42,41 +77,24 @@
         <span class="brand-dot"></span>
         <span>دليل البلد</span>
       </a>
-      <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a class="nav-pill" href="index.html">الرئيسية</a>
-        <a class="nav-pill" href="kurdi.html">الكردي</a>
-        <a class="nav-pill" href="butcher.html">اللحومات</a>
-        <a class="nav-pill active" href="restaurants.html">المطاعم</a>
-        <a class="nav-pill" href="taxi.html">التكسي</a>
-      </nav>
     </div>
   </header>
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn" href="restaurants.html">← المطاعم</a>
+      <a class="btn btn-brand" href="restaurants.html">← المطاعم</a>
       <a class="btn" href="index.html">الرئيسية</a>
-      <button type="button" class="btn" onclick="DalilApp.copyPhone('0994693968')">نسخ 0994693968</button>
     </div>
 
-    <section class="hero-card">
-      <img class="hero-img" src="ad.jpg?v=69" alt="شاورما العرّاب — إنخل" />
-      <div class="hero-overlay">
-        <span class="badge">إنخل</span>
-        <h2>شاورما العرّاب</h2>
-        <p>شرق مفترق سليمة بـ200 متر • التوصيل من خلال المطعم.</p>
-      </div>
-    </section>
+    <h2 class="sec-title">شاورما العرّاب — القائمة</h2>
+    <div class="menu" id="menu"></div>
 
-    <h3 class="sec-title">القائمة</h3>
-    <section class="items-grid" id="menu"></section>
-
-    <section class="box">
-      <h3>سلة الطلب</h3>
+    <section class="cart">
+      <h2>سلة الطلب</h2>
       <div id="cart">السلة فارغة حالياً.</div>
-      <h3 id="total" style="margin-top: 14px;">المجموع: 0 ل.س قديمة</h3>
+      <h3 id="total">المجموع: 0 ل.س قديمة</h3>
 
-      <h3 style="margin-top: 22px;">معلومات الزبون</h3>
+      <h2>معلومات الزبون</h2>
       <form class="form-grid" onsubmit="submitOrder(event)">
         <input required id="customerName" placeholder="اسم الزبون" />
         <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
@@ -100,12 +118,109 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=69"></script>
+  <script src="app.js?v=70"></script>
   <script>
-    const VER = "69";
+    const VER = "70";
     const whatsappNumber = "963994693968";
     const products = [
       ["وجبة شاورما", 25000, "shawarma.jpg"],
       ["مشوي مع بطاطا", 75000, "grill-fries.jpg"],
       ["وجبة كريسبي", 45000, "crispy.jpg"],
-      ["مشوي مع
+      ["مشوي مع رز", 80000, "grill-rice.jpg"],
+      ["المندي", 120000, "mandi.jpg"],
+      ["البروستد", 90000, "broasted.jpg"],
+      ["سندويشة كريسبي", 20000, "crispy-sandwich.jpg"],
+      ["شاورما كبيرة", 10000, "logo.jpg"],
+      ["سندويشة البطاطا", 10000, "logo.jpg"]
+    ];
+
+    const basket = {};
+    const menuEl = document.getElementById("menu");
+
+    menuEl.innerHTML = products.map((p, i) => `
+      <article class="item-card">
+        <img src="${p[2]}?v=${VER}" alt="${p[0]}" onclick="add(${i}, true)" onerror="this.style.display='none';">
+        <div class="item-content">
+          <h3>${p[0]}</h3>
+          <p class="price">${p[1].toLocaleString("en-US")} ل.س قديمة</p>
+          <button type="button" class="btn btn-accent" onclick="add(${i}, false)">أضف للسلة</button>
+        </div>
+      </article>
+    `).join("");
+
+    function showToast(msg) {
+      if (window.DalilApp && typeof DalilApp.showToast === "function") {
+        DalilApp.showToast(msg);
+        return;
+      }
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function add(i, fromImage) {
+      basket[i] = (basket[i] || 0) + 1;
+      renderCart();
+      if (fromImage) showToast("تمت إضافة " + products[i][0] + " إلى السلة");
+    }
+
+    function removeItem(i) {
+      basket[i]--;
+      if (basket[i] <= 0) delete basket[i];
+      renderCart();
+    }
+
+    function renderCart() {
+      const cart = document.getElementById("cart");
+      const ids = Object.keys(basket);
+      let total = 0;
+
+      if (!ids.length) {
+        cart.textContent = "السلة فارغة حالياً.";
+      } else {
+        cart.innerHTML = ids.map((id) => {
+          const p = products[id];
+          const qty = basket[id];
+          total += p[1] * qty;
+          return `<div class="cart-row">
+            <span>${p[0]} × ${qty}</span>
+            <button type="button" class="btn btn-accent" onclick="removeItem(${id})">حذف</button>
+          </div>`;
+        }).join("");
+      }
+      document.getElementById("total").textContent = "المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة";
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const ids = Object.keys(basket);
+      if (!ids.length) {
+        alert("أضف صنفاً واحداً على الأقل إلى السلة.");
+        return;
+      }
+
+      let total = 0;
+      const lines = ids.map((id) => {
+        const p = products[id];
+        const qty = basket[id];
+        total += p[1] * qty;
+        return `- ${p[0]} × ${qty} (${(p[1] * qty).toLocaleString("en-US")} ل.س قديمة)`;
+      });
+
+      const text = [
+        "طلب جديد من دليل البلد — شاورما العرّاب",
+        ...lines,
+        `المجموع: ${total.toLocaleString("en-US")} ل.س قديمة`,
+        `الاسم: ${document.getElementById("customerName").value.trim()}`,
+        `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
+        `العنوان: ${document.getElementById("customerAddress").value.trim()}`,
+        `الدفع: ${document.getElementById("paymentMethod").value}`
+      ].join("\n");
+
+      window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+  </script>
+</body>
+</html>
