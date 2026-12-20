@@ -9,15 +9,17 @@
 body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
 header{background:#173d2b;color:#fff;padding:20px;text-align:center}
 .brand{display:inline-flex;align-items:center;gap:12px}
-.brand img{width:54px;height:54px;object-fit:cover;border-radius:12px;background:#fff}
+.brand img{width:56px;height:56px;object-fit:cover;border-radius:12px;background:#fff}
 header h1{margin:0;font-size:24px}
 header p{margin:4px 0 0;font-size:14px;opacity:.92}
 main{max-width:980px;margin:auto;padding:18px}
 .search-input{width:100%;padding:12px 14px;border:1px solid #d5dbd5;border-radius:10px;font:inherit;background:#fff;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
-.card{display:flex;flex-direction:column;gap:10px;text-decoration:none;background:#fff;color:#173d2b;padding:14px;border-radius:14px;box-shadow:0 2px 9px #0001;font-weight:bold;text-align:center}
-.card-thumb{width:100%;height:125px;object-fit:cover;border-radius:10px;background:#eef3ef}
-.card span{color:#555;font-weight:normal;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;background:#fff;color:#173d2b;padding:16px;border-radius:14px;box-shadow:0 2px 9px #0001;font-weight:bold;text-align:center;transition:transform .15s ease}
+.card:hover{transform:translateY(-2px)}
+.card-logo{width:128px;height:128px;object-fit:contain;border-radius:14px;background:#111;padding:6px}
+.card-title{font-size:18px}
+.card span{color:#555;font-weight:normal;font-size:13px;line-height:1.5}
 .empty{display:none;background:#fff;padding:18px;border-radius:12px;text-align:center;color:#555;margin-top:12px}
 </style>
 </head>
@@ -35,23 +37,23 @@ main{max-width:980px;margin:auto;padding:18px}
   <input id="q" class="search-input" type="search" placeholder="ابحث عن قسم...">
   <div class="grid" id="grid">
     <a class="card" href="restaurants.html">
-      <img class="card-thumb" src="shawarma.jpg" alt="المطاعم" onerror="this.src='logo.jpg'">
-      المطاعم
+      <img class="card-logo" src="logo-restaurants.png" alt="لوجو المطاعم" onerror="this.src='logo.jpg'">
+      <div class="card-title">المطاعم</div>
       <span>شاورما، مشاوي، وجبات</span>
     </a>
     <a class="card" href="supermarket.html">
-      <img class="card-thumb" src="ad.jpg" alt="السوبر ماركت" onerror="this.src='logo.jpg'">
-      السوبر ماركت
+      <img class="card-logo" src="logo-supermarket.webp" alt="لوجو السوبر ماركت" onerror="this.src='logo.jpg'">
+      <div class="card-title">السوبر ماركت</div>
       <span>مواد غذائية وتموينية</span>
     </a>
     <a class="card" href="taxi.html">
-      <img class="card-thumb" src="lafi-taxi.jpg" alt="تاكسي طلب" onerror="this.src='logo.jpg'">
-      تاكسي طلب
+      <img class="card-logo" src="logo-taxi.png" alt="لوجو تاكسي طلب" onerror="this.src='logo.jpg'">
+      <div class="card-title">تاكسي طلب</div>
       <span>توصيل وتنقل داخل وخارج إنخل</span>
     </a>
     <a class="card" href="butcher.html">
-      <img class="card-thumb" src="kurdi-chicken.jpg" alt="اللحومات" onerror="this.src='logo.jpg'">
-      اللحومات
+      <img class="card-logo" src="logo-butcher.png" alt="لوجو اللحومات" onerror="this.src='logo.jpg'">
+      <div class="card-title">اللحومات</div>
       <span>ملاحم، فروج، وأسماك</span>
     </a>
   </div>
