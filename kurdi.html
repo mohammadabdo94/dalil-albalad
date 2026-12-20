@@ -54,7 +54,7 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
   </div>
 
   <section class="hero">
-    <img class="hero-img" src="kurdi-chicken.jpg" alt="شعار وإعلان الكردي" onerror="this.src='logo-butcher.png'">
+    <img class="hero-img" src="kurdi-chicken.jpg?v=3" alt="شعار وإعلان الكردي">
     <div class="hero-body">
       <span class="badge">إنخل</span>
       <h2>سوبر ماركت وفروج وأسماك الكردي</h2>
@@ -85,6 +85,7 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
 <div class="toast" id="toast"></div>
 
 <script>
+const VER = "3";
 const products = [
   { name: "فروج كامل", unit: "طازج", desc: "فروج كامل جاهز للتنظيف أو الطبخ حسب الطلب.", image: "kurdi-whole.jpg" },
   { name: "فخاذ فروج", unit: "حسب الطلب", desc: "فخاذ طازجة مناسبة للشواء أو الطبخ.", image: "kurdi-thighs.jpg" },
@@ -100,7 +101,7 @@ const orderBox = document.getElementById("orderItems");
 
 grid.innerHTML = products.map(p => `
   <article class="item">
-    <img class="item-img" src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='kurdi-chicken.jpg';">
+    <img class="item-img" src="${p.image}?v=${VER}" alt="${p.name}" loading="lazy">
     <div class="item-top">
       <strong>${p.name}</strong>
       <span class="tag">${p.unit}</span>
