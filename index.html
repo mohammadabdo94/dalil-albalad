@@ -1,60 +1,88 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>دليل البلد | إنخل</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
-header{background:#173d2b;color:#fff;padding:20px;text-align:center}
-header h1{margin:0;font-size:24px}
-header p{margin:4px 0 0;font-size:14px;opacity:.92}
-main{max-width:980px;margin:auto;padding:18px}
-.search-input{width:100%;padding:12px 14px;border:1px solid #d5dbd5;border-radius:10px;font:inherit;background:#fff;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;background:#fff;color:#173d2b;padding:16px;border-radius:14px;box-shadow:0 2px 9px #0001;font-weight:bold;text-align:center;transition:transform .15s ease}
-.card:hover{transform:translateY(-2px)}
-.card-logo{width:128px;height:128px;object-fit:contain;border-radius:14px;background:#111;padding:6px}
-.card-title{font-size:18px}
-.card span{color:#555;font-weight:normal;font-size:13px;line-height:1.5}
-.empty{display:none;background:#fff;padding:18px;border-radius:12px;text-align:center;color:#555;margin-top:12px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل البلد — إنخل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css?v=69" />
 </head>
 <body>
-<header>
-  <h1>دليل البلد</h1>
-  <p>خدمات ومتاجر إنخل</p>
-</header>
-<main>
-  <input id="q" class="search-input" type="search" placeholder="ابحث عن قسم...">
-  <div class="grid" id="grid">
-    <a class="card" href="restaurants.html">
-      <img class="card-logo" src="logo-restaurants.png" alt="لوجو المطاعم" onerror="this.style.display='none'">
-      <div class="card-title">المطاعم</div>
-      <span>شاورما، مشاوي، وجبات</span>
-    </a>
-    <a class="card" href="supermarket.html">
-      <img class="card-logo" src="logo-supermarket.webp" alt="لوجو السوبر ماركت" onerror="this.style.display='none'">
-      <div class="card-title">السوبر ماركت</div>
-      <span>مواد غذائية وتموينية</span>
-    </a>
-    <a class="card" href="taxi.html">
-      <img class="card-logo" src="logo-taxi.png" alt="لوجو تاكسي طلب" onerror="this.style.display='none'">
-      <div class="card-title">تاكسي طلب</div>
-      <span>توصيل وتنقل داخل وخارج إنخل</span>
-    </a>
-    <a class="card" href="butcher.html">
-      <img class="card-logo" src="logo-butcher.png" alt="لوجو اللحومات" onerror="this.style.display='none'">
-      <div class="card-title">اللحومات</div>
-      <span>ملاحم، فروج، وأسماك</span>
-    </a>
-  </div>
-  <div class="empty" id="emptyMsg">لا توجد أقسام مطابقة لبحثك.</div>
-</main>
-<script>
-const q=document.getElementById("q"),cards=[...document.querySelectorAll("#grid .card")],emptyMsg=document.getElementById("emptyMsg");
-q.addEventListener("input",()=>{const v=q.value.trim().toLowerCase();let n=0;cards.forEach(c=>{const show=!v||c.textContent.toLowerCase().includes(v);c.style.display=show?"flex":"none";if(show)n++;});emptyMsg.style.display=n===0?"block":"none";});
-</script>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-dot"></span>
+        <span>دليل البلد</span>
+      </a>
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a class="nav-pill active" href="index.html">الرئيسية</a>
+        <a class="nav-pill" href="kurdi.html">الكردي</a>
+        <a class="nav-pill" href="butcher.html">اللحومات</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-card" style="margin-top: 20px;">
+      <img class="hero-img" src="kurdi-chicken.jpg?v=69" alt="دليل البلد — إنخل" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل — ريف درعا</span>
+        <h2>دليل البلد</h2>
+        <p>منصة محلية تجمع أبرز المحال والخدمات في إنخل بواجهة سريعة، أرقام مباشرة، وطلب فوري عبر واتساب.</p>
+        <div class="contact-row">
+          <a class="btn btn-accent" href="kurdi.html">تصفّح الكردي</a>
+          <a class="btn" href="butcher.html">قسم اللحومات</a>
+        </div>
+      </div>
+    </section>
+
+    <h3 class="sec-title">الأقسام والمحال المعتمدة</h3>
+    <section class="items-grid" id="hubGrid"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • إشراف وتنفيذ الجود للإعلان</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=69"></script>
+  <script>
+    const places = [
+      {
+        name: "سوبر ماركت وفروج وأسماك الكردي",
+        unit: "إنخل — غرب البلدية",
+        desc: "فروج كامل، فخاذ، سفاين، جوانح، سودة، أسماك طازجة، ومواد غذائية وتموينية مع طلب مباشر عبر واتساب.",
+        image: "kurdi-chicken.jpg",
+        href: "kurdi.html"
+      },
+      {
+        name: "قسم اللحومات",
+        unit: "حسب الطلب",
+        desc: "تجهيز وتقطيع اللحوم الطازجة وتنسيق الطلبات المحلية بسرعة ووضوح.",
+        image: "kurdi-thighs.jpg",
+        href: "butcher.html"
+      }
+    ];
+
+    const hub = document.getElementById("hubGrid");
+    const ver = "69";
+    hub.innerHTML = places.map((p) => `
+      <article class="item">
+        <img class="item-img" src="${p.image}?v=${ver}" alt="${p.name}" loading="lazy"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='kurdi-chicken.jpg?v=${ver}';}">
+        <div class="item-body">
+          <div class="item-top">
+            <strong>${p.name}</strong>
+            <span class="tag">${p.unit}</span>
+          </div>
+          <p>${p.desc}</p>
+          <a class="btn btn-brand" href="${p.href}">دخول القسم</a>
+        </div>
+      </article>
+    `).join("");
+  </script>
 </body>
 </html>
