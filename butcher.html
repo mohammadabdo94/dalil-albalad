@@ -1,114 +1,88 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اللحومات | دليل البلد</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5f6f2;color:#222;font-family:Tahoma,Arial}
-header{background:#173d2b;color:#fff;padding:18px;text-align:center}
-header h1{margin:0 0 6px}
-header p{margin:0;font-size:14px;opacity:.92}
-main{max-width:950px;margin:auto;padding:16px}
-.page-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
-.back-btn{background:#173d2b;color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;display:inline-block}
-.search-box{background:#fff;border-radius:12px;padding:10px;box-shadow:0 2px 8px #0001;margin-bottom:16px}
-.search-input{width:100%;padding:11px 13px;border:1px solid #d5dbd5;border-radius:9px;font:inherit;background:#fafbf9}
-h2{color:#173d2b;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:1fr;gap:16px}
-.card{background:#fff;border-radius:15px;padding:16px;box-shadow:0 2px 9px #0001;display:flex;gap:16px;align-items:stretch}
-.card-img-link{flex-shrink:0;display:block;border-radius:12px;overflow:hidden}
-.card-img{width:185px;height:150px;object-fit:cover;display:block;background:#eef3ef}
-.card-body{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
-.card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.card h3{margin:0;color:#173d2b;font-size:19px}
-.card h3 a{color:inherit;text-decoration:none}
-.card h3 a:hover{text-decoration:underline}
-.badge{background:#fee2e2;color:#991b1b;font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap}
-.card p{margin:0;color:#444;font-size:14px;line-height:1.6}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
-.btn{text-decoration:none;padding:9px 14px;border-radius:8px;font-size:13px;font-weight:bold;display:inline-block}
-.btn-menu{background:#173d2b;color:#fff}
-.btn-wa{background:#e9782d;color:#fff}
-.btn-wa-alt{background:#eef3ef;color:#173d2b}
-.empty{display:none;background:#fff;padding:20px;border-radius:12px;text-align:center;color:#555;margin-top:12px}
-@media (max-width:600px){
-  .card{flex-direction:column}
-  .card-img-link{width:100%}
-  .card-img{width:100%;height:215px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اللحومات — دليل البلد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css?v=69" />
 </head>
 <body>
-
-<header>
-  <h1>دليل البلد</h1>
-  <p>اللحومات — إنخل</p>
-</header>
-
-<main>
-  <div class="page-bar">
-    <a class="back-btn" href="index.html">← الرئيسية</a>
-  </div>
-
-  <div class="search-box">
-    <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن ملحمة، فروج، سمك، سفاين، أو حي...">
-  </div>
-
-  <h2>الملاحم المتاحة</h2>
-  <div class="grid" id="butchersGrid">
-
-    <article class="card" data-search="الكردي فروج اسماك سمك طازج فخاذ سفاين جوانح سودة سوبر ماركت انخل غرب البلدية عرض خاص">
-      <a class="card-img-link" href="kurdi.html" title="عرض أصناف الكردي">
-        <img class="card-img" src="kurdi-chicken.jpg" alt="سوبر ماركت وفروج وأسماك الكردي" loading="lazy" onerror="this.style.display='none'">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-dot"></span>
+        <span>دليل البلد</span>
       </a>
-      <div class="card-body">
-        <div class="card-top">
-          <h3><a href="kurdi.html">سوبر ماركت وفروج وأسماك الكردي</a></h3>
-          <span class="badge">فروج وأسماك</span>
-        </div>
-        <p>فخاذ، سفاين، جوانح، سودة، سمك طازج، ومواد غذائية.</p>
-        <p>الموقع: إنخل — غرب البلدية 100 متر</p>
-        <p>عرض الإعلان: سعر الفروج النظامي بـ 30 (يُؤكّد عند الطلب)</p>
-        <div class="actions">
-          <a class="btn btn-menu" href="kurdi.html">عرض الأصناف والطلب</a>
-          <a class="btn btn-wa" href="https://wa.me/963983556590?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20%D9%81%D8%B1%D9%88%D8%AC%20%D9%88%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D9%83%D8%B1%D8%AF%D9%8A%20%D8%B9%D8%A8%D8%B1%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D9%84%D8%AF" target="_blank" rel="noopener">واتساب 1</a>
-          <a class="btn btn-wa-alt" href="https://wa.me/963964730541?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D9%85%D9%86%20%D9%81%D8%B1%D9%88%D8%AC%20%D9%88%D8%A3%D8%B3%D9%85%D8%A7%D9%83%20%D8%A7%D9%84%D9%83%D8%B1%D8%AF%D9%8A%20%D8%B9%D8%A8%D8%B1%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D8%A8%D9%84%D8%AF" target="_blank" rel="noopener">واتساب 2</a>
+      <nav class="nav-links" aria-label="التنقل الرئيسي">
+        <a class="nav-pill" href="index.html">الرئيسية</a>
+        <a class="nav-pill" href="kurdi.html">الكردي</a>
+        <a class="nav-pill active" href="butcher.html">اللحومات</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-bar">
+      <a class="btn" href="index.html">← الرئيسية</a>
+      <a class="btn" href="kurdi.html">الكردي</a>
+    </div>
+
+    <section class="hero-card">
+      <img class="hero-img" src="kurdi-thighs.jpg?v=69" alt="قسم اللحومات — إنخل" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h2>قسم اللحومات</h2>
+        <p>تجهيز وتنسيق الطلبات عبر واتساب مع خيار الاستلام أو التوصيل داخل إنخل.</p>
+        <div class="contact-row">
+          <button type="button" class="contact-chip" onclick="DalilApp.copyPhone('0983556590')">نسخ 0983556590</button>
+          <button type="button" class="contact-chip" onclick="DalilApp.copyPhone('0964730541')">نسخ 0964730541</button>
         </div>
       </div>
-    </article>
+    </section>
 
-    <article class="card" data-search="ملحمة عجل غنم شرحات تقطيع قريبا انخل">
-      <div class="card-body">
-        <div class="card-top">
-          <h3>ملحمة إضافية (قريباً)</h3>
-          <span class="badge">قيد الإضافة</span>
-        </div>
-        <p>جاهز لإضافة ملحمة عجل أو غنم ورقم واتساب عند الاعتماد.</p>
-      </div>
-    </article>
+    <h3 class="sec-title">الخيارات المتاحة</h3>
+    <section class="items-grid" id="butcherGrid"></section>
 
-  </div>
-  <div class="empty" id="emptyMsg">لا توجد ملحمة مطابقة لبحثك حالياً.</div>
-</main>
+    <section class="box">
+      <h3>إرسال طلب لحومات عبر واتساب</h3>
+      <form class="form-grid" onsubmit="DalilApp.sendWhatsAppOrder(event, { storeTitle: 'قسم اللحومات — دليل البلد إنخل' })">
+        <select id="lineSelect" aria-label="خط الواتساب">
+          <option value="963983556590">0983556590 — واتساب 1</option>
+          <option value="963964730541">0964730541 — واتساب 2</option>
+        </select>
+        <input required id="customerName" placeholder="الاسم" />
+        <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
+        <textarea required id="orderItems" rows="4" placeholder="النوع والكمية المطلوبة"></textarea>
+        <input id="address" placeholder="العنوان / ملاحظات التقطيع أو الاستلام" />
+        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+      </form>
+    </section>
+  </main>
 
-<script>
-const input = document.getElementById("searchInput");
-const cards = document.querySelectorAll("#butchersGrid .card");
-const emptyMsg = document.getElementById("emptyMsg");
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • قسم اللحومات</div>
+  </footer>
 
-input.addEventListener("input", () => {
-  const q = input.value.trim().toLowerCase();
-  let count = 0;
-  cards.forEach(c => {
-    const text = (c.textContent + " " + (c.dataset.search || "")).toLowerCase();
-    const show = !q || text.includes(q);
-    c.style.display = show ? "flex" : "none";
-    if (show) count++;
-  });
-  emptyMsg.style.display = count === 0 ? "block" : "none";
-});
-</script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=69"></script>
+  <script>
+    const cuts = [
+      { name: "تقطيع حسب الطلب", unit: "طازج", desc: "تجهيز القطع حسب طبيعة الطبخ أو الشواء.", image: "kurdi-thighs.jpg" },
+      { name: "شرحات وكباب", unit: "حسب الطلب", desc: "تحضير سريع ونظيف للطلبات اليومية والمناسبات.", image: "kurdi-fillet.jpg" }
+    ];
+
+    DalilApp.renderCatalog({
+      gridId: "butcherGrid",
+      orderBoxId: "orderItems",
+      products: cuts,
+      ver: "69",
+      fallbackImg: "kurdi-chicken.jpg"
+    });
+    DalilApp.initCustomerFields();
+  </script>
 </body>
 </html>
