@@ -3,91 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تاكسي طلب — دليل البلد</title>
+  <title>تاكسي طلب | دليل البلد</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=69" />
+  <link rel="stylesheet" href="theme.css?v=70" />
   <style>
-    .taxi-card {
+    .search-box {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      font: inherit;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+      margin-bottom: 22px;
+    }
+    .driver {
+      background: var(--surface);
+      border-radius: 15px;
+      padding: 16px;
+      box-shadow: var(--shadow);
       display: flex;
       gap: 16px;
-      padding: 16px;
-      border: 2px solid var(--line);
+      align-items: stretch;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease;
     }
-    .taxi-card.selected {
+    .driver.selected {
       border-color: var(--accent);
     }
-    .taxi-img {
-      width: 190px;
-      min-height: 135px;
-      max-height: 200px;
+    .driver-img {
+      width: 180px;
+      min-height: 130px;
+      max-height: 190px;
       object-fit: cover;
-      border-radius: var(--radius-sm);
+      border-radius: 12px;
       flex-shrink: 0;
-      background: var(--surface-soft);
+      background: var(--brand-soft);
     }
-    .taxi-body {
+    .driver-body {
       flex: 1;
       display: flex;
       flex-direction: column;
       gap: 8px;
       min-width: 0;
     }
-    .taxi-actions {
+    .driver-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .driver h3 {
+      margin: 0;
+      color: var(--brand);
+      font-size: 1.18rem;
+    }
+    .driver p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-top: auto;
-      padding-top: 6px;
+      padding-top: 8px;
     }
-    .selected-pill {
-      background: var(--accent-soft);
-      color: var(--accent-2);
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+    .btn-select {
+      flex: 1;
+      min-width: 140px;
     }
-    .empty-box {
-      display: none;
-      margin-bottom: 20px;
-      text-align: center;
-      color: var(--muted);
-    }
-    @media (max-width: 640px) {
-      .taxi-card {
-        flex-direction: column;
-      }
-      .taxi-img {
-        width: 100%;
-        max-height: 220px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-mark" href="index.html">
-        <span class="brand-dot"></span>
-        <span>دليل البلد</span>
-      </a>
-      <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a class="nav-pill" href="index.html">الرئيسية</a>
-        <a class="nav-pill" href="kurdi.html">الكردي</a>
-        <a class="nav-pill" href="butcher.html">اللحومات</a>
-        <a class="nav-pill" href="restaurants.html">المطاعم</a>
-        <a class="nav-pill active" href="taxi.html">التكسي</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="page-bar">
-      <a class="btn" href="index.html">← الرئيسية</a>
-    </div>
-
-    <div class="box" style="padding: 12px; margin-bottom: 18px;">
-      <input id
+    .box {
+      background: var(--surface);
+      border-radius: 15px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      margin-
