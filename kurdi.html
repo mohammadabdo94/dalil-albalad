@@ -22,7 +22,7 @@ main{max-width:950px;margin:auto;padding:16px}
 h3.sec-title{color:#173d2b;margin:0 0 12px}
 .items-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:20px}
 .item{background:#fff;border-radius:13px;padding:12px;box-shadow:0 2px 8px #0001;display:flex;flex-direction:column;gap:8px;overflow:hidden}
-.item-img{width:100%;height:145px;object-fit:cover;border-radius:10px;background:#eef3ef}
+.item-img{width:100%;height:155px;object-fit:cover;border-radius:10px;background:#eef3ef}
 .item-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .item strong{color:#173d2b;font-size:16px}
 .tag{background:#eef3ef;color:#173d2b;font-size:12px;padding:3px 9px;border-radius:999px;white-space:nowrap}
@@ -54,7 +54,7 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
   </div>
 
   <section class="hero">
-    <img class="hero-img" src="kurdi-chicken.jpg" alt="شعار وإعلان الكردي" onerror="this.style.display='none'">
+    <img class="hero-img" src="kurdi-chicken.jpg" alt="شعار وإعلان الكردي" onerror="this.src='logo-butcher.png'">
     <div class="hero-body">
       <span class="badge">إنخل</span>
       <h2>سوبر ماركت وفروج وأسماك الكردي</h2>
@@ -86,69 +86,29 @@ button[type="submit"]{width:100%;border:0;background:#e9782d;color:#fff;padding:
 
 <script>
 const products = [
-  {
-    name: "فروج كامل",
-    unit: "طازج",
-    desc: "فروج كامل جاهز للتنظيف أو الطبخ حسب الطلب.",
-    image: "kurdi-whole.jpg"
-  },
-  {
-    name: "فخاذ فروج",
-    unit: "حسب الطلب",
-    desc: "فخاذ طازجة مناسبة للشواء أو الطبخ.",
-    image: "kurdi-thighs.jpg"
-  },
-  {
-    name: "سفاين فروج",
-    unit: "حسب الطلب",
-    desc: "صدور وسفاين صافية للشرحات أو الشاورما.",
-    image: "kurdi-fillet.jpg"
-  },
-  {
-    name: "جوانح فروج",
-    unit: "حسب الطلب",
-    desc: "جوانح طازجة للقلي أو التتبيل.",
-    image: "kurdi-wings.jpg"
-  },
-  {
-    name: "سودة فروج",
-    unit: "حسب الطلب",
-    desc: "كبدة وسودة طازجة يومياً.",
-    image: "kurdi-liver.jpg"
-  },
-  {
-    name: "سمك طازج",
-    unit: "حسب التوفر",
-    desc: "تشكيلة سمك طازج يُستفسر عن توفرها عند الطلب.",
-    image: "kurdi-fish.jpg"
-  },
-  {
-    name: "مواد غذائية وتموينية",
-    unit: "سوبر ماركت",
-    desc: "بيض، زيوت، معلبات، واحتياجات المنزل اليومية.",
-    image: "kurdi-grocery.jpg"
-  }
+  { name: "فروج كامل", unit: "طازج", desc: "فروج كامل جاهز للتنظيف أو الطبخ حسب الطلب.", image: "kurdi-whole.jpg" },
+  { name: "فخاذ فروج", unit: "حسب الطلب", desc: "فخاذ طازجة مناسبة للشواء أو الطبخ.", image: "kurdi-thighs.jpg" },
+  { name: "سفاين فروج", unit: "حسب الطلب", desc: "صدور وسفاين صافية للشرحات أو الشاورما.", image: "kurdi-fillet.jpg" },
+  { name: "جوانح فروج", unit: "حسب الطلب", desc: "جوانح طازجة للقلي أو التتبيل.", image: "kurdi-wings.jpg" },
+  { name: "سودة فروج", unit: "حسب الطلب", desc: "كبدة وسودة طازجة يومياً.", image: "kurdi-liver.jpg" },
+  { name: "سمك طازج", unit: "حسب التوفر", desc: "تشكيلة سمك طازج يُستفسر عن توفرها عند الطلب.", image: "kurdi-fish.jpg" },
+  { name: "مواد غذائية وتموينية", unit: "سوبر ماركت", desc: "بيض، زيوت، معلبات، واحتياجات المنزل اليومية.", image: "kurdi-chicken.jpg" }
 ];
 
 const grid = document.getElementById("itemsGrid");
 const orderBox = document.getElementById("orderItems");
 
-grid.innerHTML = products.map(p => {
-  const imgHtml = p.image
-    ? `<img class="item-img" src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">`
-    : "";
-  return `
-    <article class="item">
-      ${imgHtml}
-      <div class="item-top">
-        <strong>${p.name}</strong>
-        <span class="tag">${p.unit}</span>
-      </div>
-      <p>${p.desc}</p>
-      <button type="button" onclick="addProduct('${p.name.replace(/'/g, "\\'")}')">إضافة للطلب</button>
-    </article>
-  `;
-}).join("");
+grid.innerHTML = products.map(p => `
+  <article class="item">
+    <img class="item-img" src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='kurdi-chicken.jpg';">
+    <div class="item-top">
+      <strong>${p.name}</strong>
+      <span class="tag">${p.unit}</span>
+    </div>
+    <p>${p.desc}</p>
+    <button type="button" onclick="addProduct('${p.name.replace(/'/g, "\\'")}')">إضافة للطلب</button>
+  </article>
+`).join("");
 
 function showToast(msg) {
   const t = document.getElementById("toast");
