@@ -60,6 +60,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      align-items: flex-start;
       gap: 6px;
       background: linear-gradient(to top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.25));
     }
@@ -96,17 +97,6 @@
       object-fit: cover;
       display: block;
     }
-    .cover-tag {
-      position: absolute;
-      bottom: 12px;
-      right: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
     .card-body {
       padding: 16px;
       display: flex;
@@ -125,6 +115,8 @@
       font-size: 1.25rem;
     }
     .badge {
+      display: inline-block;
+      width: fit-content;
       background: #ea580c;
       color: #ffffff;
       padding: 3px 10px;
@@ -174,7 +166,7 @@
     <a class="back" href="index.html">← الرئيسية</a>
 
     <section class="hero">
-      <img src="Kurdi-chicken.jpg?v=94" alt="اللحومات" onerror="this.style.display='none'" />
+      <img src="Kurdi-chicken.jpg?v=95" alt="اللحومات" onerror="this.style.display='none'" />
       <div class="hero-overlay">
         <span class="badge">طازج</span>
         <h1 style="margin:0;">اللحومات</h1>
@@ -185,8 +177,7 @@
     <article class="card">
       <button type="button" class="cover-btn" id="kurdiToggle" aria-expanded="false" aria-controls="kurdiItems">
         <div class="cover-box">
-          <img src="Kurdi-chicken.jpg?v=94" alt="ملحمة الكردي" onerror="this.style.display='none'" />
-          <span class="cover-tag">عرض أصناف الكردي</span>
+          <img src="Kurdi-chicken.jpg?v=95" alt="ملحمة الكردي" onerror="this.style.display='none'" />
         </div>
       </button>
 
