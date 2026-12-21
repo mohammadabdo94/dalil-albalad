@@ -174,7 +174,7 @@
       margin-top: 22px;
       box-shadow: var(--shadow);
       border: 1px solid var(--line);
-      margin-bottom: 30px;
+      margin-bottom: 18px;
     }
     .cart h2 {
       margin: 14px 0 8px;
@@ -208,6 +208,22 @@
       border: 1px solid #d1d5db;
       font-family: inherit;
       font-size: 0.95rem;
+      background: #ffffff;
+    }
+    .note-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fff7ed;
+      color: #7c2d12;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .site-footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 10px 0 28px;
     }
   </style>
 </head>
@@ -223,12 +239,12 @@
 
   <main class="container">
     <div class="bar">
-      <a class="btn btn-brand" href="butcher.html?v=108">← اللحومات</a>
+      <a class="btn btn-brand" href="butcher.html?v=109">← اللحومات</a>
       <a class="btn" href="index.html">الرئيسية</a>
     </div>
 
     <section class="hero">
-      <img src="kurdi-chicken.jpg?v=108" alt="ملحمة الكردي" onerror="this.style.display='none'" />
+      <img src="kurdi-chicken.jpg?v=109" alt="ملحمة الكردي" onerror="this.style.display='none'" />
       <div class="hero-ov">
         <h1 style="margin:0;">ملحمة الكردي</h1>
         <p style="margin:0;">فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968</p>
@@ -249,11 +265,18 @@
         <textarea id="note" rows="2" placeholder="ملاحظات (الوزن أو التقطيع)"></textarea>
         <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
       </form>
+      <div class="note-box">
+        السعر والوزن يُؤكّدان مع الملحمة قبل التجهيز.
+      </div>
     </section>
+
+    <footer class="site-footer">
+      دليل البلد — إنخل • ملحمة الكردي
+    </footer>
   </main>
 
   <script>
-    const VER = "108";
+    const VER = "109";
     const WHATSAPP_NUMBER = "963994693968";
     const basket = {};
     const items = [
