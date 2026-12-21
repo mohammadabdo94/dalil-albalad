@@ -164,4 +164,66 @@
       </div>
     </section>
 
-    <h1 class="sec-
+    <h1 class="sec-title">الأصناف والصور</h1>
+    <div class="menu" id="menu"></div>
+
+    <section class="cart">
+      <h2>سلة الطلب</h2>
+      <div id="cart">السلة فارغة حالياً.</div>
+
+      <h2 style="margin-top:20px;">معلومات الزبون</h2>
+      <form class="form-grid" onsubmit="submitKurdiOrder(event)">
+        <select id="lineSelect">
+          <option value="963983556590">الكردي — 0983556590</option>
+          <option value="963964730541">الكردي — 0964730541</option>
+        </select>
+        <input required id="customerName" placeholder="اسم الزبون" />
+        <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
+        <textarea required id="customerAddress" rows="3" placeholder="العنوان بالتفصيل أو الاستلام من المحل"></textarea>
+        <textarea id="notes" rows="2" placeholder="ملاحظات إضافية (الوزن، التنظيف، أو التقطيع)"></textarea>
+        <div class="cart-actions">
+          <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+          <button class="btn" type="button" onclick="clearKurdiCart()">تفريغ السلة</button>
+        </div>
+      </form>
+
+      <div class="draft-preview" id="draftPreview"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • الكردي</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button type="button" class="lightbox-close" onclick="closeLightbox()">إغلاق ✕</button>
+    <img id="lightboxImg" alt="معاينة الصنف" onclick="event.stopPropagation()" />
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=71"></script>
+  <script>
+    const VER = (window.DalilApp && window.DalilApp.version) || "71";
+    const STORE_KEY = "kurdi_market_v71";
+
+    const products = [
+      { name: "فروج كامل", unit: "حسب الوزن", img: "kurdi-chicken.jpg" },
+      { name: "فخاذ", unit: "حسب الوزن", img: "kurdi-thighs.jpg" },
+      { name: "سفاين / شرحات", unit: "حسب الوزن", img: "kurdi-fillet.jpg" },
+      { name: "جوانح", unit: "حسب الوزن", img: "kurdi-wings.jpg" },
+      { name: "سودة", unit: "حسب الوزن", img: "kurdi-liver.jpg" },
+      { name: "أسماك طازجة", unit: "حسب التوفر", img: "kurdi-fish.jpg" },
+      { name: "فروج كامل (إضافي)", unit: "حسب الوزن", img: "k-whole.jpg" }
+    ];
+
+    let basket = {};
+    try {
+      if (window.DalilApp && typeof DalilApp.loadBasket === "function") {
+        const loaded = DalilApp.loadBasket(STORE_KEY);
+        if (loaded && typeof loaded === "object") basket = loaded;
+      }
+    } catch (_) {}
+
+    const menuEl = document.getElementById("menu");
+    menuEl.innerHTML =
