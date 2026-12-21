@@ -11,7 +11,7 @@
   <style>
     .vendors-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
       gap: 14px;
       margin-bottom: 22px;
     }
@@ -24,14 +24,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      cursor: pointer;
       text-align: right;
       font: inherit;
       transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .vendor-tile:hover {
-      transform: translateY(-2px);
-      border-color: var(--brand);
     }
     .vendor-tile.active {
       border-color: var(--accent);
@@ -42,25 +37,33 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .vendor-tile h2 {
       margin: 0;
       color: var(--brand);
-      font-size: 1.18rem;
+      font-size: 1.2rem;
       font-weight: 800;
     }
     .vendor-tile p {
       margin: 0;
       color: var(--muted);
       font-size: 0.92rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
-    .vendor-open-hint {
+    .vendor-phones {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .vendor-foot {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
       margin-top: auto;
-      padding-top: 4px;
-      color: var(--accent-2);
-      font-weight: 800;
-      font-size: 0.9rem;
+      padding-top: 6px;
     }
     .catalog-panel {
       display: none;
@@ -111,90 +114,4 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
-    </div>
-
-    <section class="hero-card">
-      <img class="hero-img" src="kurdi-thighs.jpg?v=71" alt="قسم اللحومات" onerror="this.remove();" />
-      <div class="hero-overlay">
-        <span class="badge">إنخل</span>
-        <h1>قسم اللحومات</h1>
-        <p>اختر المزوّد لفتح أصنافه وتنسيق الطلب مباشرة عبر واتساب.</p>
-        <div class="contact-row" id="heroContacts"></div>
-      </div>
-    </section>
-
-    <h2 class="sec-title">المزوّدون</h2>
-    <!-- الكردي أولاً، وبس تضغط عليه يفتح أصنافه -->
-    <section class="vendors-grid" id="vendorsGrid" aria-label="مزوّدو اللحومات"></section>
-
-    <section class="catalog-panel" id="catalogPanel" aria-live="polite">
-      <div class="vendor-spotlight" id="vendorSpotlight"></div>
-
-      <h2 class="sec-title" id="catalogTitle">الأصناف</h2>
-      <div class="items-grid" id="itemsGrid"></div>
-
-      <section class="box" id="orderBox">
-        <h3>إرسال طلب اللحومات</h3>
-        <form class="form-grid" onsubmit="submitButcherOrder(event)">
-          <select id="lineSelect" onchange="syncVendorFromSelect()"></select>
-          <input id="customerName" required placeholder="الاسم" />
-          <input id="customerPhone" type="tel" required placeholder="رقم الهاتف" />
-          <textarea id="orderItems" rows="4" required placeholder="الأصناف والكميات المطلوبة..."></textarea>
-          <input id="address" required placeholder="العنوان أو الاستلام من المحل" />
-          <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
-        </form>
-      </section>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • قسم اللحومات</div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="app.js?v=71"></script>
-  <script>
-    const VER = "71";
-
-    // الكردي هو المزوّد الأول — أضف مزوّد 2، 3، 4 بنسخ عنصر جديد هنا
-    const VENDORS = [
-      {
-        id: "kurdi",
-        name: "الكردي",
-        badge: "المزوّد الأول",
-        area: "إنخل — غرب البلدية",
-        desc: "تقطيع وتجهيز حسب الطلب مع متابعة مباشرة عبر واتساب.",
-        phones: ["0983556590", "0964730541"],
-        products: [
-          {
-            name: "تقطيع حسب الطلب",
-            unit: "طازج",
-            desc: "تجهيز وتنظيف حسب رغبة الزبون مع إمكانية التوصيل.",
-            image: "kurdi-thighs.jpg"
-          },
-          {
-            name: "فروج كامل ومقطّع",
-            unit: "حسب الوزن",
-            desc: "فروج طازج مجهّز للطبخ أو الشوي.",
-            image: "kurdi-chicken.jpg"
-          }
-        ]
-      },
-      {
-        id: "vendor-2",
-        name: "مزوّد 2 (قريباً)",
-        badge: "قابل للإضافة",
-        area: "إنخل",
-        desc: "مساحة جاهزة لإضافة ملحمة أو مزوّد إضافي.",
-        phones: [],
-        products: []
-      }
-    ];
-
-    let activeIndex = -1;
-
-    function digits(v) {
-      return String(v || "").replace(/\D+/g, "");
-    
+      <a
