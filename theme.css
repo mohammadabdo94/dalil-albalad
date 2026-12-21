@@ -240,3 +240,14 @@ main.container {
 @media (min-width: 820px) {
   .vendors-grid {
     grid-template-columns: repeat(3
+/* فرض عمود واحد لقسمي التكسي واللحومات على الجوال والشاشات الكبيرة */
+.taxi-stack,
+.butchers-stack,
+.meat-stack,
+#taxiGrid,
+#butchersGrid,
+#meatGrid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 14px !important;
+}
