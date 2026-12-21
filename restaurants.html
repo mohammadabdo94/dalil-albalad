@@ -7,14 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=83" />
+  <link rel="stylesheet" href="theme.css?v=84" />
   <style>
     .restaurants-stack {
       display: flex !important;
       flex-direction: column !important;
       gap: 22px !important;
+      margin-bottom: 24px;
     }
     .restaurants-stack .vendor-card {
+      display: block !important;
+      visibility: visible !important;
+      opacity: 1 !important;
       border-radius: 20px;
       border: 1px solid var(--line, #e5e7eb);
       box-shadow: var(--shadow, 0 8px 24px rgba(15, 23, 42, 0.08));
@@ -23,6 +27,57 @@
     }
     .restaurants-stack .vendor-card + .vendor-card {
       border-top: 3px solid var(--brand-soft, #eaf4ee);
+    }
+    .vendor-cover {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+    .vendor-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vendor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vendor-top h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
+    .vendor-line {
+      margin: 0;
+      font-size: 0.94rem;
+      color: #374151;
+    }
+    .vendor-muted {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+    .vendor-phones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .vendor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .phone-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
     }
   </style>
 </head>
@@ -42,30 +97,4 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=83" alt="قسم المطاعم" onerror="this.src='al-arrab-cover.jpg?v=83';" />
-      <div class="hero-overlay">
-        <span class="badge">إنخل</span>
-        <h1>المطاعم</h1>
-        <p>اختر المطعم لفتح قائمته وإرسال طلبك مباشرة عبر واتساب.</p>
-      </div>
-    </section>
-
-    <h2 class="sec-title">القائمة</h2>
-    <section class="restaurants-stack" id="restaurantsGrid" aria-label="المطاعم"></section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • المطاعم</div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    (function () {
-      var VER = "83";
-      var RESTAURANTS = [
-        {
-          id: "godfather",
-          name: "شاورما العرّاب",
-          badge: "معتمد",
-          area: "إنخل — شرق مفترق سليم بـ 200
+      <img class="hero-img" src="logo-restaurants.png?v=84" alt="قسم المطاعم" onerror="this.style.display='none';"
