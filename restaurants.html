@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=85" />
+  <link rel="stylesheet" href="theme.css?v=86" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -145,6 +145,10 @@
     .restaurants-stack .vendor-card + .vendor-card {
       border-top: 3px solid #eaf4ee;
     }
+    .vendor-cover-link {
+      display: block;
+      text-decoration: none;
+    }
     .vendor-cover {
       width: 100%;
       height: 225px;
@@ -181,21 +185,6 @@
       color: #6b7280;
       line-height: 1.6;
     }
-    .vendor-phones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .contact-chip {
-      border: 1px solid #d1d5db;
-      background: #f9fafb;
-      color: #111827;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
     .vendor-actions {
       display: flex;
       flex-wrap: wrap;
@@ -212,25 +201,6 @@
       color: #6b7280;
       padding: 20px 0 28px;
       font-size: 0.88rem;
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #111827;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 999;
-    }
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
@@ -250,11 +220,11 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=85" alt="قسم المطاعم" onerror="this.style.display='none';" />
+      <img class="hero-img" src="logo-restaurants.png?v=86" alt="قسم المطاعم" onerror="this.style.display='none';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>المطاعم</h1>
-        <p>اختر المطعم لفتح قائمته وإرسال طلبك مباشرة عبر واتساب.</p>
+        <p>اضغط على غلاف المطعم لفتح قائمته وإرسال طلبك مباشرة.</p>
       </div>
     </section>
 
@@ -262,7 +232,9 @@
 
     <section class="restaurants-stack" id="restaurantsGrid" aria-label="المطاعم">
       <article class="vendor-card">
-        <img class="vendor-cover" src="al-arrab-cover.jpg?v=85" alt="شاورما العرّاب" onerror="this.style.display='none';" />
+        <a class="vendor-cover-link" href="al-arrab.html" aria-label="فتح قائمة شاورما العرّاب">
+          <img class="vendor-cover" src="al-arrab-cover.jpg?v=86" alt="شاورما العرّاب" onerror="this.style.display='none';" />
+        </a>
         <div class="vendor-body">
           <div class="vendor-top">
             <h2>شاورما العرّاب</h2>
@@ -270,19 +242,17 @@
           </div>
           <p class="vendor-line">إنخل — شرق مفترق سليم بـ 200 متر</p>
           <p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">0994693968</span></p>
-          <div class="vendor-phones">
-            <button type="button" class="contact-chip" onclick="copyPhone('0994693968')">نسخ <span class="phone-ltr">0994693968</span></button>
-          </div>
-          <p class="vendor-muted">شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي — التوصيل من خلال المطعم.</p>
+          <p class="vendor-muted">التوصيل من خلال المطعم.</p>
           <div class="vendor-actions">
-            <a class="btn btn-brand" href="al-arrab.html">فتح القائمة والطلب</a>
             <a class="btn btn-wa" href="https://wa.me/963994693968" target="_blank" rel="noopener">واتساب</a>
           </div>
         </div>
       </article>
 
       <article class="vendor-card">
-        <img class="vendor-cover" src="panozzo.jpg?v=85" alt="مطعم بانوزو" onerror="this.style.display='none';" />
+        <a class="vendor-cover-link" href="panozzo.html" aria-label="فتح قائمة مطعم بانوزو">
+          <img class="vendor-cover" src="panozzo.jpg?v=86" alt="مطعم بانوزو" onerror="this.style.display='none';" />
+        </a>
         <div class="vendor-body">
           <div class="vendor-top">
             <h2>مطعم بانوزو</h2>
@@ -290,12 +260,8 @@
           </div>
           <p class="vendor-line">إنخل</p>
           <p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">0985008415</span></p>
-          <div class="vendor-phones">
-            <button type="button" class="contact-chip" onclick="copyPhone('0985008415')">نسخ <span class="phone-ltr">0985008415</span></button>
-          </div>
-          <p class="vendor-muted">شاورما، فروج، بروستد، وسناك.</p>
+          <p class="vendor-muted">التوصيل من خلال المطعم.</p>
           <div class="vendor-actions">
-            <a class="btn btn-brand" href="panozzo.html">فتح القائمة والطلب</a>
             <a class="btn btn-wa" href="https://wa.me/963985008415" target="_blank" rel="noopener">واتساب</a>
           </div>
         </div>
@@ -306,21 +272,5 @@
   <footer class="site-footer">
     <div class="container">دليل البلد — إنخل • المطاعم</div>
   </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    function copyPhone(phone) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(phone).catch(function () {});
-      }
-      var t = document.getElementById("toast");
-      if (!t) return;
-      t.textContent = "تم نسخ الرقم: " + phone;
-      t.classList.add("show");
-      clearTimeout(copyPhone._t);
-      copyPhone._t = setTimeout(function () { t.classList.remove("show"); }, 1600);
-    }
-  </script>
 </body>
 </html>
