@@ -7,13 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=77" />
+  <link rel="stylesheet" href="theme.css?v=78" />
   <style>
     .butchers-stack,
     #butchersGrid {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) !important;
-      gap: 14px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 20px !important;
+    }
+    .butchers-stack .vendor-card {
+      border-radius: 20px;
+      border: 1px solid var(--line, #e5e7eb);
+      box-shadow: var(--shadow, 0 6px 20px rgba(15, 23, 42, 0.08));
+      overflow: hidden;
     }
   </style>
 </head>
@@ -33,7 +39,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-butchers.png?v=77" alt="قسم اللحومات" onerror="this.style.display='none';" />
+      <img class="hero-img" src="logo-butchers.png?v=78" alt="قسم اللحومات" onerror="this.style.display='none';" />
       <div class="hero-overlay">
         <span class="badge">طازج</span>
         <h1>اللحومات</h1>
@@ -51,17 +57,17 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=77" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=78" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "77";
+      var VER = "78";
       var BUTCHERS = [
         {
-          id: "butcher-1",
-          name: "ملحمة إنخل المعتمدة",
+          id: "kurdi-1",
+          name: "ملحمة الكردي",
           badge: "طازج",
           area: "إنخل",
-          desc: "لحوم طازجة وتجهيز وتقطيع حسب الطلب.",
+          desc: "لحوم طازجة وتجهيز وتقطيع حسب الطلب — حدّث الرقم والوصف من ملفك السابق.",
           cover: "logo-butchers.png",
           phones: ["0994693968"],
           active: true
