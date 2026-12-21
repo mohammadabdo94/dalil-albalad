@@ -114,4 +114,257 @@
 
   <main class="container">
     <div class="page-bar">
-      <a
+      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
+    </div>
+
+    <section class="hero-card">
+      <img class="hero-img" src="kurdi-thighs.jpg?v=71" alt="قسم اللحومات" onerror="this.remove();" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h1>قسم اللحومات</h1>
+        <p>تجهيز وتنسيق الطلبات عبر واتساب مع خيار الاستلام أو التوصيل داخل إنخل.</p>
+        <div class="contact-row" id="heroContacts"></div>
+      </div>
+    </section>
+
+    <h2 class="sec-title">المزوّدون المعتمدون</h2>
+    <section class="vendors-grid" id="vendorsGrid" aria-label="مزوّدو اللحومات"></section>
+
+    <section class="catalog-panel" id="catalogPanel" aria-live="polite">
+      <div class="vendor-spotlight" id="vendorSpotlight"></div>
+
+      <h2 class="sec-title" id="catalogTitle">الأصناف</h2>
+      <div class="items-grid" id="itemsGrid"></div>
+
+      <section class="box" id="orderBox">
+        <h3>إرسال طلب اللحومات</h3>
+        <form class="form-grid" onsubmit="submitButcherOrder(event)">
+          <select id="lineSelect" onchange="syncVendorFromSelect()"></select>
+          <input id="customerName" required placeholder="الاسم" />
+          <input id="customerPhone" type="tel" required placeholder="رقم الهاتف" />
+          <textarea id="orderItems" rows="4" required placeholder="الأصناف والكميات المطلوبة..."></textarea>
+          <input id="address" required placeholder="العنوان أو الاستلام من المحل" />
+          <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+        </form>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • قسم اللحومات</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=71"></script>
+  <script>
+    const VER = "71";
+
+    // الكردي هو المزوّد الأول — أضف مزوّد 2، 3، 4 بنسخ عنصر جديد هنا
+    const VENDORS = [
+      {
+        id: "kurdi",
+        name: "الكردي",
+        badge: "مزوّد معتمد",
+        area: "إنخل — غرب البلدية",
+        desc: "تقطيع وتجهيز حسب الطلب مع متابعة مباشرة عبر واتساب واستلام أو توصيل داخل إنخل.",
+        phones: ["0983556590", "0964730541"],
+        products: [
+          {
+            name: "تقطيع حسب الطلب",
+            unit: "طازج",
+            desc: "تجهيز وتنظيف حسب رغبة الزبون مع إمكانية التوصيل.",
+            image: "kurdi-thighs.jpg"
+          },
+          {
+            name: "فروج كامل ومقطّع",
+            unit: "حسب الوزن",
+            desc: "فروج طازج مجهّز للطبخ أو الشوي.",
+            image: "kurdi-chicken.jpg"
+          }
+        ]
+      },
+      {
+        id: "vendor-2",
+        name: "مزوّد 2 (قريباً)",
+        badge: "قابل للإضافة",
+        area: "إنخل",
+        desc: "مساحة جاهزة لإضافة ملحمة أو مزوّد إضافي.",
+        phones: [],
+        products: []
+      }
+    ];
+
+    let activeIndex = -1;
+
+    function digits(v) {
+      return String(v || "").replace(/\D+/g, "");
+    }
+
+    function toIntl(v) {
+      const d = digits(v);
+      if (!d) return "";
+      return d.startsWith("963") ? d : "963" + d.replace(/^0+/, "");
+    }
+
+    function copyNum(phone) {
+      if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
+        DalilApp.copyPhone(phone);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phone);
+      }
+      const t = document.getElementById("toast");
+      t.textContent = "تم نسخ الرقم: " + phone;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    function renderHeroContacts() {
+      const kurdi = VENDORS[0];
+      const heroContacts = document.getElementById("heroContacts");
+      heroContacts.innerHTML = (kurdi && kurdi.phones && kurdi.phones.length)
+        ? kurdi.phones.map((p) =>
+            `<button type="button" class="contact-chip" onclick="copyNum('${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
+          ).join("")
+        : "";
+    }
+
+    function renderVendorsGrid() {
+      const grid = document.getElementById("vendorsGrid");
+      grid.innerHTML = VENDORS.map((v, i) => {
+        const phonesHtml = (v.phones && v.phones.length)
+          ? `<div class="vendor-phones">${v.phones.map((p) =>
+              `<button type="button" class="contact-chip" onclick="copyNum('${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
+            ).join("")}</div>`
+          : "";
+
+        const intlList = (v.phones || []).map(toIntl).filter(Boolean);
+        const directWa = intlList.length
+          ? `<a class="btn btn-wa" href="https://wa.me/${intlList[0]}" target="_blank" rel="noopener">واتساب</a>`
+          : "";
+
+        return `
+          <article class="vendor-tile ${i === activeIndex ? "active" : ""}">
+            <div class="vendor-tile-top">
+              <h2>${v.name}</h2>
+              <span class="badge">${v.badge}</span>
+            </div>
+            <p><strong>الموقع:</strong> ${v.area}</p>
+            <p>${v.desc}</p>
+            ${phonesHtml}
+            <div class="vendor-foot">
+              <button
+                type="button"
+                class="btn btn-brand"
+                onclick="openVendor(${i})"
+                aria-expanded="${i === activeIndex ? "true" : "false"}"
+              >
+                ${i === activeIndex ? "الأصناف مفتوحة ↓" : "فتح الأصناف ←"}
+              </button>
+              ${directWa}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function buildSelectOptions(selectedIntl = "") {
+      const select = document.getElementById("lineSelect");
+      const opts = [];
+      VENDORS.forEach((vendor) => {
+        (vendor.phones || []).forEach((p) => {
+          const intl = toIntl(p);
+          if (!intl) return;
+          opts.push(`<option value="${intl}">${vendor.name} — ${p}</option>`);
+        });
+      });
+      select.innerHTML = opts.length
+        ? opts.join("")
+        : `<option value="963983556590">الكردي — 0983556590</option>`;
+
+      if (selectedIntl) {
+        select.value = selectedIntl;
+      }
+    }
+
+    function openVendor(index, shouldScroll = true) {
+      const v = VENDORS[index];
+      if (!v) return;
+
+      activeIndex = index;
+      renderVendorsGrid();
+
+      const panel = document.getElementById("catalogPanel");
+      panel.classList.add("open");
+
+      document.getElementById("catalogTitle").textContent = `أصناف ${v.name}`;
+
+      const intlList = (v.phones || []).map(toIntl).filter(Boolean);
+      const btns = intlList.length
+        ? intlList.map((intl, idx) => `
+            <a class="btn btn-wa" href="tel:+${intl}">اتصال <span class="phone-ltr">${v.phones[idx]}</span></a>
+            <a class="btn btn-wa" href="https://wa.me/${intl}" target="_blank" rel="noopener">واتساب <span class="phone-ltr">${v.phones[idx]}</span></a>
+          `).join("")
+        : `<span class="tag">${v.badge}</span>`;
+
+      document.getElementById("vendorSpotlight").innerHTML = `
+        <div>
+          <h3>${v.name} <span class="tag">${v.badge}</span></h3>
+          <p>${v.area} — ${v.desc}</p>
+        </div>
+        <div class="vendor-actions">${btns}</div>
+      `;
+
+      buildSelectOptions(intlList[0] || "");
+
+      if (window.DalilApp && typeof DalilApp.renderCatalog === "function") {
+        DalilApp.renderCatalog({
+          gridId: "itemsGrid",
+          orderBoxId: "orderItems",
+          products: v.products || [],
+          ver: VER,
+          fallbackImg: "kurdi-thighs.jpg"
+        });
+      }
+
+      if (shouldScroll) {
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function syncVendorFromSelect() {
+      const val = digits(document.getElementById("lineSelect").value);
+      const found = VENDORS.findIndex((v) => (v.phones || []).some((p) => toIntl(p) === val));
+      if (found !== -1 && found !== activeIndex) {
+        openVendor(found, false);
+      }
+    }
+
+    function submitButcherOrder(e) {
+      const v = VENDORS[activeIndex] || VENDORS[0];
+      const defaultPhone = toIntl((v.phones && v.phones[0]) || "0983556590");
+      if (window.DalilApp && typeof DalilApp.sendWhatsAppOrder === "function") {
+        DalilApp.sendWhatsAppOrder(e, {
+          storeTitle: `قسم اللحومات (${v.name}) — دليل البلد`,
+          defaultPhone,
+          lineSelectId: "lineSelect",
+          nameId: "customerName",
+          phoneId: "customerPhone",
+          itemsId: "orderItems",
+          addressId: "address"
+        });
+        return;
+      }
+      e.preventDefault();
+    }
+
+    if (window.DalilApp && typeof DalilApp.initCustomerFields === "function") {
+      DalilApp.initCustomerFields();
+    }
+    renderHeroContacts();
+    renderVendorsGrid();
+  </script>
+</body>
+</html>
