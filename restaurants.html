@@ -45,12 +45,101 @@
 
   <script src="app.js?v=72"></script>
   <script>
-    const VER = "72";
-    const RESTAURANTS = [
-      {
-        id: "godfather",
-        name: "شاورما العرّاب",
-        badge: "معتمد",
-        area: "إنخل — شرق مفترق سليم بـ 200 متر",
-        desc: "شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي — التوصيل من خلال المطعم.",
-        cover
+    (function () {
+      const VER = "72";
+      const RESTAURANTS = [
+        {
+          id: "godfather",
+          name: "شاورما العرّاب",
+          badge: "معتمد",
+          area: "إنخل — شرق مفترق سليم بـ 200 متر",
+          desc: "شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي — التوصيل من خلال المطعم.",
+          cover: "shawarma.jpg",
+          phones: ["0994693968"],
+          href: "shawarma.html",
+          active: true
+        },
+        {
+          id: "panozzo",
+          name: "مطعم بانوزو",
+          badge: "معتمد",
+          area: "إنخل",
+          desc: "شاورما، فروج، بروستد، وسناك.",
+          cover: "panozzo.jpg",
+          phones: ["0985008415"],
+          href: "panozzo.html",
+          active: true
+        }
+      ];
+
+      function toIntl(v) {
+        const d = String(v || "").replace(/\D+/g, "");
+        return d ? (d.indexOf("963") === 0 ? d : "963" + d.replace(/^0+/, "")) : "";
+      }
+
+      window.copyNum = function (e, phone) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        try {
+          if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
+            DalilApp.copyPhone(phone);
+            return;
+          }
+        } catch (_) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(phone).catch(function () {});
+        }
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = "تم نسخ الرقم: " + phone;
+        t.classList.add("show");
+        clearTimeout(window.copyNum._t);
+        window.copyNum._t = setTimeout(function () { t.classList.remove("show"); }, 1600);
+      };
+
+      const grid = document.getElementById("restaurantsGrid");
+      if (!grid) return;
+
+      grid.innerHTML = RESTAURANTS.map(function (item) {
+        const phones = Array.isArray(item.phones) ? item.phones : [];
+        const coverHtml = item.cover
+          ? '<img class="vendor-cover" src="' + item.cover + '?v=' + VER + '" alt="' + item.name + '" onerror="this.remove();" />'
+          : "";
+        const phonesText = phones.length
+          ? '<p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">' + phones.join(" - ") + '</span></p>'
+          : "";
+        const copyChips = phones.length
+          ? '<div class="vendor-phones">' + phones.map(function (p) {
+              return '<button type="button" class="contact-chip" onclick="copyNum(event, \'' + p + '\')">نسخ <span class="phone-ltr">' + p + '</span></button>';
+            }).join("") + '</div>'
+          : "";
+        const intlList = phones.map(toIntl).filter(Boolean);
+        const waBtn = intlList.length
+          ? '<a class="btn btn-wa" href="https://wa.me/' + intlList[0] + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>'
+          : "";
+        const enabled = item.active !== false && Boolean(item.href);
+        const disabledAttr = enabled ? "" : 'aria-disabled="true" onclick="event.preventDefault();"';
+
+        return (
+          '<a class="vendor-card' + (enabled ? "" : " disabled") + '" href="' + (enabled ? item.href : "#") + '" ' + disabledAttr + '>' +
+            coverHtml +
+            '<div class="vendor-body">' +
+              '<div class="vendor-top">' +
+                '<h2>' + item.name + '</h2>' +
+                '<span class="badge">' + item.badge + '</span>' +
+              '</div>' +
+              '<p class="vendor-line">' + item.area + '</p>' +
+              phonesText +
+              '<p class="vendor-muted">' + item.desc + '</p>' +
+              copyChips +
+              (waBtn ? '<div class="vendor-actions">' + waBtn + '</div>' : "") +
+            '</div>' +
+          '</a>'
+        );
+      }).join("");
+    })();
+  </script>
+</body>
+</html>
