@@ -181,3 +181,92 @@
       justify-content: space-between;
     }
     .body h3 { margin: 
+    }
+    .muted { color: var(--muted); font-size: 0.88rem; margin: 0; }
+    .cart {
+      background: var(--surface); border-radius: 18px; padding: 18px;
+      margin-top: 22px; box-shadow: var(--shadow); border: 1px solid var(--line);
+      margin-bottom: 30px;
+    }
+    .cart h2 { margin: 14px 0 8px; color: var(--brand); font-size: 1.15rem; }
+    .cart h2:first-child { margin-top: 0; }
+    .cart-row {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line);
+    }
+    .cart-row .btn { width: auto; padding: 7px 14px; }
+    .form-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+    .form-grid input, .form-grid textarea {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid #d1d5db; font-family: inherit; font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><span class="dot"></span><span>دليل البلد</span></a>
+    </div>
+  </header>
+  <main class="container">
+    <div class="bar">
+      <a class="btn btn-brand" href="butcher.html?v=106">← اللحومات</a>
+      <a class="btn" href="index.html">الرئيسية</a>
+    </div>
+    <section class="hero">
+      <img src="kurdi-chicken.jpg?v=106" alt="ملحمة الكردي" onerror="this.style.display='none'" />
+      <div class="hero-ov">
+        <span class="badge">إنخل</span>
+        <div class="hero-bar" aria-hidden="true"></div>
+        <h1 style="margin:0;">ملحمة الكردي</h1>
+        <p style="margin:0;">فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968</p>
+      </div>
+    </section>
+    <h2 class="sec">ملحمة الكردي — القائمة</h2>
+    <div class="menu" id="menu"></div>
+    <section class="cart">
+      <h2>سلة الطلب</h2>
+      <div id="cart">السلة فارغة حالياً.</div>
+      <h2>معلومات الزبون</h2>
+      <form class="form-grid" onsubmit="sendOrder(event)">
+        <input required id="name" placeholder="اسم الزبون" />
+        <input required id="phone" type="tel" placeholder="رقم الهاتف" />
+        <textarea required id="addr" rows="3" placeholder="العنوان بالتفصيل"></textarea>
+        <textarea id="note" rows="2" placeholder="ملاحظات (الوزن أو التقطيع)"></textarea>
+        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+      </form>
+    </section>
+  </main>
+  <script>
+    const VER = "106", WA = "963994693968", basket = {};
+    const items = [
+      ["فروج كامل", "حسب الوزن", "k-whole.jpg"],
+      ["فخاذ", "حسب الوزن", "kurdi-thighs.jpg"],
+      ["سفاين", "حسب الوزن", "kurdi-fillet.jpg"],
+      ["جوانح", "حسب الوزن", "kurdi-wings.jpg"],
+      ["سودة", "حسب الوزن", "kurdi-liver.jpg"],
+      ["أسماك طازجة", "حسب التوفر", "kurdi-fish.jpg"],
+      ["مواد غذائية وتموينية", "حسب القائمة", "kurdi-chicken.jpg"]
+    ];
+    document.getElementById("menu").innerHTML = items.map((p, i) =>
+      `<article class="card"><div class="thumb" onclick="addI(${i})"><img src="${p[2]}?v=${VER}" alt="${p[0]}" onerror="this.style.display='none'"></div><div class="body"><div><h3>${p[0]}</h3><p class="muted">${p[1]}</p></div><button type="button" class="btn btn-accent" onclick="addI(${i})">أضف للسلة</button></div></article>`
+    ).join("");
+    function addI(i) { basket[i] = (basket[i] || 0) + 1; drawCart(); }
+    function delI(i) { basket[i]--; if (basket[i] <= 0) delete basket[i]; drawCart(); }
+    function drawCart() {
+      const el = document.getElementById("cart"), keys = Object.keys(basket);
+      if (!keys.length) { el.textContent = "السلة فارغة حالياً."; return; }
+      el.innerHTML = keys.map(k => `<div class="cart-row"><span>${items[k][0]} × ${basket[k]}</span><button type="button" class="btn btn-brand" onclick="delI(${k})">حذف</button></div>`).join("");
+    }
+    function sendOrder(e) {
+      e.preventDefault();
+      const keys = Object.keys(basket);
+      if (!keys.length) { alert("أضف صنفاً واحداً على الأقل."); return; }
+      const txt = ["طلب جديد — ملحمة الكردي", ...keys.map(k => `- ${items[k][0]} × ${basket[k]}`),
+        `الاسم: ${name.value.trim()}`, `الهاتف: ${phone.value.trim()}`,
+        `العنوان: ${addr.value.trim()}`, `ملاحظات: ${note.value.trim() || "لا يوجد"}`].join("\n");
+      window.open(`https://wa.me/${WA}?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
+    }
+  </script>
+</body>
+</html>
