@@ -11,26 +11,26 @@
   <style>
     .vendors-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
       margin-bottom: 28px;
     }
-    .vendor-tile {
+    .vendor-card {
       background: var(--surface);
-      border: 2px solid var(--line);
-      border-radius: var(--radius-md);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
       overflow: hidden;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
       text-decoration: none;
       color: inherit;
-      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
     }
-    .vendor-tile:hover {
+    .vendor-card:hover {
       transform: translateY(-2px);
-      border-color: var(--brand);
       box-shadow: var(--shadow-md);
+      border-color: var(--brand);
     }
     .vendor-cover {
       width: 100%;
@@ -40,30 +40,36 @@
       background: var(--bg);
     }
     .vendor-body {
-      padding: 16px 18px;
+      padding: 18px 20px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       flex: 1;
     }
-    .vendor-tile-top {
+    .vendor-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .vendor-tile h2 {
+    .vendor-card h2 {
       margin: 0;
       color: var(--brand);
-      font-size: 1.2rem;
+      font-size: 1.35rem;
       font-weight: 800;
     }
-    .vendor-tile p {
+    .vendor-line {
+      margin: 0;
+      color: var(--ink);
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+    .vendor-muted {
       margin: 0;
       color: var(--muted);
       font-size: 0.92rem;
-      line-height: 1.55;
+      line-height: 1.6;
     }
     .vendor-phones {
       display: flex;
@@ -71,13 +77,20 @@
       flex-wrap: wrap;
       margin-top: 2px;
     }
-    .vendor-foot {
+    .vendor-actions {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      align-items: center;
-      margin-top: auto;
-      padding-top: 6px;
+      margin-top: 6px;
+    }
+    .vendor-card.disabled {
+      opacity: 0.9;
+      cursor: default;
+    }
+    .vendor-card.disabled:hover {
+      transform: none;
+      box-shadow: var(--shadow-sm);
+      border-color: var(--line);
     }
   </style>
 </head>
@@ -116,97 +129,3 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js?v=71"></script>
-  <script>
-    const VER = "71";
-
-    // الكردي أولاً بصورة الغلاف نفسها — أضف مزوّدين جدد بنسخ عنصر جديد
-    const VENDORS = [
-      {
-        id: "kurdi",
-        name: "الكردي",
-        badge: "مزوّد معتمد",
-        area: "إنخل — غرب البلدية",
-        desc: "تقطيع وتجهيز حسب الطلب مع متابعة مباشرة عبر واتساب واستلام أو توصيل داخل إنخل.",
-        cover: "kurdi-chicken.jpg",
-        phones: ["0983556590", "0964730541"],
-        href: "kurdi.html",
-        active: true
-      },
-      {
-        id: "vendor-2",
-        name: "مزوّد 2 (قريباً)",
-        badge: "قابل للإضافة",
-        area: "إنخل",
-        desc: "مساحة جاهزة لإضافة ملحمة أو مزوّد إضافي بصفحة مستقلة.",
-        cover: "",
-        phones: [],
-        href: "",
-        active: false
-      }
-    ];
-
-    function digits(v) {
-      return String(v || "").replace(/\D+/g, "");
-    }
-
-    function toIntl(v) {
-      const d = digits(v);
-      if (!d) return "";
-      return d.startsWith("963") ? d : "963" + d.replace(/^0+/, "");
-    }
-
-    function copyNum(e, phone) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
-        DalilApp.copyPhone(phone);
-        return;
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(phone);
-      }
-      const t = document.getElementById("toast");
-      t.textContent = "تم نسخ الرقم: " + phone;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1600);
-    }
-
-    document.getElementById("vendorsGrid").innerHTML = VENDORS.map((v) => {
-      const coverHtml = v.cover
-        ? `<img class="vendor-cover" src="${v.cover}?v=${VER}" alt="${v.name}" onerror="this.remove();" />`
-        : "";
-
-      const phonesHtml = (v.phones && v.phones.length)
-        ? `<div class="vendor-phones">${v.phones.map((p) =>
-            `<button type="button" class="contact-chip" onclick="copyNum(event, '${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
-          ).join("")}</div>`
-        : "";
-
-      const intlList = (v.phones || []).map(toIntl).filter(Boolean);
-      const waBtn = intlList.length
-        ? `<a class="btn btn-wa" href="https://wa.me/${intlList[0]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`
-        : "";
-
-      const isEnabled = v.active !== false && Boolean(v.href);
-      const targetHref = isEnabled ? v.href : "#";
-      const disabledAttr = isEnabled ? "" : `aria-disabled="true" onclick="event.preventDefault();"`;
-
-      return `
-        <a class="vendor-tile" href="${targetHref}" ${disabledAttr}>
-          ${coverHtml}
-          <div class="vendor-body">
-            <div class="vendor-tile-top">
-              <h2>${v.name}</h2>
-              <span class="badge">${v.badge}</span>
-            </div>
-            <p><strong>الموقع:</strong> ${v.area}</p>
-            <p>${v.desc}</p>
-            ${phonesHtml}
-            ${waBtn ? `<div class="vendor-foot">${waBtn}</div>` : ""}
-          </div>
-        </a>
-      `;
-    }).join("");
-  </script>
-</body>
-</html>
