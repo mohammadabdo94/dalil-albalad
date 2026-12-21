@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=78" />
+  <link rel="stylesheet" href="theme.css?v=80" />
   <style>
     .butchers-stack,
     #butchersGrid {
@@ -39,7 +39,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-butchers.png?v=78" alt="قسم اللحومات" onerror="this.style.display='none';" />
+      <img class="hero-img" src="meat.jpg?v=80" alt="قسم اللحومات" onerror="this.style.display='none';" />
       <div class="hero-overlay">
         <span class="badge">طازج</span>
         <h1>اللحومات</h1>
@@ -57,18 +57,17 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=78" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "78";
+      var VER = "80";
       var BUTCHERS = [
         {
           id: "kurdi-1",
           name: "ملحمة الكردي",
           badge: "طازج",
           area: "إنخل",
-          desc: "لحوم طازجة وتجهيز وتقطيع حسب الطلب — حدّث الرقم والوصف من ملفك السابق.",
-          cover: "logo-butchers.png",
+          desc: "لحوم طازجة وتجهيز وتقطيع حسب الطلب.",
+          cover: "meat.jpg",
           phones: ["0994693968"],
           active: true
         }
@@ -81,12 +80,6 @@
       }
 
       function showToast(msg) {
-        try {
-          if (window.DalilApp && typeof window.DalilApp.showToast === "function") {
-            window.DalilApp.showToast(msg);
-            return;
-          }
-        } catch (_) {}
         var t = document.getElementById("toast");
         if (!t) return;
         t.textContent = msg;
@@ -97,12 +90,6 @@
 
       function copyPhone(e, phone) {
         if (e) { e.preventDefault(); e.stopPropagation(); }
-        try {
-          if (window.DalilApp && typeof window.DalilApp.copyPhone === "function") {
-            window.DalilApp.copyPhone(phone);
-            return;
-          }
-        } catch (_) {}
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(phone).catch(function () {});
         }
@@ -200,14 +187,7 @@
         }
       }
 
-      try {
-        render();
-      } catch (err) {
-        var grid = document.getElementById("butchersGrid");
-        if (grid) {
-          grid.innerHTML = '<div class="cart">تعذر عرض القائمة: ' + (err && err.message ? err.message : err) + "</div>";
-        }
-      }
+      render();
     })();
   </script>
 </body>
