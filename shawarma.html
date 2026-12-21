@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شاورما العرّاب | دليل البلد — إنخل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css?v=72" />
+  <style>
+    .hero-banner{background:var(--surface);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-sm);border:1px solid var(--line);margin-bottom:22px}
+    .hero-banner img{width:100%;max-height:270px;object-fit:cover;display:block}
+    .hero-body{padding:18px 20px}
+    .hero-body h2{margin:8px 0 6px;color:var(--brand);font-weight:800}
+    .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:24px}
+    .item-card{background:var(--surface);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);border:1px solid var(--line);display:flex;flex-direction:column}
+    .item-media{background:var(--bg);cursor:zoom-in}
+    .item-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+    .item-content{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+    .item-content h3{margin:0;color:var(--brand);font-size:1rem;font-weight:800}
+    .meta{color:var(--muted);font-size:.86rem;margin:0}
+    .item-actions{display:flex;gap:6px;margin-top:auto;padding-top:4px}
+    .cart-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .btn-sm{padding:6px 12px;font-size:.85rem}
+    .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:16px;z-index:90}
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:96vw;max-height:88vh;border-radius:12px}
+    .lightbox-close{position:fixed;top:18px;left:18px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html"><span class="brand-dot"></span><span>دليل البلد — إنخل</span></a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-bar">
+      <a class="btn btn-brand" href="restaurants.html">← المطاعم</a>
+      <a class="btn" href="index.html">الرئيسية</a>
+    </div>
+
+    <section class="hero-banner">
+      <img src="shawarma.jpg?v=72" alt="شاورما العرّاب — إنخل" onerror="this.remove();" />
+      <div class="hero-body">
+        <span class="badge">إنخل — شرق مفترق سليم بـ 200 متر</span>
+        <h2>شاورما العرّاب</h2>
+        <p class="meta">شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي — التوصيل من خلال المطعم.</p>
+        <div class="contact-row" style="margin-top:10px;">
+          <button type="button" class="contact-chip" onclick="copyNum('0994693968')">نسخ <span class="phone-ltr">0994693968</span></button>
+        </div>
+      </div>
+    </section>
+
+    <h1 class="sec-title">الأصناف والصور</h1>
+    <div class="menu" id="menu"></div>
+
+    <section class="cart">
+      <h2>سلة الطلب</h2>
+      <div id="cart">السلة فارغة حالياً.</div>
+
+      <h2 style="margin-top:20px;">معلومات الزبون</h2>
+      <form class="form-grid" onsubmit="submitShawarmaOrder(event)">
+        <input required id="customerName" placeholder="اسم الزبون" />
+        <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
+        <textarea required id="customerAddress" rows="3" placeholder="العنوان بالتفصيل أو الاستلام من المطعم"></textarea>
+        <textarea id="notes" rows="2" placeholder="ملاحظات إضافية (ثوم، مخلل، حار، أو توصيل)"></textarea>
+        <div class="cart-actions">
+          <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+          <button class="btn" type="button" onclick="clearShawarmaCart()">تفريغ السلة</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • شاورما العرّاب</div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button type="button" class="lightbox-close" onclick="closeLightbox()">إغلاق ✕</button>
+    <img id="lightboxImg" alt="معاينة الصنف" onclick="event.stopPropagation()" />
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js?v=72"></script>
+  <script>
+    (function () {
+      const VER = "72";
+      const STORE_KEY = "shawarma_godfather_v72";
+      const PHONE = "963994693968";
+      const products = [
+        { name: "شاورما", unit: "حسب الطلب", img: "shawarma.jpg" },
+        { name: "كريسبي", unit: "وجبة / قطع", img: "crispy.jpg" },
+        { name: "ساندويش كريسبي", unit: "ساندويش", img: "crispy-sandwich.jpg" },
+        { name: "مشاوي مع بطاطا", unit: "وجبة", img: "grill-fries.jpg" },
+        { name: "مشاوي مع رز", unit: "وجبة", img: "grill-rice.jpg" },
+        { name: "مندي", unit: "حسب الطلب", img: "mandi.jpg" }
+      ];
+
+      let basket = {};
+      try { basket = JSON.parse(localStorage.getItem(STORE_KEY) || "{}") || {}; } catch (_) {}
+
+      const menuEl = document.getElementById("menu");
+      if (menuEl) {
+        menuEl.innerHTML = products.map((p, i) => {
+          const src = p.img + "?v=" + VER;
+          return (
+            '<article class="item-card">' +
+              '<div class="item-media" data-open="' + i + '">' +
+                '<img src="' + src + '" alt="' + p.name + '" onerror="this.style.display=\'none\';" />' +
+              '</div>' +
+              '<div class="item-content">' +
+                '<h3>' + p.name + '</h3>' +
+                '<p class="meta">' + p.unit + '</p>' +
+                '<div class="item-actions">' +
+                  '<button type="button" class="btn btn-brand btn-sm" style="flex:1;" data-add="' + i + '">أضف للسلة</button>' +
+                  '<button type="button" class="btn btn-sm" data-open="' + i + '">عرض</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+      }
+
+      function saveBasket() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(basket)); } catch (_) {}
+      }
+
+      function notify(msg) {
+        if (window.DalilApp && typeof DalilApp.showToast === "function") {
+          try { DalilApp.showToast(msg); return; } catch (_) {}
+        }
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(notify._t);
+        notify._t = setTimeout(() => t.classList.remove("show"), 1600);
+      }
+
+      window.copyNum = function (phone) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(phone).catch(() => {});
+        }
+        notify("تم نسخ الرقم: " + phone);
+      };
+
+      window.openLightbox = function (src, title) {
+        const img = document.getElementById("lightboxImg");
+        const box = document.getElementById("lightbox");
+        if (!img || !box) return;
+        img.src = src;
+        img.alt = title || "";
+        box.classList.add("open");
+      };
+
+      window.closeLightbox = function () {
+        const box = document.getElementById("lightbox");
+        if (box) box.classList.remove("open");
+      };
+
+      function renderCart() {
+        const cart = document.getElementById("cart");
+        if (!cart) return;
+        const ids = Object.keys(basket).filter((k) => products[k] && Number(basket[k]) > 0);
+        if (!ids.length) { cart.textContent = "السلة فارغة حالياً."; return; }
+        cart.innerHTML = ids.map((id) => {
+          const qty = Number(basket[id]);
+          return (
+            '<div class="cart-row">' +
+              '<span><strong>' + products[id].name + '</strong> × <span class="phone-ltr">' + qty + '</span></span>' +
+              '<div class="cart-actions">' +
+                '<button type="button" class="btn btn-sm" data-delta="' + id + ':1">+</button>' +
+                '<button type="button" class="btn btn-sm" data-delta="' + id + ':-1">-</button>' +
+                '<button type="button" class="btn btn-accent btn-sm" data-rem="' + id + '">حذف</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      document.addEventListener("click", function (e) {
+        const addBtn = e.target.closest("[data-add]");
+        if (addBtn) {
+          const i = Number(addBtn.getAttribute("data-add"));
+          basket[i] = (Number(basket[i]) || 0) + 1;
+          saveBasket(); renderCart(); notify("تمت إضافة " + products[i].name + " إلى السلة");
+          return;
+        }
+        const openEl = e.target.closest("[data-open]");
+        if (openEl) {
+          const i = Number(openEl.getAttribute("data-open"));
+          window.openLightbox(products[i].img + "?v=" + VER, products[i].name);
+          return;
+        }
+        const dBtn = e.target.closest("[data-delta]");
+        if (dBtn) {
+          const parts = dBtn.getAttribute("data-delta").split(":");
+          const id = parts[0], delta = Number(parts[1]);
+          const next = (Number(basket[id]) || 0) + delta;
+          if (next <= 0) delete basket[id]; else basket[id] = next;
+          saveBasket(); renderCart();
+          return;
+        }
+        const rBtn = e.target.closest("[data-rem]");
+        if (rBtn) {
+          delete basket[rBtn.getAttribute("data-rem")];
+          saveBasket(); renderCart();
+        }
+      });
+
+      window.clearShawarmaCart = function () {
+        basket = {}; saveBasket(); renderCart(); notify("تم تفريغ السلة");
+      };
+
+      window.submitShawarmaOrder = function (e) {
+        e.preventDefault();
+        const ids = Object.keys(basket).filter((k) => products[k] && Number(basket[k]) > 0);
+        if (!ids.length) { notify("أضف صنفاً واحداً على الأقل إلى السلة"); return; }
+        const name = document.getElementById("customerName").value.trim();
+        const phone = document.getElementById("customerPhone").value.trim();
+        const address = document.getElementById("customerAddress").value.trim();
+        const notes = document.getElementById("notes").value.trim() || "لا يوجد";
+        const lines = ids.map((id) => "- " + products[id].name + " × " + basket[id]);
+        const text = ["طلب جديد من دليل البلد — شاورما العرّاب", ...lines, "الاسم: " + name, "الهاتف: " + phone, "العنوان: " + address, "ملاحظات: " + notes].join("\n");
+        window.open("https://wa.me/" + PHONE + "?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer");
+      };
+
+      renderCart();
+    })();
+  </script>
+</body>
+</html>
