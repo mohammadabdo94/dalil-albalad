@@ -7,92 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=71" />
-  <style>
-    .vendors-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    .vendor-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      text-decoration: none;
-      color: inherit;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-    .vendor-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--brand);
-    }
-    .vendor-cover {
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      object-fit: cover;
-      display: block;
-      background: var(--bg);
-    }
-    .vendor-body {
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-    .vendor-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .vendor-card h2 {
-      margin: 0;
-      color: var(--brand);
-      font-size: 1.35rem;
-      font-weight: 800;
-    }
-    .vendor-line {
-      margin: 0;
-      color: var(--ink);
-      font-size: 0.96rem;
-      line-height: 1.65;
-    }
-    .vendor-muted {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.92rem;
-      line-height: 1.6;
-    }
-    .vendor-phones {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 2px;
-    }
-    .vendor-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-    .vendor-card.disabled {
-      opacity: 0.9;
-      cursor: default;
-    }
-    .vendor-card.disabled:hover {
-      transform: none;
-      box-shadow: var(--shadow-sm);
-      border-color: var(--line);
-    }
-  </style>
+  <link rel="stylesheet" href="theme.css?v=72" />
 </head>
 <body>
   <header class="site-header">
@@ -110,7 +25,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="kurdi-thighs.jpg?v=71" alt="قسم اللحومات" onerror="this.remove();" />
+      <img class="hero-img" src="kurdi-thighs.jpg?v=72" alt="قسم اللحومات" onerror="this.remove();" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>قسم اللحومات</h1>
@@ -128,4 +43,89 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=71"></script>
+  <script src="app.js?v=72"></script>
+  <script>
+    const VER = "72";
+    const VENDORS = [
+      {
+        id: "kurdi",
+        name: "الكردي",
+        badge: "مزوّد معتمد",
+        area: "إنخل — غرب البلدية",
+        desc: "تقطيع وتجهيز حسب الطلب مع متابعة مباشرة عبر واتساب واستلام أو توصيل داخل إنخل.",
+        cover: "kurdi-chicken.jpg",
+        phones: ["0983556590", "0964730541"],
+        href: "kurdi.html",
+        active: true
+      },
+      {
+        id: "vendor-2",
+        name: "مزوّد 2 (قريباً)",
+        badge: "قابل للإضافة",
+        area: "إنخل",
+        desc: "مساحة جاهزة لإضافة ملحمة أو مزوّد إضافي ببطاقة مستقلة.",
+        cover: "",
+        phones: [],
+        href: "",
+        active: false
+      }
+    ];
+
+    function toIntl(v) {
+      const d = String(v || "").replace(/\D+/g, "");
+      return d ? (d.startsWith("963") ? d : "963" + d.replace(/^0+/, "")) : "";
+    }
+
+    function copyNum(e, phone) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
+        DalilApp.copyPhone(phone);
+        return;
+      }
+      navigator.clipboard?.writeText(phone).catch(() => {});
+      const t = document.getElementById("toast");
+      t.textContent = "تم نسخ الرقم: " + phone;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    document.getElementById("vendorsGrid").innerHTML = VENDORS.map((item) => {
+      const coverHtml = item.cover
+        ? `<img class="vendor-cover" src="${item.cover}?v=${VER}" alt="${item.name}" onerror="this.remove();" />`
+        : "";
+      const phonesText = item.phones?.length
+        ? `<p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">${item.phones.join(" - ")}</span></p>`
+        : "";
+      const copyChips = item.phones?.length
+        ? `<div class="vendor-phones">${item.phones.map((p) =>
+            `<button type="button" class="contact-chip" onclick="copyNum(event, '${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
+          ).join("")}</div>`
+        : "";
+      const intlList = (item.phones || []).map(toIntl).filter(Boolean);
+      const waBtn = intlList.length
+        ? `<a class="btn btn-wa" href="https://wa.me/${intlList[0]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`
+        : "";
+      const enabled = item.active !== false && Boolean(item.href);
+      const disabledAttr = enabled ? "" : `aria-disabled="true" onclick="event.preventDefault();"`;
+
+      return `
+        <a class="vendor-card${enabled ? "" : " disabled"}" href="${enabled ? item.href : "#"}" ${disabledAttr}>
+          ${coverHtml}
+          <div class="vendor-body">
+            <div class="vendor-top">
+              <h2>${item.name}</h2>
+              <span class="badge">${item.badge}</span>
+            </div>
+            <p class="vendor-line">${item.area}</p>
+            ${phonesText}
+            <p class="vendor-muted">${item.desc}</p>
+            ${copyChips}
+            ${waBtn ? `<div class="vendor-actions">${waBtn}</div>` : ""}
+          </div>
+        </a>
+      `;
+    }).join("");
+  </script>
+</body>
+</html>
