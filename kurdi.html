@@ -123,15 +123,17 @@
       ["مواد غذائية وتموينية", "حسب القائمة", "kurdi-chicken.jpg"]
     ];
 
-    document.getElementById("menu").innerHTML = items.map((p, i) => (
-      `<article class="card">
-        <div class="thumb" onclick="addI(${i})"><img src="${p[2]}?v=${VER}" alt="${p[0]}" onerror="this.style.display='none'"></div>
-        <div class="body">
-          <div><h3>${p[0]}</h3><p class="muted">${p[1]}</p></div>
-          <button type="button" class="btn btn-accent" onclick="addI(${i})">أضف للسلة</button>
-        </div>
-      </article>`
-    )).join("");
+    document.getElementById("menu").innerHTML = items.map(function (p, i) {
+      return (
+        '<article class="card">' +
+          '<div class="thumb" onclick="addI(' + i + ')"><img src="' + p[2] + '?v=' + VER + '" alt="' + p[0] + '" onerror="this.style.display=\'none\'"></div>' +
+          '<div class="body">' +
+            '<div><h3>' + p[0] + '</h3><p class="muted">' + p[1] + '</p></div>' +
+            '<button type="button" class="btn btn-accent" onclick="addI(' + i + ')">أضف للسلة</button>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
 
     function addI(i) { basket[i] = (basket[i] || 0) + 1; drawCart(); }
     function delI(i) { basket[i]--; if (basket[i] <= 0) delete basket[i]; drawCart(); }
@@ -140,9 +142,11 @@
       const el = document.getElementById("cart");
       const keys = Object.keys(basket);
       if (!keys.length) { el.textContent = "السلة فارغة حالياً."; return; }
-      el.innerHTML = keys.map(k => (
-        `<div class="cart-row"><span>${items[k][0]} × ${basket[k]}</span><button type="button" class="btn btn-brand" onclick="delI(${k})">حذف</button></div>`
-      )).join("");
+      el.innerHTML = keys.map(function (k) {
+        return (
+          '<div class="cart-row"><span>' + items[k][0] + ' × ' + basket[k] + '</span><button type="button" class="btn btn-brand" onclick="delI(' + k + ')">حذف</button></div>'
+        );
+      }).join("");
     }
 
     function sendOrder(e) {
@@ -151,13 +155,13 @@
       if (!keys.length) { alert("أضف صنفاً واحداً على الأقل."); return; }
       const lines = [
         "طلب جديد — ملحمة الكردي",
-        ...keys.map(k => `- ${items[k][0]} × ${basket[k]}`),
-        `الاسم: ${document.getElementById("name").value.trim()}`,
-        `الهاتف: ${document.getElementById("phone").value.trim()}`,
-        `العنوان: ${document.getElementById("addr").value.trim()}`,
-        `ملاحظات: ${document.getElementById("note").value.trim() || "لا يوجد"}`
+        ...keys.map(function (k) { return "- " + items[k][0] + " × " + basket[k]; }),
+        "الاسم: " + document.getElementById("name").value.trim(),
+        "الهاتف: " + document.getElementById("phone").value.trim(),
+        "العنوان: " + document.getElementById("addr").value.trim(),
+        "ملاحظات: " + (document.getElementById("note").value.trim() || "لا يوجد")
       ];
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+      window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
     }
   </script>
 </body>
