@@ -3,177 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تاكسي طلب | دليل البلد — إنخل</title>
+  <title>دليل البلد — إنخل</title>
+  <meta name="description" content="دليل البلد في إنخل — مطاعم، لحومات، تكسي طلب، وسوبر ماركت بضغطة واحدة." />
+  <meta property="og:title" content="دليل البلد — إنخل" />
+  <meta property="og:description" content="أقرب خدمة في إنخل بضغطة وحدة — مطاعم، لحومات، تكسي طلب، وسوبر ماركت." />
+  <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="theme.css?v=71" />
   <style>
-    .search-box {
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--line);
-      margin-bottom: 16px;
-    }
-    .search-input {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      font: inherit;
-      background: var(--bg);
-      color: var(--ink);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 15px;
-      margin-bottom: 22px;
-    }
-    .driver {
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      gap: 16px;
-      align-items: stretch;
-      border: 2px solid transparent;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .driver.selected {
-      border-color: var(--accent);
-      box-shadow: var(--shadow-md);
-    }
-    .driver-media {
-      position: relative;
-      width: 210px;
-      min-height: 155px;
-      border-radius: 12px;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: var(--brand-soft);
+    .hub-intro {
+      margin: 22px 0 10px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 8px;
-      color: var(--brand);
-      font-size: 0.82rem;
-      font-weight: 700;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
-    .driver-img {
+    .hub-intro p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+      margin: 14px 0 36px;
+    }
+    .hub-tile {
       position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      min-height: 155px;
-      max-height: 220px;
-      object-fit: cover;
-      border-radius: 10px;
-      display: block;
-      cursor: zoom-in;
-    }
-    .driver-body {
-      flex: 1;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      min-width: 0;
-    }
-    .driver-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .driver h3 {
-      margin: 0;
-      color: var(--brand);
-      font-size: 1.18rem;
-      font-weight: 800;
-    }
-    .driver p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: auto;
-      padding-top: 8px;
-    }
-    .btn-select {
-      flex: 1;
-      min-width: 130px;
-    }
-    .selected-pill {
-      background: var(--accent-soft);
-      color: var(--accent-2);
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-    .empty {
-      display: none;
-      background: var(--surface);
-      padding: 20px;
-      border-radius: var(--radius-md);
-      text-align: center;
-      color: var(--muted);
+      justify-content: flex-end;
+      min-height: 270px;
+      border-radius: 20px;
+      overflow: hidden;
+      text-decoration: none;
+      color: #fff;
+      background: linear-gradient(145deg, #134E3A 0%, #245B44 100%);
       border: 1px solid var(--line);
-      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
     }
-    .lightbox {
-      position: fixed;
+    .hub-tile:active {
+      transform: scale(0.99);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .hub-tile:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-md);
+      }
+    }
+    .hub-tile img {
+      position: absolute;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hub-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(15, 36, 26, 0.18) 0%,
+        rgba(15, 36, 26, 0.56) 52%,
+        rgba(15, 36, 26, 0.92) 100%
+      );
+    }
+    /* أيقونة/رمز القسم في الزاوية العلوية */
+    .hub-icon-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 2;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 90;
-    }
-    .lightbox.open {
-      display: flex;
-    }
-    .lightbox img {
-      max-width: 96vw;
-      max-height: 90vh;
-      border-radius: 12px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-    }
-    .lightbox-close {
-      position: fixed;
-      top: 18px;
-      left: 18px;
-      background: rgba(255, 255, 255, 0.16);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
     }
-    @media (max-width: 640px) {
-      .driver {
-        flex-direction: column;
+    .hub-icon-badge svg {
+      width: 28px;
+      height: 28px;
+    }
+    .hub-content {
+      position: relative;
+      z-index: 1;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hub-title {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.3vw, 1.9rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .hub-sub {
+      margin: 0;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.55;
+    }
+    .hub-cta {
+      align-self: flex-start;
+      margin-top: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    @media (max-width: 720px) {
+      .hub-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
       }
-      .driver-media {
-        width: 100%;
-        min-height: 180px;
+      .hub-tile {
+        min-height: 225px;
       }
-      .driver-img {
-        max-height: 280px;
+      .hub-icon-badge {
+        width: 46px;
+        height: 46px;
+        top: 14px;
+        left: 14px;
       }
     }
   </style>
@@ -189,248 +157,92 @@
   </header>
 
   <main class="container">
-    <div class="page-bar">
-      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
+    <div class="hub-intro">
+      <h1 class="sec-title" style="margin:0;">أقسام دليل البلد</h1>
+      <p>أقرب خدمة في إنخل بضغطة وحدة</p>
     </div>
 
-    <div class="search-box">
-      <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن سائق، معبر، محافظة، أو إسعاف..." />
-    </div>
-
-    <h1 class="sec-title">السائقون المتاحون</h1>
-    <div class="grid" id="driversGrid"></div>
-    <div class="empty" id="emptyMsg">لا يوجد سائق مطابق لبحثك حالياً.</div>
-
-    <section class="box" id="orderBox">
-      <h3>إرسال طلب للسيارة المختارة</h3>
-      <div class="selected-pill" id="selectedSummary">السائق المحدد: —</div>
-      <form class="form-grid" onsubmit="submitTaxi(event)">
-        <select id="driverSelect" onchange="syncSelectedCard()"></select>
-        <input required id="passengerName" placeholder="الاسم" />
-        <input required id="passengerPhone" type="tel" placeholder="رقم الهاتف" />
-        <input required id="pickup" placeholder="نقطة الانطلاق (مثال: مفترق سليمة)" />
-        <input required id="dropoff" placeholder="الوجهة المطلوبة (محافظة، معبر، أو داخلية)" />
-        <select id="rideType">
-          <option>مشوار شخصي</option>
-          <option>توصيل غرض / طرد صغير</option>
-          <option>خدمة إسعافية طارئة</option>
-          <option>حجز مسبق</option>
-        </select>
-        <textarea id="notes" rows="3" placeholder="ملاحظات إضافية (عدد الركاب، الموعد، أو تفاصيل الطرد)"></textarea>
-        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
-      </form>
-    </section>
+    <!-- تُولَّد الأقسام تلقائياً من القائمة في الأسفل لسهولة الإضافة مستقبلاً -->
+    <section class="hub-grid" id="hubGrid" aria-label="أقسام دليل البلد"></section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • تاكسي طلب</div>
+    <div class="container">دليل البلد — إنخل • إشراف وتنفيذ الجود للإعلان</div>
   </footer>
-
-  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <button type="button" class="lightbox-close" onclick="closeLightbox()">إغلاق ✕</button>
-    <img id="lightboxImg" alt="معاينة صورة السائق" onclick="event.stopPropagation()" />
-  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js?v=71"></script>
   <script>
-    const VER = (window.DalilApp && window.DalilApp.version) || "71";
+    const APP_VER = (window.DalilApp && window.DalilApp.version) || "71";
 
-    // أضف كابتن 2، كابتن 3، كابتن 4... بنسخ عنصر جديد هنا
-    const drivers = [
+    // رموز SVG نظيفة للأقسام
+    const ICONS = {
+      restaurant: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3"/><path d="M7 3v18"/><path d="M18 3v18"/><path d="M18 3a4 4 0 0 0-4 4v4a2 2 0 0 0 2 2h2"/></svg>`,
+      butcher: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5c3.5 0 6 2.8 6 6.2 0 4.8-4.5 8.8-9.5 8.8-3.8 0-6.5-2.3-6.5-5.8 0-3.2 2.2-5.4 5-6.2 1.8-.5 2.5-3 5-3z"/><circle cx="15" cy="9.5" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+      taxi: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4h4l1 3H9l1-3z"/><path d="M5 11l2-4h10l2 4"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>`,
+      market: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.6L21 7H6"/></svg>`,
+      default: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`
+    };
+
+    // لإضافة أي قسم جديد مستقبلاً: انسخ أي عنصر هنا وعدّل بياناته فقط
+    const SECTIONS = [
       {
-        name: "لافي الحناوي (أبو محمد)",
-        tagline: "خدمة تكسي متميزة وسريعة • في خدمتكم دائماً",
-        car: "سيارة سياحية — تاكسي دمشق",
-        area: "كامل المحافظات السورية، الحدود والمعابر (جديدة يابوس، معبر نصيب)، وطلبات داخلية",
-        extra: "خدمات إسعافية طارئة • أمان • سرعة • راحة",
-        phone: "963992002430",
-        displayPhone: "0992002430",
-        status: "24/7",
-        image: "lafi-taxi.jpg",
-        available: true
+        title: "المطاعم",
+        badge: "إنخل",
+        sub: "شاورما العرّاب، مطعم بانوزو، سلة طلب، وتواصل مباشر.",
+        href: "restaurants.html",
+        image: "ad.jpg",
+        icon: "restaurant"
       },
       {
-        name: "كابتن 2 (قريباً)",
-        tagline: "توصيل محلي سريع",
-        car: "توصيل سريع / مشاوير",
-        area: "داخل إنخل",
-        extra: "جاهز لإضافة بيانات سائق آخر",
-        phone: "",
-        displayPhone: "",
-        status: "قيد الإضافة",
-        image: "",
-        available: false
+        title: "لحومات",
+        badge: "طازج",
+        sub: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.",
+        href: "butcher.html",
+        image: "kurdi-thighs.jpg",
+        icon: "butcher"
+      },
+      {
+        title: "تكسي طلب",
+        badge: "24/7",
+        sub: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.",
+        href: "taxi.html",
+        image: "lafi-taxi.jpg",
+        icon: "taxi"
+      },
+      {
+        title: "سوبر ماركت",
+        badge: "الكردي",
+        sub: "فروج، أسماك طازجة، ومواد غذائية وتموينية.",
+        href: "kurdi.html",
+        image: "kurdi-chicken.jpg",
+        icon: "market"
       }
     ];
 
-    const grid = document.getElementById("driversGrid");
-    const select = document.getElementById("driverSelect");
-    const searchInput = document.getElementById("searchInput");
-    const emptyMsg = document.getElementById("emptyMsg");
-    const selectedSummary = document.getElementById("selectedSummary");
-
-    function showToast(msg) {
-      if (window.DalilApp && typeof DalilApp.showToast === "function") {
-        DalilApp.showToast(msg);
-        return;
-      }
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 1500);
-    }
-
-    function openLightbox(src) {
-      const box = document.getElementById("lightbox");
-      const img = document.getElementById("lightboxImg");
-      img.src = src;
-      box.classList.add("open");
-    }
-
-    function closeLightbox() {
-      document.getElementById("lightbox").classList.remove("open");
-    }
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeLightbox();
-    });
-
-    function renderDrivers(filterText = "") {
-      const q = filterText.trim().toLowerCase();
-      const activeIndex = Number(select.value || 0);
-      let visible = 0;
-
-      grid.innerHTML = drivers.map((d, i) => {
-        const hay = `${d.name} ${d.tagline || ""} ${d.car} ${d.area} ${d.extra || ""} ${d.phone} ${d.displayPhone || ""}`.toLowerCase();
-        const hidden = q && !hay.includes(q);
-        if (!hidden) visible++;
-
-        const cleanPhone = (window.DalilApp ? DalilApp.normalizePhone(d.phone) : String(d.phone || "").replace(/\D+/g, ""));
-        const quickMsg = encodeURIComponent(`مرحباً ${d.name}، أريد حجز/استعلام تاكسي عبر دليل البلد (إنخل).`);
-        const imgSrc = d.image ? `${d.image}?v=${encodeURIComponent(VER)}` : "";
-
-        const mediaHtml = d.image
-          ? `<div class="driver-media">
-               <span>ارفع ${d.image} بجانب taxi.html</span>
-               <img class="driver-img" src="${imgSrc}" alt="${d.name}" loading="eager" onclick="openLightbox('${imgSrc}')" onerror="this.remove();">
-             </div>`
-          : "";
-
-        const phoneLine = d.displayPhone || d.phone
-          ? `<p>للحجز والاستعلام / واتساب: <span class="phone-ltr">${d.displayPhone || d.phone}</span></p>`
-          : "";
-
-        const contactActions = cleanPhone
-          ? `<a class="btn btn-wa" href="tel:+${cleanPhone}">اتصال مباشر</a>
-             <a class="btn btn-wa" href="https://wa.me/${cleanPhone}?text=${quickMsg}" target="_blank" rel="noopener">واتساب مباشر</a>
-             <button type="button" class="btn btn-wa" onclick="DalilApp && DalilApp.copyPhone('${d.displayPhone || cleanPhone}')">نسخ الرقم</button>`
-          : "";
-
-        return `
-          <article class="driver ${i === activeIndex ? "selected" : ""}" data-index="${i}" style="${hidden ? "display:none" : ""}">
-            ${mediaHtml}
-            <div class="driver-body">
-              <div class="driver-top">
-                <h3>${d.name}</h3>
-                <span class="badge">${d.status}</span>
-              </div>
-              ${d.tagline ? `<p><strong>${d.tagline}</strong></p>` : ""}
-              <p>النوع: ${d.car}</p>
-              <p>التغطية: ${d.area}</p>
-              ${d.extra ? `<p>${d.extra}</p>` : ""}
-              ${phoneLine}
-              <div class="actions">
-                <button type="button" class="btn btn-brand btn-select" onclick="chooseDriver(${i})" ${d.available === false ? "disabled" : ""}>
-                  ${d.available === false ? "بانتظار التفعيل" : "اختيار للطلب"}
-                </button>
-                ${contactActions}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      emptyMsg.style.display = visible === 0 ? "block" : "none";
-    }
-
-    function syncSelectedCard() {
-      const idx = Number(select.value || 0);
-      const d = drivers[idx] || drivers[0];
-      const phoneLabel = d.displayPhone || d.phone || "غير مضاف بعد";
-      selectedSummary.innerHTML = `السائق المحدد: ${d.name} — ${d.car} (<span class="phone-ltr">${phoneLabel}</span>)`;
-      document.querySelectorAll(".driver").forEach((card) => {
-        card.classList.toggle("selected", Number(card.dataset.index) === idx);
-      });
-    }
-
-    function chooseDriver(i) {
-      if (!drivers[i] || drivers[i].available === false) {
-        showToast("هذا الكابتن قيد الإضافة حالياً");
-        return;
-      }
-      select.value = String(i);
-      syncSelectedCard();
-      showToast(`تم اختيار ${drivers[i].name}`);
-      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    select.innerHTML = drivers
-      .filter((d) => d.available !== false)
-      .map((d) => {
-        const realIndex = drivers.indexOf(d);
-        return `<option value="${realIndex}">${d.name} — ${d.car}</option>`;
-      })
-      .join("");
-
-    if (window.DalilApp && typeof DalilApp.initCustomerFields === "function") {
-      DalilApp.initCustomerFields({
-        nameId: "passengerName",
-        phoneId: "passengerPhone",
-        addressId: "pickup"
-      });
-    }
-
-    searchInput.addEventListener("input", () => renderDrivers(searchInput.value));
-
-    renderDrivers();
-    syncSelectedCard();
-
-    function submitTaxi(e) {
-      e.preventDefault();
-      const d = drivers[Number(select.value || 0)];
-      const cleanPhone = (window.DalilApp ? DalilApp.normalizePhone(d?.phone) : String(d?.phone || "").replace(/\D+/g, ""));
-      if (!d || !cleanPhone) {
-        showToast("يرجى اختيار سائق متاح برقم فعال");
-        return;
-      }
-
-      const passengerName = document.getElementById("passengerName").value.trim();
-      const passengerPhone = document.getElementById("passengerPhone").value.trim();
-      const pickup = document.getElementById("pickup").value.trim();
-      const dropoff = document.getElementById("dropoff").value.trim();
-      const rideType = document.getElementById("rideType").value;
-      const notes = document.getElementById("notes").value.trim() || "لا يوجد";
-
-      if (window.DalilApp && typeof DalilApp.saveCustomer === "function") {
-        DalilApp.saveCustomer({ name: passengerName, phone: passengerPhone, address: pickup });
-      }
-
-      const text = [
-        `طلب تاكسي من دليل البلد — ${d.name}`,
-        `الاسم: ${passengerName}`,
-        `الهاتف: ${passengerPhone}`,
-        `الانطلاق: ${pickup}`,
-        `الوجهة: ${dropoff}`,
-        `النوع: ${rideType}`,
-        `ملاحظات: ${notes}`
-      ].join("\n");
-
-      window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-      showToast("تم تجهيز طلب التاكسي لواتساب");
-    }
+    const hubGrid = document.getElementById("hubGrid");
+    hubGrid.innerHTML = SECTIONS.map((sec, idx) => {
+      const iconSvg = ICONS[sec.icon] || ICONS.default;
+      const loadingMode = idx < 4 ? "eager" : "lazy";
+      return `
+        <a class="hub-tile" href="${sec.href}">
+          <span class="hub-icon-badge" aria-hidden="true">${iconSvg}</span>
+          <img
+            src="${sec.image}?v=${encodeURIComponent(APP_VER)}"
+            alt="${sec.title}"
+            loading="${loadingMode}"
+            onerror="this.remove();"
+          />
+          <div class="hub-content">
+            <span class="badge">${sec.badge}</span>
+            <h2 class="hub-title">${sec.title}</h2>
+            <p class="hub-sub">${sec.sub}</p>
+            <span class="hub-cta">دخول القسم</span>
+          </div>
+        </a>
+      `;
+    }).join("");
   </script>
 </body>
 </html>
