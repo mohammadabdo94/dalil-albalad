@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=75" />
+  <link rel="stylesheet" href="theme.css?v=76" />
   <style>
     .menu {
       display: grid !important;
@@ -113,7 +113,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="panozzo.jpg?v=75" alt="مطعم بانوزو" onerror="this.src='logo-restaurants.png?v=75';" />
+      <img class="hero-img" src="panozzo.jpg?v=76" alt="مطعم بانوزو" onerror="this.style.display='none';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>مطعم بانوزو</h1>
@@ -153,18 +153,18 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=75" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=76" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      const VER = "75";
+      const VER = "76";
       const whatsappNumber = "963985008415";
       const products = [
         ["شاورما بانوزو", 25000, "panozzo.jpg"],
-        ["بروستد", 90000, "broasted.jpg"],
-        ["وجبة كريسبي", 45000, "crispy.jpg"],
-        ["سندويشة كريسبي", 20000, "crispy-sandwich.jpg"],
-        ["مشوي مع بطاطا", 75000, "grill-fries.jpg"],
-        ["وجبة شاورما", 30000, "shawarma.jpg"]
+        ["وجبة بانوزو", 45000, "panozzo.jpg"],
+        ["فروج مشوي", 85000, "panozzo.jpg"],
+        ["بروستد بانوزو", 90000, "panozzo.jpg"],
+        ["ساندويش بانوزو", 20000, "panozzo.jpg"],
+        ["سناك عائلي", 110000, "panozzo.jpg"]
       ];
 
       const basket = {};
@@ -262,7 +262,7 @@
       try {
         menuEl.innerHTML = products.map((p, i) => `
           <article class="item-card">
-            <img src="${p[2]}?v=${VER}" alt="${p[0]}" onclick="add(${i})" onerror="this.src='panozzo.jpg?v=${VER}';">
+            <img src="${p[2]}?v=${VER}" alt="${p[0]}" onclick="add(${i})" onerror="this.style.display='none';">
             <div class="item-content">
               <h3>${p[0]}</h3>
               <p class="price">${Number(p[1]).toLocaleString("en-US")} ل.س قديمة</p>
