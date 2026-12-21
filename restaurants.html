@@ -3,69 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>المطاعم | دليل البلد</title>
+  <title>المطاعم | دليل البلد — إنخل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=70" />
-  <style>
-    .restaurants-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 18px;
-      margin-bottom: 32px;
-    }
-    .cover {
-      background: var(--surface);
-      border-radius: 15px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--line);
-      text-decoration: none;
-      color: inherit;
-      display: block;
-      transition: transform 0.12s ease;
-    }
-    .cover:active {
-      transform: scale(0.98);
-    }
-    .cover img {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      display: block;
-    }
-    .cover-body {
-      padding: 16px;
-    }
-    .cover-body h2 {
-      margin: 0 0 8px;
-      color: var(--brand);
-      font-size: 1.25rem;
-    }
-    .cover-body p {
-      margin: 5px 0;
-      font-size: 0.94rem;
-      color: var(--text);
-    }
-    .cta {
-      margin-top: 12px;
-      display: inline-block;
-      background: var(--accent);
-      color: #fff;
-      padding: 9px 15px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 0.88rem;
-    }
-  </style>
+  <link rel="stylesheet" href="theme.css?v=72" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand-mark" href="index.html">
         <span class="brand-dot"></span>
-        <span>دليل البلد</span>
+        <span>دليل البلد — إنخل</span>
       </a>
     </div>
   </header>
@@ -75,36 +24,108 @@
       <a class="btn btn-brand" href="index.html">← الرئيسية</a>
     </div>
 
-    <h2 class="sec-title">القائمة</h2>
-    <div class="restaurants-grid">
-      <a class="cover" href="al-arrab.html">
-        <img src="ad.jpg?v=70" alt="شاورما العرّاب" onerror="this.remove();" />
-        <div class="cover-body">
-          <h2>شاورما العرّاب</h2>
-          <p>إنخل – شرق مفترق سليمة بـ200 متر</p>
-          <p>للطلب والاستفسار: 0994693968</p>
-          <p>التوصيل من خلال المطعم</p>
-          <span class="cta">افتح القائمة والطلب</span>
-        </div>
-      </a>
+    <section class="hero-card">
+      <img class="hero-img" src="shawarma.jpg?v=72" alt="قسم المطاعم" onerror="this.remove();" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h1>المطاعم</h1>
+        <p>اختر المطعم لفتح قائمته وإرسال طلبك مباشرة عبر واتساب.</p>
+      </div>
+    </section>
 
-      <a class="cover" href="panozzo.html">
-        <img src="panozzo.jpg?v=70" alt="مطعم بانوزو" onerror="this.remove();" />
-        <div class="cover-body">
-          <h2>مطعم بانوزو</h2>
-          <p>شاورما، فروج، بروستد، سناك</p>
-          <p>للطلب والاستفسار: 0985008415</p>
-          <span class="cta">افتح القائمة والطلب</span>
-        </div>
-      </a>
-    </div>
+    <h2 class="sec-title">القائمة</h2>
+    <section class="vendors-grid" id="restaurantsGrid" aria-label="المطاعم"></section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • مطاعم إنخل</div>
+    <div class="container">دليل البلد — إنخل • المطاعم</div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=70"></script>
+
+  <script src="app.js?v=72"></script>
+  <script>
+    const VER = "72";
+    const RESTAURANTS = [
+      {
+        id: "godfather",
+        name: "شاورما العرّاب",
+        badge: "معتمد",
+        area: "إنخل — شرق مفترق سليم بـ 200 متر",
+        desc: "التوصيل من خلال المطعم — شاورما، مشاوي، مقرمشات.",
+        cover: "shawarma.jpg",
+        phones: ["0994693968"],
+        href: "shawarma.html",
+        active: true
+      },
+      {
+        id: "panozzo",
+        name: "مطعم بانوزو",
+        badge: "معتمد",
+        area: "إنخل",
+        desc: "شاورما، فروج، بروستد، وسناك.",
+        cover: "panozzo.jpg",
+        phones: ["0985008415"],
+        href: "panozzo.html",
+        active: true
+      }
+    ];
+
+    function toIntl(v) {
+      const d = String(v || "").replace(/\D+/g, "");
+      return d ? (d.startsWith("963") ? d : "963" + d.replace(/^0+/, "")) : "";
+    }
+
+    function copyNum(e, phone) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
+        DalilApp.copyPhone(phone);
+        return;
+      }
+      navigator.clipboard?.writeText(phone).catch(() => {});
+      const t = document.getElementById("toast");
+      t.textContent = "تم نسخ الرقم: " + phone;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
+    }
+
+    document.getElementById("restaurantsGrid").innerHTML = RESTAURANTS.map((item) => {
+      const coverHtml = item.cover
+        ? `<img class="vendor-cover" src="${item.cover}?v=${VER}" alt="${item.name}" onerror="this.remove();" />`
+        : "";
+      const phonesText = item.phones?.length
+        ? `<p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">${item.phones.join(" - ")}</span></p>`
+        : "";
+      const copyChips = item.phones?.length
+        ? `<div class="vendor-phones">${item.phones.map((p) =>
+            `<button type="button" class="contact-chip" onclick="copyNum(event, '${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
+          ).join("")}</div>`
+        : "";
+      const intlList = (item.phones || []).map(toIntl).filter(Boolean);
+      const waBtn = intlList.length
+        ? `<a class="btn btn-wa" href="https://wa.me/${intlList[0]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`
+        : "";
+      const enabled = item.active !== false && Boolean(item.href);
+      const disabledAttr = enabled ? "" : `aria-disabled="true" onclick="event.preventDefault();"`;
+
+      return `
+        <a class="vendor-card${enabled ? "" : " disabled"}" href="${enabled ? item.href : "#"}" ${disabledAttr}>
+          ${coverHtml}
+          <div class="vendor-body">
+            <div class="vendor-top">
+              <h2>${item.name}</h2>
+              <span class="badge">${item.badge}</span>
+            </div>
+            <p class="vendor-line">${item.area}</p>
+            ${phonesText}
+            <p class="vendor-muted">${item.desc}</p>
+            ${copyChips}
+            ${waBtn ? `<div class="vendor-actions">${waBtn}</div>` : ""}
+          </div>
+        </a>
+      `;
+    }).join("");
+  </script>
 </body>
 </html>
