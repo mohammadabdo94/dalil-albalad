@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=74" />
+  <link rel="stylesheet" href="theme.css?v=75" />
   <style>
     .menu {
       display: grid !important;
@@ -113,7 +113,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=74" alt="مطعم بانوزو" onerror="this.src='panozzo.jpg?v=74';" />
+      <img class="hero-img" src="panozzo.jpg?v=75" alt="مطعم بانوزو" onerror="this.src='logo-restaurants.png?v=75';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>مطعم بانوزو</h1>
@@ -153,5 +153,128 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=74" onerror="window.__appJsError = true;"></script>
-  
+  <script src="app.js?v=75" onerror="window.__appJsError = true;"></script>
+  <script>
+    (function () {
+      const VER = "75";
+      const whatsappNumber = "963985008415";
+      const products = [
+        ["شاورما بانوزو", 25000, "panozzo.jpg"],
+        ["بروستد", 90000, "broasted.jpg"],
+        ["وجبة كريسبي", 45000, "crispy.jpg"],
+        ["سندويشة كريسبي", 20000, "crispy-sandwich.jpg"],
+        ["مشوي مع بطاطا", 75000, "grill-fries.jpg"],
+        ["وجبة شاورما", 30000, "shawarma.jpg"]
+      ];
+
+      const basket = {};
+      const menuEl = document.getElementById("menu");
+
+      function showToast(msg) {
+        try {
+          if (window.DalilApp && typeof window.DalilApp.showToast === "function") {
+            window.DalilApp.showToast(msg);
+            return;
+          }
+        } catch (_) {}
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 1600);
+      }
+
+      window.add = function (i) {
+        basket[i] = (basket[i] || 0) + 1;
+        renderCart();
+        showToast("تمت إضافة " + products[i][0] + " إلى السلة");
+      };
+
+      window.deltaItem = function (i, diff) {
+        const next = (basket[i] || 0) + diff;
+        if (next <= 0) delete basket[i];
+        else basket[i] = next;
+        renderCart();
+      };
+
+      window.removeItem = function (i) {
+        delete basket[i];
+        renderCart();
+      };
+
+      function renderCart() {
+        const cart = document.getElementById("cart");
+        const ids = Object.keys(basket);
+        let total = 0;
+
+        if (!ids.length) {
+          cart.textContent = "السلة فارغة حالياً.";
+        } else {
+          cart.innerHTML = ids.map((id) => {
+            const p = products[id];
+            const qty = basket[id];
+            const price = Number(p[1]) || 0;
+            total += price * qty;
+            return `<div class="cart-row">
+              <span>${p[0]} × ${qty}</span>
+              <div class="cart-actions">
+                <button type="button" class="btn" onclick="deltaItem(${id}, 1)">+</button>
+                <button type="button" class="btn" onclick="deltaItem(${id}, -1)">-</button>
+                <button type="button" class="btn btn-accent" onclick="removeItem(${id})">حذف</button>
+              </div>
+            </div>`;
+          }).join("");
+        }
+        document.getElementById("total").textContent = "المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة";
+      }
+
+      window.submitOrder = function (e) {
+        e.preventDefault();
+        const ids = Object.keys(basket);
+        if (!ids.length) {
+          showToast("أضف صنفاً واحداً على الأقل إلى السلة.");
+          return;
+        }
+
+        let total = 0;
+        const lines = ids.map((id) => {
+          const p = products[id];
+          const qty = basket[id];
+          const price = Number(p[1]) || 0;
+          total += price * qty;
+          return `- ${p[0]} × ${qty} (${(price * qty).toLocaleString("en-US")} ل.س قديمة)`;
+        });
+
+        const text = [
+          "طلب جديد من دليل البلد — مطعم بانوزو",
+          ...lines,
+          `المجموع: ${total.toLocaleString("en-US")} ل.س قديمة`,
+          `الاسم: ${document.getElementById("customerName").value.trim()}`,
+          `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
+          `العنوان: ${document.getElementById("customerAddress").value.trim()}`,
+          `الدفع: ${document.getElementById("paymentMethod").value}`
+        ].join("\n");
+
+        window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      };
+
+      try {
+        menuEl.innerHTML = products.map((p, i) => `
+          <article class="item-card">
+            <img src="${p[2]}?v=${VER}" alt="${p[0]}" onclick="add(${i})" onerror="this.src='panozzo.jpg?v=${VER}';">
+            <div class="item-content">
+              <h3>${p[0]}</h3>
+              <p class="price">${Number(p[1]).toLocaleString("en-US")} ل.س قديمة</p>
+              <button type="button" class="btn btn-accent" onclick="add(${i})">أضف للسلة</button>
+            </div>
+          </article>
+        `).join("");
+        renderCart();
+      } catch (err) {
+        menuEl.innerHTML = '<div class="cart">تعذر عرض القائمة: ' + (err && err.message ? err.message : err) + '</div>';
+      }
+    })();
+  </script>
+</body>
+</html>
