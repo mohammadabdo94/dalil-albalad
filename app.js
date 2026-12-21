@@ -1,10 +1,23 @@
-
 (() => {
-  const STORAGE_KEY = "dalil_albalad_customer_v1";
+  const APP_VERSION = "71";
+  const CUSTOMER_KEY = "dalil_albalad_customer_v1";
+  const BASKET_PREFIX = "dalil_albalad_basket_";
+
+  function ensureToast() {
+    let t = document.getElementById("toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "toast";
+      t.className = "toast";
+      t.setAttribute("role", "status");
+      t.setAttribute("aria-live", "polite");
+      document.body.appendChild(t);
+    }
+    return t;
+  }
 
   function showToast(msg, ms = 1800) {
-    const t = document.getElementById("toast");
-    if (!t) return;
+    const t = ensureToast();
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(showToast._timer);
@@ -23,9 +36,13 @@
     return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   }
 
+  function normalizePhone(phone = "") {
+    return String(phone).replace(/\D+/g, "");
+  }
+
   function loadCustomer() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      return JSON.parse(localStorage.getItem(CUSTOMER_KEY) || "{}");
     } catch {
       return {};
     }
@@ -34,9 +51,34 @@
   function saveCustomer(data) {
     try {
       const prev = loadCustomer();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...prev, ...data }));
+      localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ ...prev, ...data }));
     } catch {
       // تجاهل أخطاء التخزين في التصفح الخاص
+    }
+  }
+
+  function loadBasket(storeKey = "default") {
+    try {
+      const raw = JSON.parse(localStorage.getItem(`${BASKET_PREFIX}${storeKey}`) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveBasket(storeKey = "default", basket = {}) {
+    try {
+      localStorage.setItem(`${BASKET_PREFIX}${storeKey}`, JSON.stringify(basket));
+    } catch {
+      // تجاهل أخطاء التخزين
+    }
+  }
+
+  function clearBasket(storeKey = "default") {
+    try {
+      localStorage.removeItem(`${BASKET_PREFIX}${storeKey}`);
+    } catch {
+      // تجاهل أخطاء التخزين
     }
   }
 
@@ -72,27 +114,28 @@
     gridId = "itemsGrid",
     orderBoxId = "orderItems",
     products = [],
-    ver = "69",
-    fallbackImg = "kurdi-chicken.jpg"
+    ver = APP_VERSION,
+    fallbackImg = ""
   }) {
     const grid = document.getElementById(gridId);
     if (!grid) return;
 
-    const fbSrc = `${fallbackImg}?v=${encodeURIComponent(ver)}`;
+    const fbSrc = fallbackImg ? `${fallbackImg}?v=${encodeURIComponent(ver)}` : "";
+    const onErrAttr = fbSrc
+      ? `data-fb="0" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${escapeHtml(fbSrc)}';}else{this.remove();}"`
+      : `onerror="this.remove();"`;
 
     grid.innerHTML = products
-      .map((p) => {
-        const imgSrc = `${p.image}?v=${encodeURIComponent(ver)}`;
+      .map((p, idx) => {
+        const imgSrc = p.image ? `${p.image}?v=${encodeURIComponent(ver)}` : "";
+        const loadingAttr = idx < 2 ? "eager" : "lazy";
+        const imgHtml = imgSrc
+          ? `<img class="item-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" loading="${loadingAttr}" ${onErrAttr}>`
+          : "";
+
         return `
           <article class="item">
-            <img
-              class="item-img"
-              src="${escapeHtml(imgSrc)}"
-              alt="${escapeHtml(p.name)}"
-              loading="lazy"
-              data-fb="0"
-              onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${escapeHtml(fbSrc)}';}"
-            >
+            ${imgHtml}
             <div class="item-body">
               <div class="item-top">
                 <strong>${escapeHtml(p.name)}</strong>
@@ -117,11 +160,9 @@
     const orderBox = document.getElementById(orderBoxId);
     if (!orderBox) return;
 
+    const line = `${name} — الكمية: 1`;
     const current = orderBox.value.trim();
-    const line = `${name} — الكمية: `;
-    if (!current.includes(name)) {
-      orderBox.value = current ? `${current}\n${line}` : line;
-    }
+    orderBox.value = current ? `${current}\n${line}` : line;
     showToast(`تمت إضافة ${name}`);
     orderBox.focus();
   }
@@ -143,6 +184,7 @@
 
   function sendWhatsAppOrder(event, {
     storeTitle = "دليل البلد — إنخل",
+    defaultPhone = "963983556590",
     lineSelectId = "lineSelect",
     nameId = "customerName",
     phoneId = "customerPhone",
@@ -151,21 +193,27 @@
   } = {}) {
     if (event) event.preventDefault();
 
-    const phone = (document.getElementById(lineSelectId)?.value || "963983556590").replace(/\D/g, "");
+    const selectedPhone = document.getElementById(lineSelectId)?.value || defaultPhone;
+    const phone = normalizePhone(selectedPhone) || normalizePhone(defaultPhone);
     const customerName = document.getElementById(nameId)?.value.trim() || "";
     const customerPhone = document.getElementById(phoneId)?.value.trim() || "";
     const orderItems = document.getElementById(itemsId)?.value.trim() || "";
     const address = document.getElementById(addressId)?.value.trim() || "";
 
+    if (!orderItems) {
+      showToast("أضف صنفاً واحداً على الأقل قبل الإرسال");
+      return;
+    }
+
     saveCustomer({ name: customerName, phone: customerPhone, address });
 
     const lines = [
       `طلب جديد — ${storeTitle}`,
-      `الاسم: ${customerName}`,
-      `الهاتف: ${customerPhone}`,
+      customerName ? `الاسم: ${customerName}` : "",
+      customerPhone ? `الهاتف: ${customerPhone}` : "",
       `الأصناف:\n${orderItems}`,
-      `العنوان / الاستلام: ${address}`
-    ];
+      address ? `العنوان / الاستلام: ${address}` : ""
+    ].filter(Boolean);
 
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join("\n"))}`;
     window.open(url, "_blank", "noopener,noreferrer");
@@ -173,8 +221,15 @@
   }
 
   window.DalilApp = {
+    version: APP_VERSION,
     showToast,
     copyPhone,
+    normalizePhone,
+    loadCustomer,
+    saveCustomer,
+    loadBasket,
+    saveBasket,
+    clearBasket,
     renderCatalog,
     addProduct,
     initCustomerFields,
