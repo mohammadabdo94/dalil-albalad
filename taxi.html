@@ -7,13 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=77" />
+  <link rel="stylesheet" href="theme.css?v=78" />
   <style>
     .taxi-stack,
     #taxiGrid {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) !important;
-      gap: 14px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 20px !important;
+    }
+    .taxi-stack .vendor-card {
+      border-radius: 20px;
+      border: 1px solid var(--line, #e5e7eb);
+      box-shadow: var(--shadow, 0 6px 20px rgba(15, 23, 42, 0.08));
+      overflow: hidden;
     }
   </style>
 </head>
@@ -33,11 +39,11 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-taxi.png?v=77" alt="قسم التكسي" onerror="this.style.display='none';" />
+      <img class="hero-img" src="logo-taxi.png?v=78" alt="قسم التكسي" onerror="this.style.display='none';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>التكسي والنقل</h1>
-        <p>اختر مزود الخدمة للاتصال أو النسخ أو التواصل عبر واتساب.</p>
+        <p>اختر الكابتن للاتصال أو النسخ أو التواصل عبر واتساب.</p>
       </div>
     </section>
 
@@ -51,20 +57,19 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=77" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=78" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "77";
+      var VER = "78";
       var TAXI_PROVIDERS = [
         {
-          id: "taxi-1",
-          name: "تكسي إنخل — خدمة 24/7",
+          id: "captain-1",
+          name: "كابتن تكسي إنخل",
           badge: "معتمد",
           area: "إنخل والقرى المجاورة",
-          desc: "توصيل داخلي وخارجي وتنسيق مباشر عبر الهاتف أو واتساب.",
+          desc: "توصيل داخلي وخارجي — حدّث الاسم والرقم من ملفك السابق.",
           cover: "logo-taxi.png",
           phones: ["0994693968"],
-          href: "#",
           active: true
         }
       ];
