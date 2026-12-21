@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=74" />
+  <link rel="stylesheet" href="theme.css?v=75" />
   <style>
     .restaurants-stack {
       display: grid;
@@ -32,7 +32,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=74" alt="قسم المطاعم" onerror="this.src='shawarma.jpg?v=74';" />
+      <img class="hero-img" src="logo-restaurants.png?v=75" alt="قسم المطاعم" onerror="this.src='logo.jpg?v=75';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>المطاعم</h1>
@@ -50,10 +50,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=74" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=75" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "74";
+      var VER = "75";
       var RESTAURANTS = [
         {
           id: "godfather",
@@ -128,104 +128,4 @@
           card.href = enabled ? item.href : "#";
           if (!enabled) {
             card.setAttribute("aria-disabled", "true");
-            card.addEventListener("click", function (ev) { ev.preventDefault(); });
-          }
-
-          if (item.cover) {
-            var img = document.createElement("img");
-            img.className = "vendor-cover";
-            img.src = item.cover + "?v=" + VER;
-            img.alt = item.name;
-            img.addEventListener("error", function () {
-              if (this.getAttribute("data-fallback")) { this.remove(); return; }
-              this.setAttribute("data-fallback", "1");
-              this.src = "shawarma.jpg?v=" + VER;
-            });
-            card.appendChild(img);
-          }
-
-          var body = document.createElement("div");
-          body.className = "vendor-body";
-
-          var top = document.createElement("div");
-          top.className = "vendor-top";
-
-          var h2 = document.createElement("h2");
-          h2.textContent = item.name;
-
-          var badge = document.createElement("span");
-          badge.className = "badge";
-          badge.textContent = item.badge;
-
-          top.appendChild(h2);
-          top.appendChild(badge);
-          body.appendChild(top);
-
-          var areaP = document.createElement("p");
-          areaP.className = "vendor-line";
-          areaP.textContent = item.area;
-          body.appendChild(areaP);
-
-          var phones = item.phones || [];
-          if (phones.length) {
-            var phoneP = document.createElement("p");
-            phoneP.className = "vendor-line";
-            phoneP.appendChild(document.createTextNode("للطلب والاستفسار: "));
-            var phoneSpan = document.createElement("span");
-            phoneSpan.className = "phone-ltr";
-            phoneSpan.textContent = phones.join(" - ");
-            phoneP.appendChild(phoneSpan);
-            body.appendChild(phoneP);
-
-            var chips = document.createElement("div");
-            chips.className = "vendor-phones";
-            for (var p = 0; p < phones.length; p++) {
-              (function (num) {
-                var btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "contact-chip";
-                btn.innerHTML = 'نسخ <span class="phone-ltr">' + num + "</span>";
-                btn.addEventListener("click", function (ev) { copyPhone(ev, num); });
-                chips.appendChild(btn);
-              })(phones[p]);
-            }
-            body.appendChild(chips);
-
-            var intl = toIntl(phones[0]);
-            if (intl) {
-              var actions = document.createElement("div");
-              actions.className = "vendor-actions";
-              var wa = document.createElement("a");
-              wa.className = "btn btn-wa";
-              wa.href = "https://wa.me/" + intl;
-              wa.target = "_blank";
-              wa.rel = "noopener";
-              wa.textContent = "واتساب";
-              wa.addEventListener("click", function (ev) { ev.stopPropagation(); });
-              actions.appendChild(wa);
-              body.appendChild(actions);
-            }
-          }
-
-          var descP = document.createElement("p");
-          descP.className = "vendor-muted";
-          descP.textContent = item.desc;
-          body.appendChild(descP);
-
-          card.appendChild(body);
-          grid.appendChild(card);
-        }
-      }
-
-      try {
-        render();
-      } catch (err) {
-        var grid = document.getElementById("restaurantsGrid");
-        if (grid) {
-          grid.innerHTML = '<div class="cart">تعذر عرض القائمة: ' + (err && err.message ? err.message : err) + "</div>";
-        }
-      }
-    })();
-  </script>
-</body>
-</html>
+            card.addEventListener("click", function (ev) {
