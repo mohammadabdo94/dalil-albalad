@@ -35,22 +35,16 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: 12px;
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       border: 0;
       cursor: pointer;
     }
-    .btn-brand {
-      background: #1b4332;
-      color: #ffffff;
-    }
-    .btn-accent {
-      background: #ea580c;
-      color: #ffffff;
-    }
+    .btn-brand { background: #1b4332; color: #ffffff; }
+    .btn-accent { background: #ea580c; color: #ffffff; }
     .badge {
       display: inline-block;
       width: fit-content;
@@ -76,26 +70,18 @@
       margin-bottom: 20px;
     }
     .hero-media {
-      position: relative;
       background: #1b4332;
-      min-height: 190px;
+      height: 215px;
+      overflow: hidden;
     }
     .hero-media img {
       width: 100%;
-      max-height: 260px;
+      height: 100%;
       object-fit: cover;
       display: block;
     }
-    .img-missing {
-      display: none;
-      padding: 10px 14px;
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
     .hero-body {
-      padding: 18px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -103,17 +89,17 @@
     .hero-body h1 {
       margin: 4px 0;
       color: #1b4332;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
     }
     .meta {
       color: #4b5563;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       margin: 0;
     }
     .menu {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 15px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
     .item-card {
       background: #ffffff;
@@ -124,30 +110,34 @@
       display: flex;
       flex-direction: column;
     }
-    .item-card img {
+    .item-thumb {
+      height: 140px;
+      background: #eaf4ee;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .item-thumb img {
       width: 100%;
-      height: 165px;
+      height: 100%;
       object-fit: cover;
       display: block;
-      cursor: pointer;
-      background: #eaf4ee;
     }
     .item-content {
-      padding: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       flex: 1;
     }
     .item-content h3 {
       margin: 0;
       color: #1b4332;
-      font-size: 1.05rem;
+      font-size: 1rem;
     }
     .cart {
       background: #ffffff;
       border-radius: 18px;
-      padding: 18px;
+      padding: 16px;
       margin-top: 24px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
       border: 1px solid #e5e7eb;
@@ -226,25 +216,17 @@
   <main class="container">
     <div class="page-bar">
       <a class="btn btn-brand" href="index.html">← الرئيسية</a>
-      <a class="btn btn-brand" href="butcher.html?v=98">← اللحومات</a>
+      <a class="btn btn-brand" href="butcher.html?v=100">← اللحومات</a>
     </div>
 
     <section class="hero-banner">
       <div class="hero-media">
-        <img
-          id="kurdiHeroImg"
-          src="Kurdi-chicken.jpg?v=98"
-          alt="ملحمة الكردي"
-          onerror="this.style.display='none';document.getElementById('kurdiImgMsg').style.display='block';"
-        />
-        <div class="img-missing" id="kurdiImgMsg">
-          لم يتم العثور على Kurdi-chicken.jpg في جذر المستودع — تحقق من اسم الملف أو مساره.
-        </div>
+        <img src="kurdi-chicken.jpg?v=100" alt="ملحمة الكردي" onerror="this.style.display='none'" />
       </div>
       <div class="hero-body">
         <span class="badge">إنخل — غرب البلدية</span>
         <h1>ملحمة وفروج وأسماك الكردي</h1>
-        <p class="meta">فروج، أسماك طازجة، ومواد غذائية وتموينية — للطلب والاستفسار: 0994693968</p>
+        <p class="meta">فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968</p>
       </div>
     </section>
 
@@ -274,17 +256,17 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const VER = "98";
+    const VER = "100";
     const WHATSAPP_NUMBER = "963994693968";
 
     const products = [
-      { name: "فروج كامل", unit: "حسب الوزن", img: "Kurdi-chicken.jpg" },
-      { name: "فخاذ", unit: "حسب الوزن", img: "Kurdi-chicken.jpg" },
-      { name: "سفاين", unit: "حسب الوزن", img: "Kurdi-chicken.jpg" },
-      { name: "جوانح", unit: "حسب الوزن", img: "Kurdi-chicken.jpg" },
-      { name: "سودة", unit: "حسب الوزن", img: "Kurdi-chicken.jpg" },
-      { name: "أسماك طازجة", unit: "حسب التوفر", img: "Kurdi-chicken.jpg" },
-      { name: "مواد غذائية وتموينية", unit: "حسب القائمة", img: "Kurdi-chicken.jpg" }
+      { name: "فروج كامل", unit: "حسب الوزن", img: "k-whole.jpg" },
+      { name: "فخاذ", unit: "حسب الوزن", img: "kurdi-thighs.jpg" },
+      { name: "سفاين", unit: "حسب الوزن", img: "kurdi-fillet.jpg" },
+      { name: "جوانح", unit: "حسب الوزن", img: "kurdi-wings.jpg" },
+      { name: "سودة", unit: "حسب الوزن", img: "kurdi-liver.jpg" },
+      { name: "أسماك طازجة", unit: "حسب التوفر", img: "kurdi-fish.jpg" },
+      { name: "مواد غذائية وتموينية", unit: "حسب القائمة", img: "kurdi-chicken.jpg" }
     ];
 
     const basket = {};
@@ -292,7 +274,9 @@
 
     menuEl.innerHTML = products.map((p, i) => `
       <article class="item-card">
-        <img src="${p.img}?v=${VER}" alt="${p.name}" onclick="addItem(${i})" onerror="this.style.display='none';">
+        <div class="item-thumb" onclick="addItem(${i})">
+          <img src="${p.img}?v=${VER}" alt="${p.name}" onerror="this.style.display='none'">
+        </div>
         <div class="item-content">
           <h3>${p.name}</h3>
           <p class="meta">${p.unit}</p>
