@@ -27,190 +27,46 @@
       direction: rtl;
       text-align: right;
     }
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 14px 16px;
-    }
-    .site-header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 0;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      color: var(--ink);
-      font-weight: 800;
-      font-size: 1.15rem;
-    }
-    .dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-    }
-    .bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px 16px;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 700;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .btn-brand {
-      background: var(--brand);
-      color: #ffffff;
-      border-color: var(--brand);
-    }
-    .hero {
-      position: relative;
-      border-radius: 20px;
-      overflow: hidden;
-      background: #0f172a;
-      color: #ffffff;
-      min-height: 220px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-    .hero img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: 0.72;
-    }
-    .hero-ov {
-      position: relative;
-      z-index: 1;
-      min-height: 220px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      align-items: flex-start;
-      gap: 8px;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.25));
-    }
-    .sec {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 16px 0 12px;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--brand);
-    }
-    .sec::before {
-      content: "";
-      width: 4px;
-      height: 22px;
-      border-radius: 4px;
-      background: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .card {
-      background: var(--surface);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.15s ease;
-    }
+    .container { max-width: 820px; margin: 0 auto; padding: 14px 16px; }
+    .site-header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 12px 0; }
+    .brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 1.15rem; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 16px; border-radius: 12px; text-decoration: none; font-weight: 700; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-family: inherit; }
+    .btn-brand { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+    .hero { position: relative; border-radius: 20px; overflow: hidden; background: #0f172a; color: #ffffff; min-height: 220px; box-shadow: var(--shadow); margin-bottom: 20px; }
+    .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+    .hero-ov { position: relative; z-index: 1; min-height: 220px; padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 8px; background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.25)); }
+    .sec { display: flex; align-items: center; gap: 8px; margin: 16px 0 12px; font-size: 1.25rem; font-weight: 800; color: var(--brand); }
+    .sec::before { content: ""; width: 4px; height: 22px; border-radius: 4px; background: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card { background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); display: flex; flex-direction: column; transition: transform 0.15s ease; }
     .card:active { transform: scale(0.99); }
-    .thumb {
-      height: 165px;
-      background: #eaf4ee;
-      display: block;
-    }
-    .thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-    .title-link {
-      text-decoration: none;
-      color: var(--ink);
-    }
-    .title-link h3 {
-      margin: 0;
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--brand);
-    }
-    .muted {
-      color: var(--muted);
-      font-size: 0.88rem;
-      margin: 0;
-      line-height: 1.45;
-    }
-    .note-box {
-      margin-top: 20px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #fff7ed;
-      color: #7c2d12;
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-    .site-footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.9rem;
-      padding: 14px 0 28px;
-    }
-    @media (max-width: 540px) {
-      .grid { grid-template-columns: 1fr; }
-    }
+    .thumb { height: 165px; background: #eaf4ee; display: block; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .title-link { text-decoration: none; color: var(--ink); }
+    .title-link h3 { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--brand); }
+    .muted { color: var(--muted); font-size: 0.88rem; margin: 0; line-height: 1.45; }
+    .note-box { margin-top: 20px; padding: 12px 14px; border-radius: 12px; background: #fff7ed; color: #7c2d12; font-size: 0.9rem; line-height: 1.5; }
+    .site-footer { text-align: center; color: var(--muted); font-size: 0.9rem; padding: 14px 0 28px; }
+    @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="index.html">
-        <span class="dot"></span>
-        <span>دليل البلد</span>
-      </a>
+      <a class="brand" href="index.html?v=118"><span class="dot"></span><span>دليل البلد</span></a>
     </div>
   </header>
 
   <main class="container">
     <div class="bar">
-      <a class="btn btn-brand" href="index.html?v=116">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=118">← الرئيسية</a>
     </div>
 
     <section class="hero">
-      <img src="logo-butcher.png?v=116" alt="اللحومات والفروج" onerror="this.style.display='none'" />
+      <img src="logo-butcher.png?v=118" alt="اللحومات والفروج" onerror="this.style.display='none'" />
       <div class="hero-ov">
         <h1 style="margin:0;">اللحومات والفروج</h1>
         <p style="margin:0;">ملاحم وفروج وأسماك طازجة في إنخل — اضغط على المحل لفتح القائمة</p>
@@ -224,5 +80,33 @@
       الأسعار والأوزان تُحدّد مباشرة مع الملحمة عند تأكيد الطلب عبر واتساب.
     </div>
 
-    <footer class="site-footer">
-      دليل البلد — إن
+    <footer class="site-footer">دليل البلد — إنخل • اللحومات</footer>
+  </main>
+
+  <script>
+    const VER = "118";
+    const shops = [
+      {
+        name: "ملحمة الكردي",
+        desc: "فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968",
+        img: "kurdi-chicken.jpg",
+        href: "kurdi.html?v=" + VER
+      }
+    ];
+
+    document.getElementById("shops").innerHTML = shops.map(function (s) {
+      return (
+        '<article class="card">' +
+          '<a class="thumb" href="' + s.href + '">' +
+            '<img src="' + s.img + '?v=' + VER + '" alt="' + s.name + '" onerror="this.style.display=\'none\'">' +
+          '</a>' +
+          '<div class="body">' +
+            '<a class="title-link" href="' + s.href + '"><h3>' + s.name + '</h3></a>' +
+            '<p class="muted">' + s.desc + '</p>' +
+          '</div>' +
+        '</article>'
+      );
+    }).join("");
+  </script>
+</body>
+</html>
