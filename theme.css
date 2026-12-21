@@ -1,9 +1,9 @@
-
 :root {
   --bg: #F6F4EF;
   --surface: #FFFFFF;
   --surface-soft: #EFECE5;
   --ink: #17191C;
+  --text: var(--ink); /* اسم بديل للتوافق مع الصفحات القديمة */
   --muted: #5B616A;
   --line: #E4DFD3;
 
@@ -56,13 +56,21 @@ a {
   margin-inline: auto;
 }
 
+/* ضبط اتجاه أرقام الهواتف داخل النص العربي */
+.phone-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
 /* الهيدر الموحّد */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(246, 244, 239, 0.9);
-  backdrop-filter: blur(12px);
+  background: rgba(246, 244, 239, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -75,11 +83,12 @@ a {
 }
 
 .brand-mark {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1.18rem;
+  letter-spacing: 0.1px;
 }
 
 .brand-dot {
@@ -107,7 +116,6 @@ a {
   transition: 0.2s ease;
 }
 
-.nav-pill:hover,
 .nav-pill.active {
   color: var(--brand);
   background: var(--brand-soft);
@@ -137,11 +145,11 @@ a {
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--brand);
+.btn:active {
+  transform: scale(0.98);
 }
 
 .btn-brand {
@@ -150,18 +158,16 @@ a {
   color: #fff;
 }
 
-.btn-brand:hover {
-  background: var(--brand-2);
-}
-
 .btn-accent {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
 }
 
-.btn-accent:hover {
-  background: var(--accent-2);
+.btn-wa {
+  background: var(--brand-soft);
+  border-color: rgba(19, 78, 58, 0.22);
+  color: var(--brand);
 }
 
 /* بطاقة الهيرو */
@@ -247,6 +253,7 @@ a {
   height: 22px;
   border-radius: 999px;
   background: var(--accent);
+  flex-shrink: 0;
 }
 
 .items-grid {
@@ -267,13 +274,10 @@ a {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.item:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-md);
-}
-
-.item-img {
+.item-img,
+.driver-img {
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   background: var(--surface-soft);
@@ -301,6 +305,7 @@ a {
   border-radius: 999px;
   background: var(--brand-soft);
   color: var(--brand);
+  white-space: nowrap;
 }
 
 .item p {
@@ -310,20 +315,35 @@ a {
   flex: 1;
 }
 
-/* صندوق الطلب والنماذج */
-.box {
+/* صندوق الطلب والنماذج والسلة */
+.box,
+.cart {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: clamp(18px, 3vw, 28px);
   box-shadow: var(--shadow-sm);
-  margin-bottom: 40px;
+  margin-bottom: 36px;
 }
 
-.box h3 {
+.box h3,
+.cart h2 {
   margin: 0 0 14px;
   font-size: 1.2rem;
   font-weight: 800;
+}
+
+.cart-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-row:last-child {
+  border-bottom: 0;
 }
 
 .form-grid {
@@ -340,6 +360,7 @@ input, select, textarea {
   color: var(--ink);
   font-family: inherit;
   font-size: 0.95rem;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 input:focus, select:focus, textarea:focus {
@@ -364,11 +385,38 @@ input:focus, select:focus, textarea:focus {
   pointer-events: none;
   transition: 0.25s ease;
   z-index: 90;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }
 
 .toast.show {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* تأثيرات الـ hover للأجهزة التي تدعم الفأرة فقط */
+@media (hover: hover) and (pointer: fine) {
+  .nav-pill:hover {
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-color: rgba(19, 78, 58, 0.18);
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--brand);
+  }
+  .btn-brand:hover {
+    background: var(--brand-2);
+  }
+  .btn-accent:hover {
+    background: var(--accent-2);
+  }
+  .btn-wa:hover {
+    background: rgba(19, 78, 58, 0.15);
+  }
+  .item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
 }
 
 /* الفوتر */
