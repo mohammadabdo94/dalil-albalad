@@ -112,29 +112,9 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      align-items: stretch;
+      align-items: flex-start;
       gap: 8px;
       background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.25));
-    }
-    .hero-bar {
-      width: 100%;
-      min-height: 36px;
-      background: #ffffff;
-      border-radius: 999px;
-      padding: 4px 10px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      margin: 2px 0;
-    }
-    .badge {
-      background: #f3f4f6;
-      color: var(--ink);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      line-height: 1.2;
     }
     .sec {
       display: flex;
@@ -243,16 +223,13 @@
 
   <main class="container">
     <div class="bar">
-      <a class="btn btn-brand" href="butcher.html?v=107">← اللحومات</a>
+      <a class="btn btn-brand" href="butcher.html?v=108">← اللحومات</a>
       <a class="btn" href="index.html">الرئيسية</a>
     </div>
 
     <section class="hero">
-      <img src="kurdi-chicken.jpg?v=107" alt="ملحمة الكردي" onerror="this.style.display='none'" />
+      <img src="kurdi-chicken.jpg?v=108" alt="ملحمة الكردي" onerror="this.style.display='none'" />
       <div class="hero-ov">
-        <div class="hero-bar">
-          <span class="badge">إنخل</span>
-        </div>
         <h1 style="margin:0;">ملحمة الكردي</h1>
         <p style="margin:0;">فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968</p>
       </div>
@@ -276,7 +253,7 @@
   </main>
 
   <script>
-    const VER = "107";
+    const VER = "108";
     const WHATSAPP_NUMBER = "963994693968";
     const basket = {};
     const items = [
