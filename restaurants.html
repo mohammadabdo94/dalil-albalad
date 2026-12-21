@@ -7,8 +7,125 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=84" />
+  <link rel="stylesheet" href="theme.css?v=85" />
   <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Cairo", Tahoma, Arial, sans-serif;
+      background: var(--bg, #f4f6f5);
+      color: var(--ink, #111827);
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .site-header {
+      background: var(--surface, #ffffff);
+      border-bottom: 1px solid var(--line, #e5e7eb);
+      padding: 12px 0;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--brand, #1b4332);
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent, #ea580c);
+      display: inline-block;
+    }
+    .page-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid var(--line, #d1d5db);
+      background: var(--surface, #ffffff);
+      color: var(--ink, #111827);
+      cursor: pointer;
+    }
+    .btn-brand {
+      background: var(--brand, #1b4332);
+      color: #ffffff;
+      border-color: var(--brand, #1b4332);
+    }
+    .btn-wa {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #111827;
+      color: #ffffff;
+      min-height: 190px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+    .hero-img {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      opacity: 0.72;
+      display: block;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 6px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.28));
+    }
+    .hero-overlay h1,
+    .hero-overlay p {
+      margin: 0;
+      color: #ffffff;
+    }
+    .sec-title {
+      margin: 20px 0 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      background: #ea580c;
+      color: #ffffff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
     .restaurants-stack {
       display: flex !important;
       flex-direction: column !important;
@@ -21,18 +138,19 @@
       opacity: 1 !important;
       border-radius: 20px;
       border: 1px solid var(--line, #e5e7eb);
-      box-shadow: var(--shadow, 0 8px 24px rgba(15, 23, 42, 0.08));
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
       overflow: hidden;
       background: var(--surface, #ffffff);
     }
     .restaurants-stack .vendor-card + .vendor-card {
-      border-top: 3px solid var(--brand-soft, #eaf4ee);
+      border-top: 3px solid #eaf4ee;
     }
     .vendor-cover {
       width: 100%;
-      height: 220px;
+      height: 225px;
       object-fit: cover;
       display: block;
+      background: #111827;
     }
     .vendor-body {
       padding: 16px;
@@ -68,6 +186,16 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .contact-chip {
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      color: #111827;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .vendor-actions {
       display: flex;
       flex-wrap: wrap;
@@ -78,6 +206,31 @@
       direction: ltr;
       unicode-bidi: isolate;
       display: inline-block;
+    }
+    .site-footer {
+      text-align: center;
+      color: #6b7280;
+      padding: 20px 0 28px;
+      font-size: 0.88rem;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
@@ -97,4 +250,77 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=84" alt="قسم المطاعم" onerror="this.style.display='none';"
+      <img class="hero-img" src="logo-restaurants.png?v=85" alt="قسم المطاعم" onerror="this.style.display='none';" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h1>المطاعم</h1>
+        <p>اختر المطعم لفتح قائمته وإرسال طلبك مباشرة عبر واتساب.</p>
+      </div>
+    </section>
+
+    <h2 class="sec-title">القائمة</h2>
+
+    <section class="restaurants-stack" id="restaurantsGrid" aria-label="المطاعم">
+      <article class="vendor-card">
+        <img class="vendor-cover" src="al-arrab-cover.jpg?v=85" alt="شاورما العرّاب" onerror="this.style.display='none';" />
+        <div class="vendor-body">
+          <div class="vendor-top">
+            <h2>شاورما العرّاب</h2>
+            <span class="badge">معتمد</span>
+          </div>
+          <p class="vendor-line">إنخل — شرق مفترق سليم بـ 200 متر</p>
+          <p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">0994693968</span></p>
+          <div class="vendor-phones">
+            <button type="button" class="contact-chip" onclick="copyPhone('0994693968')">نسخ <span class="phone-ltr">0994693968</span></button>
+          </div>
+          <p class="vendor-muted">شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي — التوصيل من خلال المطعم.</p>
+          <div class="vendor-actions">
+            <a class="btn btn-brand" href="al-arrab.html">فتح القائمة والطلب</a>
+            <a class="btn btn-wa" href="https://wa.me/963994693968" target="_blank" rel="noopener">واتساب</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="vendor-card">
+        <img class="vendor-cover" src="panozzo.jpg?v=85" alt="مطعم بانوزو" onerror="this.style.display='none';" />
+        <div class="vendor-body">
+          <div class="vendor-top">
+            <h2>مطعم بانوزو</h2>
+            <span class="badge">معتمد</span>
+          </div>
+          <p class="vendor-line">إنخل</p>
+          <p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">0985008415</span></p>
+          <div class="vendor-phones">
+            <button type="button" class="contact-chip" onclick="copyPhone('0985008415')">نسخ <span class="phone-ltr">0985008415</span></button>
+          </div>
+          <p class="vendor-muted">شاورما، فروج، بروستد، وسناك.</p>
+          <div class="vendor-actions">
+            <a class="btn btn-brand" href="panozzo.html">فتح القائمة والطلب</a>
+            <a class="btn btn-wa" href="https://wa.me/963985008415" target="_blank" rel="noopener">واتساب</a>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • المطاعم</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    function copyPhone(phone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phone).catch(function () {});
+      }
+      var t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = "تم نسخ الرقم: " + phone;
+      t.classList.add("show");
+      clearTimeout(copyPhone._t);
+      copyPhone._t = setTimeout(function () { t.classList.remove("show"); }, 1600);
+    }
+  </script>
+</body>
+</html>
