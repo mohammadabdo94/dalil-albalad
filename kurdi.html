@@ -225,12 +225,15 @@
       font-size: 0.9rem;
       padding: 10px 0 28px;
     }
+    @media (max-width: 540px) {
+      .menu { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
-      <a class="brand" href="index.html">
+      <a class="brand" href="index.html?v=116">
         <span class="dot"></span>
         <span>دليل البلد</span>
       </a>
@@ -239,12 +242,12 @@
 
   <main class="container">
     <div class="bar">
-      <a class="btn btn-brand" href="butcher.html?v=109">← اللحومات</a>
-      <a class="btn" href="index.html">الرئيسية</a>
+      <a class="btn btn-brand" href="butcher.html?v=116">← اللحومات</a>
+      <a class="btn" href="index.html?v=116">الرئيسية</a>
     </div>
 
     <section class="hero">
-      <img src="kurdi-chicken.jpg?v=109" alt="ملحمة الكردي" onerror="this.style.display='none'" />
+      <img src="kurdi-chicken.jpg?v=116" alt="ملحمة الكردي" onerror="this.style.display='none'" />
       <div class="hero-ov">
         <h1 style="margin:0;">ملحمة الكردي</h1>
         <p style="margin:0;">فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968</p>
@@ -276,7 +279,7 @@
   </main>
 
   <script>
-    const VER = "109";
+    const VER = "116";
     const WHATSAPP_NUMBER = "963994693968";
     const basket = {};
     const items = [
