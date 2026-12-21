@@ -1,131 +1,451 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>قسم اللحومات | دليل البلد — إنخل</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=72" />
-</head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-mark" href="index.html">
-        <span class="brand-dot"></span>
-        <span>دليل البلد — إنخل</span>
-      </a>
-    </div>
-  </header>
+/* ===== دليل البلد — إنخل | theme.css (v=72) ===== */
+:root {
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --ink: #18221e;
+  --muted: #5b6a63;
+  --line: #dfe5e0;
+  --brand: #14533a;
+  --brand-dark: #0e3d2a;
+  --accent: #c86419;
+  --accent-dark: #a34f10;
+  --wa: #1b8f4d;
+  --wa-dark: #136d3a;
 
-  <main class="container">
-    <div class="page-bar">
-      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
-    </div>
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
 
-    <section class="hero-card">
-      <img class="hero-img" src="kurdi-thighs.jpg?v=72" alt="قسم اللحومات" onerror="this.remove();" />
-      <div class="hero-overlay">
-        <span class="badge">إنخل</span>
-        <h1>قسم اللحومات</h1>
-        <p>اختر المزوّد لفتح صفحته الخاصة وأصنافه وطلبك المباشر عبر واتساب.</p>
-      </div>
-    </section>
+  --shadow-sm: 0 2px 10px rgba(24, 34, 30, 0.06);
+  --shadow-md: 0 10px 28px rgba(24, 34, 30, 0.12);
+}
 
-    <h2 class="sec-title">المزوّدون المعتمدون</h2>
-    <section class="vendors-grid" id="vendorsGrid" aria-label="مزوّدو اللحومات"></section>
-  </main>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-  <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • قسم اللحومات</div>
-  </footer>
+html {
+  direction: rtl;
+  -webkit-text-size-adjust: 100%;
+}
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
-  <script src="app.js?v=72"></script>
-  <script>
-    const VER = "72";
-    const VENDORS = [
-      {
-        id: "kurdi",
-        name: "الكردي",
-        badge: "مزوّد معتمد",
-        area: "إنخل — غرب البلدية",
-        desc: "تقطيع وتجهيز حسب الطلب مع متابعة مباشرة عبر واتساب واستلام أو توصيل داخل إنخل.",
-        cover: "kurdi-chicken.jpg",
-        phones: ["0983556590", "0964730541"],
-        href: "kurdi.html",
-        active: true
-      },
-      {
-        id: "vendor-2",
-        name: "مزوّد 2 (قريباً)",
-        badge: "قابل للإضافة",
-        area: "إنخل",
-        desc: "مساحة جاهزة لإضافة ملحمة أو مزوّد إضافي ببطاقة مستقلة.",
-        cover: "",
-        phones: [],
-        href: "",
-        active: false
-      }
-    ];
+img {
+  max-width: 100%;
+  display: block;
+}
 
-    function toIntl(v) {
-      const d = String(v || "").replace(/\D+/g, "");
-      return d ? (d.startsWith("963") ? d : "963" + d.replace(/^0+/, "")) : "";
-    }
+a {
+  color: inherit;
+}
 
-    function copyNum(e, phone) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
-        DalilApp.copyPhone(phone);
-        return;
-      }
-      navigator.clipboard?.writeText(phone).catch(() => {});
-      const t = document.getElementById("toast");
-      t.textContent = "تم نسخ الرقم: " + phone;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1600);
-    }
+.container {
+  width: min(1120px, 100% - 28px);
+  margin-inline: auto;
+}
 
-    document.getElementById("vendorsGrid").innerHTML = VENDORS.map((item) => {
-      const coverHtml = item.cover
-        ? `<img class="vendor-cover" src="${item.cover}?v=${VER}" alt="${item.name}" onerror="this.remove();" />`
-        : "";
-      const phonesText = item.phones?.length
-        ? `<p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">${item.phones.join(" - ")}</span></p>`
-        : "";
-      const copyChips = item.phones?.length
-        ? `<div class="vendor-phones">${item.phones.map((p) =>
-            `<button type="button" class="contact-chip" onclick="copyNum(event, '${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
-          ).join("")}</div>`
-        : "";
-      const intlList = (item.phones || []).map(toIntl).filter(Boolean);
-      const waBtn = intlList.length
-        ? `<a class="btn btn-wa" href="https://wa.me/${intlList[0]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`
-        : "";
-      const enabled = item.active !== false && Boolean(item.href);
-      const disabledAttr = enabled ? "" : `aria-disabled="true" onclick="event.preventDefault();"`;
+/* ===== الهيدر والفوتر ===== */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: var(--shadow-sm);
+}
 
-      return `
-        <a class="vendor-card${enabled ? "" : " disabled"}" href="${enabled ? item.href : "#"}" ${disabledAttr}>
-          ${coverHtml}
-          <div class="vendor-body">
-            <div class="vendor-top">
-              <h2>${item.name}</h2>
-              <span class="badge">${item.badge}</span>
-            </div>
-            <p class="vendor-line">${item.area}</p>
-            ${phonesText}
-            <p class="vendor-muted">${item.desc}</p>
-            ${copyChips}
-            ${waBtn ? `<div class="vendor-actions">${waBtn}</div>` : ""}
-          </div>
-        </a>
-      `;
-    }).join("");
-  </script>
-</body>
-</html>
+.header-inner {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--brand);
+}
+
+.brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(200, 100, 25, 0.18);
+}
+
+main.container {
+  flex: 1;
+  padding-block: 18px 28px;
+}
+
+.site-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+  padding: 16px 0;
+  font-size: 0.9rem;
+}
+
+/* ===== شريط التنقل والعناوين والشارات ===== */
+.page-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.sec-title {
+  margin: 22px 0 12px;
+  padding-right: 12px;
+  border-right: 4px solid var(--accent);
+  color: var(--brand);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.phone-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+/* ===== الأزرار ورقائق الاتصال ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 9px 15px;
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn:hover {
+  border-color: var(--brand);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-brand {
+  background: var(--brand);
+  color: #fff;
+  border-color: var(--brand);
+}
+
+.btn-brand:hover {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.btn-accent:hover {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.btn-wa {
+  background: var(--wa);
+  color: #fff;
+  border-color: var(--wa);
+}
+
+.btn-wa:hover {
+  background: var(--wa-dark);
+  border-color: var(--wa-dark);
+}
+
+.contact-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.contact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contact-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+/* ===== بطاقة البانر العلوية ===== */
+.hero-card {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--brand-dark);
+  color: #fff;
+  min-height: 210px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 18px;
+}
+
+.hero-img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  opacity: 0.42;
+}
+
+.hero-overlay {
+  position: relative;
+  z-index: 2;
+  padding: 22px;
+  margin-top: -250px;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  background: linear-gradient(to top, rgba(14, 61, 42, 0.92), rgba(14, 61, 42, 0.35));
+}
+
+.hero-overlay h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  font-weight: 800;
+}
+
+.hero-overlay p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 60ch;
+}
+
+/* ===== بطاقات المزوّدين الموحّدة (اللحومات / المطاعم / التكسي) ===== */
+.vendors-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.vendor-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.vendor-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--brand);
+}
+
+.vendor-cover {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: var(--bg);
+}
+
+.vendor-body {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.vendor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vendor-card h2 {
+  margin: 0;
+  color: var(--brand);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.vendor-line {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.vendor-muted {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.vendor-phones {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.vendor-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.vendor-card.disabled {
+  opacity: 0.9;
+  cursor: default;
+}
+
+.vendor-card.disabled:hover {
+  transform: none;
+  box-shadow: var(--shadow-sm);
+  border-color: var(--line);
+}
+
+/* ===== السلة والنماذج ===== */
+.cart {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 24px;
+}
+
+.cart h2 {
+  margin: 0 0 12px;
+  color: var(--brand);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.cart-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.cart-row:last-child {
+  border-bottom: 0;
+}
+
+.form-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.form-grid input:focus,
+.form-grid select:focus,
+.form-grid textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  background: var(--surface);
+}
+
+/* ===== إشعار Toast ===== */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 16px);
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 120;
+  box-shadow: var(--shadow-md);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
