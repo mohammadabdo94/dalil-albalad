@@ -7,12 +7,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=76" />
+  <link rel="stylesheet" href="theme.css?v=78" />
   <style>
     .restaurants-stack {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 22px !important;
+    }
+    .restaurants-stack .vendor-card {
+      border-radius: 20px;
+      border: 1px solid var(--line, #e5e7eb);
+      box-shadow: var(--shadow, 0 8px 24px rgba(15, 23, 42, 0.08));
+      overflow: hidden;
+      background: var(--surface, #ffffff);
+    }
+    .restaurants-stack .vendor-card + .vendor-card {
+      border-top: 3px solid var(--brand-soft, #eaf4ee);
     }
   </style>
 </head>
@@ -32,7 +42,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=76" alt="قسم المطاعم" onerror="this.src='logo.jpg?v=76';" />
+      <img class="hero-img" src="logo-restaurants.png?v=78" alt="قسم المطاعم" onerror="this.src='logo.jpg?v=78';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>المطاعم</h1>
@@ -50,10 +60,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=76" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=78" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "76";
+      var VER = "78";
       var RESTAURANTS = [
         {
           id: "godfather",
