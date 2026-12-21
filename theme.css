@@ -1,23 +1,25 @@
-/* ===== دليل البلد — إنخل | theme.css (v=72) ===== */
+/* دليل البلد — إنخل | ملف التنسيق المركزي theme.css (v73) */
 :root {
-  --bg: #f6f7f4;
+  --bg: #f6f7f5;
   --surface: #ffffff;
-  --ink: #18221e;
-  --muted: #5b6a63;
-  --line: #dfe5e0;
-  --brand: #14533a;
-  --brand-dark: #0e3d2a;
-  --accent: #c86419;
-  --accent-dark: #a34f10;
-  --wa: #1b8f4d;
-  --wa-dark: #136d3a;
+  --ink: #1f2937;
+  --muted: #6b7280;
+  --line: #e5e7eb;
 
-  --radius-sm: 10px;
+  --brand: #1b4332;
+  --brand-2: #2d6a4f;
+  --brand-soft: #eaf4ee;
+
+  --accent: #c25e00;
+  --accent-2: #9a3412;
+  --accent-soft: #fff7ed;
+
+  --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
 
-  --shadow-sm: 0 2px 10px rgba(24, 34, 30, 0.06);
-  --shadow-md: 0 10px 28px rgba(24, 34, 30, 0.12);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
 }
 
 *,
@@ -33,10 +35,11 @@ html {
 
 body {
   margin: 0;
+  padding: 0;
+  font-family: "Cairo", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Cairo", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-  line-height: 1.6;
+  line-height: 1.65;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -44,30 +47,47 @@ body {
 
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 
 a {
   color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 .container {
-  width: min(1120px, 100% - 28px);
+  width: 100%;
+  max-width: 1080px;
   margin-inline: auto;
+  padding-inline: 14px;
 }
 
-/* ===== الهيدر والفوتر ===== */
+main.container {
+  flex: 1;
+  padding-top: 14px;
+  padding-bottom: 36px;
+}
+
+/* الهيدر */
 .site-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   z-index: 40;
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
 }
 
 .header-inner {
-  min-height: 62px;
+  min-height: 58px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -77,447 +97,146 @@ a {
 .brand-mark {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  text-decoration: none;
+  gap: 9px;
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   color: var(--brand);
 }
 
 .brand-dot {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 0 4px rgba(200, 100, 25, 0.18);
+  flex-shrink: 0;
 }
 
-main.container {
-  flex: 1;
-  padding-block: 18px 28px;
-}
-
-.site-footer {
-  background: var(--surface);
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-  text-align: center;
-  padding: 16px 0;
-  font-size: 0.9rem;
-}
-
-/* ===== شريط التنقل والعناوين والشارات ===== */
+/* شريط التنقل العلوي للصفحات */
 .page-bar {
   display: flex;
-  align-items: center;
-  gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
+/* عناوين الأقسام */
 .sec-title {
-  margin: 22px 0 12px;
-  padding-right: 12px;
+  margin: 18px 0 12px;
+  padding-right: 10px;
   border-right: 4px solid var(--accent);
   color: var(--brand);
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 800;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  background: var(--accent);
-  color: #fff;
-  border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.phone-ltr {
-  direction: ltr;
-  unicode-bidi: isolate;
-  display: inline-block;
-}
-
-/* ===== الأزرار ورقائق الاتصال ===== */
+/* الأزرار */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 9px 15px;
-  font: inherit;
-  font-size: 0.94rem;
   font-weight: 700;
-  text-decoration: none;
+  font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
-}
-
-.btn:hover {
-  border-color: var(--brand);
+  transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .btn-brand {
   background: var(--brand);
-  color: #fff;
   border-color: var(--brand);
+  color: #ffffff;
 }
 
 .btn-brand:hover {
-  background: var(--brand-dark);
-  border-color: var(--brand-dark);
+  background: var(--brand-2);
 }
 
 .btn-accent {
   background: var(--accent);
-  color: #fff;
   border-color: var(--accent);
+  color: #ffffff;
 }
 
 .btn-accent:hover {
-  background: var(--accent-dark);
-  border-color: var(--accent-dark);
+  background: var(--accent-2);
 }
 
 .btn-wa {
-  background: var(--wa);
-  color: #fff;
-  border-color: var(--wa);
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
 }
 
-.btn-wa:hover {
-  background: var(--wa-dark);
-  border-color: var(--wa-dark);
-}
-
-.contact-row {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.contact-chip {
+/* الشارات */
+.badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: var(--bg);
-  color: var(--ink);
-  border: 1px solid var(--line);
+  padding: 3px 9px;
   border-radius: 999px;
-  padding: 6px 12px;
-  font: inherit;
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.contact-chip:hover {
-  border-color: var(--brand);
+  background: var(--brand-soft);
   color: var(--brand);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
-/* ===== بطاقة البانر العلوية ===== */
+/* بطاقة الغلاف */
 .hero-card {
   position: relative;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: var(--brand-dark);
-  color: #fff;
+  background: #111827;
+  color: #ffffff;
+  box-shadow: var(--shadow);
   min-height: 210px;
-  box-shadow: var(--shadow-md);
-  margin-bottom: 18px;
 }
 
 .hero-img {
   width: 100%;
-  height: 250px;
+  height: 240px;
   object-fit: cover;
-  opacity: 0.42;
+  opacity: 0.72;
 }
 
 .hero-overlay {
-  position: relative;
-  z-index: 2;
-  padding: 22px;
-  margin-top: -250px;
-  min-height: 250px;
+  position: absolute;
+  inset: 0;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   gap: 6px;
-  background: linear-gradient(to top, rgba(14, 61, 42, 0.92), rgba(14, 61, 42, 0.35));
+  background: linear-gradient(to top, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.15));
 }
 
 .hero-overlay h1 {
   margin: 0;
-  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  font-size: 1.5rem;
   font-weight: 800;
 }
 
 .hero-overlay p {
   margin: 0;
-  color: rgba(255, 255, 255, 0.92);
-  max-width: 60ch;
+  font-size: 0.92rem;
+  color: #f3f4f6;
 }
 
-/* ===== بطاقات المزوّدين الموحّدة (اللحومات / المطاعم / التكسي) ===== */
+/* شبكة المزوّدين (المطاعم / اللحومات / الأقسام) */
 .vendors-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.vendor-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  display: flex;
-  flex-direction: column;
-  text-decoration: none;
-  color: inherit;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-}
-
-.vendor-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--brand);
-}
-
-.vendor-cover {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  display: block;
-  background: var(--bg);
-}
-
-.vendor-body {
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-}
-
-.vendor-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.vendor-card h2 {
-  margin: 0;
-  color: var(--brand);
-  font-size: 1.35rem;
-  font-weight: 800;
-}
-
-.vendor-line {
-  margin: 0;
-  color: var(--ink);
-  font-size: 0.96rem;
-  line-height: 1.65;
-}
-
-.vendor-muted {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.92rem;
-  line-height: 1.6;
-}
-
-.vendor-phones {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 2px;
-}
-
-.vendor-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
-
-.vendor-card.disabled {
-  opacity: 0.9;
-  cursor: default;
-}
-
-.vendor-card.disabled:hover {
-  transform: none;
-  box-shadow: var(--shadow-sm);
-  border-color: var(--line);
-}
-
-/* ===== السلة والنماذج ===== */
-.cart {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 24px;
-}
-
-.cart h2 {
-  margin: 0 0 12px;
-  color: var(--brand);
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.cart-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 10px 0;
-  border-bottom: 1px dashed var(--line);
-}
-
-.cart-row:last-child {
-  border-bottom: 0;
-}
-
-.form-grid {
-  display: grid;
-  gap: 10px;
-}
-
-.form-grid input,
-.form-grid select,
-.form-grid textarea {
-  width: 100%;
-  background: var(--bg);
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
-  font: inherit;
-  font-size: 0.95rem;
-}
-
-.form-grid input:focus,
-.form-grid select:focus,
-.form-grid textarea:focus {
-  outline: none;
-  border-color: var(--brand);
-  background: var(--surface);
-}
-
-/* ===== إشعار Toast ===== */
-.toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translate(-50%, 16px);
-  background: var(--ink);
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 700;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  z-index: 120;
-  box-shadow: var(--shadow-md);
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-/* ===== شبكة الأصناف (صنفين جنب بعض على الجوال) ===== */
-.menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin-bottom: 24px;
-}
-
-.item-card {
-  background: var(--surface);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid var(--line);
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.item-media {
-  background: var(--bg);
-  cursor: zoom-in;
-}
-
-.item-card img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  display: block;
-}
-
-.item-content {
-  padding: 10px 12px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1;
-}
-
-.item-content h3 {
-  margin: 0;
-  color: var(--brand);
-  font-size: 0.98rem;
-  font-weight: 800;
-  line-height: 1.35;
-}
-
-.meta {
-  color: var(--muted);
-  font-size: 0.84rem;
-  margin: 0;
-  line-height: 1.4;
-}
-
-.item-actions {
-  display: flex;
-  gap: 6px;
-  margin-top: auto;
-  padding-top: 6px;
-}
-
-.item-actions .btn {
-  padding: 7px 10px;
-  font-size: 0.84rem;
 }
 
 @media (min-width: 820px) {
-  .menu {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-  }
-}
+  .vendors-grid {
+    grid-template-columns: repeat(3
