@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=75" />
+  <link rel="stylesheet" href="theme.css?v=76" />
   <style>
     .menu {
       display: grid !important;
@@ -38,6 +38,10 @@
       object-fit: cover;
       display: block;
       cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .item-card img:active {
+      transform: scale(0.97);
     }
     .item-content {
       padding: 10px 12px 12px;
@@ -113,7 +117,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=75" alt="شاورما العرّاب" onerror="this.src='shawarma.jpg?v=75';" />
+      <img class="hero-img" src="logo.jpg?v=76" alt="شاورما العرّاب" onerror="this.src='logo-restaurants.png?v=76';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>شاورما العرّاب</h1>
@@ -153,10 +157,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=75" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=76" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      const VER = "75";
+      const VER = "76";
       const whatsappNumber = "963994693968";
       const products = [
         ["وجبة شاورما", 25000, "shawarma.jpg"],
@@ -188,7 +192,7 @@
         showToast._timer = setTimeout(() => t.classList.remove("show"), 1600);
       }
 
-      window.add = function (i) {
+      window.add = function (i, fromImage) {
         basket[i] = (basket[i] || 0) + 1;
         renderCart();
         showToast("تمت إضافة " + products[i][0] + " إلى السلة");
@@ -265,11 +269,11 @@
       try {
         menuEl.innerHTML = products.map((p, i) => `
           <article class="item-card">
-            <img src="${p[2]}?v=${VER}" alt="${p[0]}" onclick="add(${i})" onerror="this.style.display='none';">
+            <img src="${p[2]}?v=${VER}" alt="${p[0]}" onclick="add(${i}, true)" onerror="this.style.display='none';">
             <div class="item-content">
               <h3>${p[0]}</h3>
               <p class="price">${Number(p[1]).toLocaleString("en-US")} ل.س قديمة</p>
-              <button type="button" class="btn btn-accent" onclick="add(${i})">أضف للسلة</button>
+              <button type="button" class="btn btn-accent" onclick="add(${i}, false)">أضف للسلة</button>
             </div>
           </article>
         `).join("");
