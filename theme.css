@@ -251,3 +251,11 @@ main.container {
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 14px !important;
 }
+/* إخفاء زر دخول القسم في بطاقات الصفحة الرئيسية */
+.cat-card .btn,
+.cat-card .cat-cta,
+.category-card .btn,
+.home-card .btn,
+.section-cta {
+  display: none !important;
+}
