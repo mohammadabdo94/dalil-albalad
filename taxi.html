@@ -3,11 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>التكسي والنقل | دليل البلد — إنخل</title>
+  <title>التكسي | دليل البلد — إنخل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=72" />
+  <link rel="stylesheet" href="theme.css?v=77" />
+  <style>
+    .taxi-stack,
+    #taxiGrid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 14px !important;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -25,96 +33,177 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="lafi-taxi.jpg?v=72" alt="التكسي والنقل" onerror="this.remove();" />
+      <img class="hero-img" src="logo-taxi.png?v=77" alt="قسم التكسي" onerror="this.style.display='none';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>التكسي والنقل</h1>
-        <p>تنسيق الرحلات والتوصيل داخل إنخل وخارجها مباشرة عبر الهاتف أو واتساب.</p>
+        <p>اختر مزود الخدمة للاتصال أو النسخ أو التواصل عبر واتساب.</p>
       </div>
     </section>
 
-    <h2 class="sec-title">السائقون والمكاتب</h2>
-    <section class="vendors-grid" id="taxiGrid" aria-label="التكسي والنقل"></section>
+    <h2 class="sec-title">مزودو الخدمة</h2>
+    <section class="taxi-stack" id="taxiGrid" aria-label="التكسي"></section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • التكسي والنقل</div>
+    <div class="container">دليل البلد — إنخل • التكسي</div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=72"></script>
+  <script src="app.js?v=77" onerror="window.__appJsError = true;"></script>
   <script>
-    const VER = "72";
-    const DRIVERS = [
-      {
-        id: "lafi",
-        name: "لافي للنقل والتكسي",
-        badge: "معتمد",
-        area: "إنخل — خدمات داخلية وخارجية",
-        desc: "توصيل سريع وحجز مسبق عبر الهاتف أو واتساب.",
-        cover: "lafi-taxi.jpg",
-        phones: [],
-        href: "",
-        active: false
+    (function () {
+      var VER = "77";
+      var TAXI_PROVIDERS = [
+        {
+          id: "taxi-1",
+          name: "تكسي إنخل — خدمة 24/7",
+          badge: "معتمد",
+          area: "إنخل والقرى المجاورة",
+          desc: "توصيل داخلي وخارجي وتنسيق مباشر عبر الهاتف أو واتساب.",
+          cover: "logo-taxi.png",
+          phones: ["0994693968"],
+          href: "#",
+          active: true
+        }
+      ];
+
+      function toIntl(v) {
+        var d = String(v || "").replace(/\D+/g, "");
+        if (!d) return "";
+        return d.indexOf("963") === 0 ? d : "963" + d.replace(/^0+/, "");
       }
-    ];
 
-    function toIntl(v) {
-      const d = String(v || "").replace(/\D+/g, "");
-      return d ? (d.startsWith("963") ? d : "963" + d.replace(/^0+/, "")) : "";
-    }
-
-    function copyNum(e, phone) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
-        DalilApp.copyPhone(phone);
-        return;
+      function showToast(msg) {
+        try {
+          if (window.DalilApp && typeof window.DalilApp.showToast === "function") {
+            window.DalilApp.showToast(msg);
+            return;
+          }
+        } catch (_) {}
+        var t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { t.classList.remove("show"); }, 1600);
       }
-      navigator.clipboard?.writeText(phone).catch(() => {});
-      const t = document.getElementById("toast");
-      t.textContent = "تم نسخ الرقم: " + phone;
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1600);
-    }
 
-    document.getElementById("taxiGrid").innerHTML = DRIVERS.map((item) => {
-      const coverHtml = item.cover
-        ? `<img class="vendor-cover" src="${item.cover}?v=${VER}" alt="${item.name}" onerror="this.remove();" />`
-        : "";
-      const phonesText = item.phones?.length
-        ? `<p class="vendor-line">للحجز والاستفسار: <span class="phone-ltr">${item.phones.join(" - ")}</span></p>`
-        : "";
-      const copyChips = item.phones?.length
-        ? `<div class="vendor-phones">${item.phones.map((p) =>
-            `<button type="button" class="contact-chip" onclick="copyNum(event, '${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
-          ).join("")}</div>`
-        : "";
-      const intlList = (item.phones || []).map(toIntl).filter(Boolean);
-      const waBtn = intlList.length
-        ? `<a class="btn btn-wa" href="https://wa.me/${intlList[0]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`
-        : "";
-      const enabled = item.active !== false && Boolean(item.href);
-      const disabledAttr = enabled ? "" : `aria-disabled="true" onclick="event.preventDefault();"`;
+      function copyPhone(e, phone) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        try {
+          if (window.DalilApp && typeof window.DalilApp.copyPhone === "function") {
+            window.DalilApp.copyPhone(phone);
+            return;
+          }
+        } catch (_) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(phone).catch(function () {});
+        }
+        showToast("تم نسخ الرقم: " + phone);
+      }
 
-      return `
-        <a class="vendor-card${enabled ? "" : " disabled"}" href="${enabled ? item.href : "#"}" ${disabledAttr}>
-          ${coverHtml}
-          <div class="vendor-body">
-            <div class="vendor-top">
-              <h2>${item.name}</h2>
-              <span class="badge">${item.badge}</span>
-            </div>
-            <p class="vendor-line">${item.area}</p>
-            ${phonesText}
-            <p class="vendor-muted">${item.desc}</p>
-            ${copyChips}
-            ${waBtn ? `<div class="vendor-actions">${waBtn}</div>` : ""}
-          </div>
-        </a>
-      `;
-    }).join("");
+      function render() {
+        var grid = document.getElementById("taxiGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+
+        for (var i = 0; i < TAXI_PROVIDERS.length; i++) {
+          var item = TAXI_PROVIDERS[i];
+          var card = document.createElement("div");
+          card.className = "vendor-card";
+
+          if (item.cover) {
+            var img = document.createElement("img");
+            img.className = "vendor-cover";
+            img.src = item.cover + "?v=" + VER;
+            img.alt = item.name;
+            img.addEventListener("error", function () { this.remove(); });
+            card.appendChild(img);
+          }
+
+          var body = document.createElement("div");
+          body.className = "vendor-body";
+
+          var top = document.createElement("div");
+          top.className = "vendor-top";
+
+          var h2 = document.createElement("h2");
+          h2.textContent = item.name;
+
+          var badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = item.badge;
+
+          top.appendChild(h2);
+          top.appendChild(badge);
+          body.appendChild(top);
+
+          var areaP = document.createElement("p");
+          areaP.className = "vendor-line";
+          areaP.textContent = item.area;
+          body.appendChild(areaP);
+
+          var phones = item.phones || [];
+          if (phones.length) {
+            var phoneP = document.createElement("p");
+            phoneP.className = "vendor-line";
+            phoneP.appendChild(document.createTextNode("للطلب والاستفسار: "));
+            var phoneSpan = document.createElement("span");
+            phoneSpan.className = "phone-ltr";
+            phoneSpan.textContent = phones.join(" - ");
+            phoneP.appendChild(phoneSpan);
+            body.appendChild(phoneP);
+
+            var chips = document.createElement("div");
+            chips.className = "vendor-phones";
+            for (var p = 0; p < phones.length; p++) {
+              (function (num) {
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "contact-chip";
+                btn.innerHTML = 'نسخ <span class="phone-ltr">' + num + "</span>";
+                btn.addEventListener("click", function (ev) { copyPhone(ev, num); });
+                chips.appendChild(btn);
+              })(phones[p]);
+            }
+            body.appendChild(chips);
+
+            var intl = toIntl(phones[0]);
+            if (intl) {
+              var actions = document.createElement("div");
+              actions.className = "vendor-actions";
+              var wa = document.createElement("a");
+              wa.className = "btn btn-wa";
+              wa.href = "https://wa.me/" + intl;
+              wa.target = "_blank";
+              wa.rel = "noopener";
+              wa.textContent = "واتساب";
+              actions.appendChild(wa);
+              body.appendChild(actions);
+            }
+          }
+
+          var descP = document.createElement("p");
+          descP.className = "vendor-muted";
+          descP.textContent = item.desc;
+          body.appendChild(descP);
+
+          card.appendChild(body);
+          grid.appendChild(card);
+        }
+      }
+
+      try {
+        render();
+      } catch (err) {
+        var grid = document.getElementById("taxiGrid");
+        if (grid) {
+          grid.innerHTML = '<div class="cart">تعذر عرض القائمة: ' + (err && err.message ? err.message : err) + "</div>";
+        }
+      }
+    })();
   </script>
 </body>
 </html>
