@@ -19,11 +19,10 @@
       background: var(--surface);
       border: 2px solid var(--line);
       border-radius: var(--radius-md);
-      padding: 16px 18px;
+      overflow: hidden;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 8px;
       text-decoration: none;
       color: inherit;
       transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
@@ -32,6 +31,20 @@
       transform: translateY(-2px);
       border-color: var(--brand);
       box-shadow: var(--shadow-md);
+    }
+    .vendor-cover {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+      background: var(--bg);
+    }
+    .vendor-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
     }
     .vendor-tile-top {
       display: flex;
@@ -104,7 +117,9 @@
 
   <script src="app.js?v=71"></script>
   <script>
-    // الكردي أولاً ويفتح kurdi.html الموجود عندك — وأضف مزوّدين جدد بنسخ عنصر جديد
+    const VER = "71";
+
+    // الكردي أولاً بصورة الغلاف نفسها — أضف مزوّدين جدد بنسخ عنصر جديد
     const VENDORS = [
       {
         id: "kurdi",
@@ -112,6 +127,7 @@
         badge: "مزوّد معتمد",
         area: "إنخل — غرب البلدية",
         desc: "تقطيع وتجهيز حسب الطلب مع متابعة مباشرة عبر واتساب واستلام أو توصيل داخل إنخل.",
+        cover: "kurdi-chicken.jpg",
         phones: ["0983556590", "0964730541"],
         href: "kurdi.html",
         active: true
@@ -122,6 +138,7 @@
         badge: "قابل للإضافة",
         area: "إنخل",
         desc: "مساحة جاهزة لإضافة ملحمة أو مزوّد إضافي بصفحة مستقلة.",
+        cover: "",
         phones: [],
         href: "",
         active: false
@@ -155,6 +172,10 @@
     }
 
     document.getElementById("vendorsGrid").innerHTML = VENDORS.map((v) => {
+      const coverHtml = v.cover
+        ? `<img class="vendor-cover" src="${v.cover}?v=${VER}" alt="${v.name}" onerror="this.remove();" />`
+        : "";
+
       const phonesHtml = (v.phones && v.phones.length)
         ? `<div class="vendor-phones">${v.phones.map((p) =>
             `<button type="button" class="contact-chip" onclick="copyNum(event, '${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
@@ -172,16 +193,16 @@
 
       return `
         <a class="vendor-tile" href="${targetHref}" ${disabledAttr}>
-          <div class="vendor-tile-top">
-            <h2>${v.name}</h2>
-            <span class="badge">${v.badge}</span>
-          </div>
-          <p><strong>الموقع:</strong> ${v.area}</p>
-          <p>${v.desc}</p>
-          ${phonesHtml}
-          <div class="vendor-foot">
-            <span class="btn btn-brand">${isEnabled ? "فتح صفحة المزوّد ←" : "قيد الإضافة"}</span>
-            ${waBtn}
+          ${coverHtml}
+          <div class="vendor-body">
+            <div class="vendor-tile-top">
+              <h2>${v.name}</h2>
+              <span class="badge">${v.badge}</span>
+            </div>
+            <p><strong>الموقع:</strong> ${v.area}</p>
+            <p>${v.desc}</p>
+            ${phonesHtml}
+            ${waBtn ? `<div class="vendor-foot">${waBtn}</div>` : ""}
           </div>
         </a>
       `;
