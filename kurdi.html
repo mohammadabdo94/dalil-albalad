@@ -3,88 +3,135 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>سوبر ماركت الكردي | دليل البلد</title>
+  <title>الكردي | دليل البلد — إنخل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=70" />
+  <link rel="stylesheet" href="theme.css?v=71" />
   <style>
     .hero-banner {
       background: var(--surface);
-      border-radius: 16px;
+      border-radius: var(--radius-lg);
       overflow: hidden;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
       border: 1px solid var(--line);
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .hero-banner img {
       width: 100%;
-      max-height: 260px;
+      max-height: 270px;
       object-fit: cover;
       display: block;
     }
     .hero-body {
-      padding: 18px;
+      padding: 18px 20px;
     }
     .hero-body h2 {
       margin: 8px 0 6px;
       color: var(--brand);
+      font-weight: 800;
     }
     .menu {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 15px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
     .item-card {
       background: var(--surface);
-      border-radius: 14px;
+      border-radius: var(--radius-md);
       overflow: hidden;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-sm);
       border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .item-media {
+      position: relative;
+      background: var(--bg);
+      cursor: zoom-in;
     }
     .item-card img {
       width: 100%;
-      height: 165px;
+      aspect-ratio: 4 / 3;
       object-fit: cover;
       display: block;
-      cursor: pointer;
     }
     .item-content {
-      padding: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
     }
     .item-content h3 {
-      margin: 0 0 6px;
+      margin: 0;
       color: var(--brand);
+      font-size: 1.06rem;
+      font-weight: 800;
     }
     .meta {
       color: var(--muted);
-      font-size: 0.88rem;
-      margin: 0 0 10px;
+      font-size: 0.9rem;
+      margin: 0;
     }
-    .cart {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 16px;
-      margin-top: 24px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--line);
-      margin-bottom: 30px;
-    }
-    .cart-row {
+    .item-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px;
-      border-bottom: 1px solid var(--line);
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
     }
-    .note {
-      background: var(--accent-soft);
-      color: var(--accent-2);
-      padding: 12px;
-      border-radius: 9px;
-      font-size: 0.86rem;
-      line-height: 1.8;
+    .cart-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+    .draft-preview {
       margin-top: 12px;
+      white-space: pre-line;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      display: none;
+    }
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 88vh;
+      border-radius: 12px;
+    }
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
@@ -93,82 +140,122 @@
     <div class="container header-inner">
       <a class="brand-mark" href="index.html">
         <span class="brand-dot"></span>
-        <span>دليل البلد</span>
+        <span>دليل البلد — إنخل</span>
       </a>
     </div>
   </header>
 
   <main class="container">
-    <div class="page-bar">
-      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
+    <div class="page-bar" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <a class="btn btn-brand" href="butcher.html">← قسم اللحومات</a>
+      <a class="btn" href="index.html">الرئيسية</a>
     </div>
 
     <section class="hero-banner">
-      <img src="kurdi-chicken.jpg?v=70" alt="سوبر ماركت الكردي" onerror="this.remove();" />
+      <img src="kurdi-chicken.jpg?v=71" alt="الكردي — إنخل" onerror="this.remove();" />
       <div class="hero-body">
         <span class="badge">إنخل — غرب البلدية</span>
-        <h2>سوبر ماركت وفروج وأسماك الكردي</h2>
-        <p class="meta">فروج، أسماك طازجة، ومواد غذائية وتموينية (بانتظار تحديث الأسعار ورقم الواتساب المعتمد).</p>
+        <h2>الكردي</h2>
+        <p class="meta">فروج، لحومات، أسماك طازجة، ومواد غذائية وتموينية مع إمكانية التقطيع حسب الطلب.</p>
+        <div class="contact-row" style="margin-top:10px;">
+          <button type="button" class="contact-chip" onclick="copyNum('0983556590')">نسخ <span class="phone-ltr">0983556590</span></button>
+          <button type="button" class="contact-chip" onclick="copyNum('0964730541')">نسخ <span class="phone-ltr">0964730541</span></button>
+        </div>
       </div>
     </section>
 
-    <h2 class="sec-title">الأصناف (مسودة قابلة للتحديث)</h2>
+    <h1 class="sec-title">الأصناف والصور</h1>
     <div class="menu" id="menu"></div>
 
     <section class="cart">
       <h2>سلة الطلب</h2>
       <div id="cart">السلة فارغة حالياً.</div>
 
-      <h2>معلومات الزبون</h2>
+      <h2 style="margin-top:20px;">معلومات الزبون</h2>
       <form class="form-grid" onsubmit="submitKurdiOrder(event)">
+        <select id="lineSelect">
+          <option value="963983556590">الكردي — 0983556590</option>
+          <option value="963964730541">الكردي — 0964730541</option>
+        </select>
         <input required id="customerName" placeholder="اسم الزبون" />
         <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
-        <textarea required id="customerAddress" rows="3" placeholder="العنوان بالتفصيل"></textarea>
+        <textarea required id="customerAddress" rows="3" placeholder="العنوان بالتفصيل أو الاستلام من المحل"></textarea>
         <textarea id="notes" rows="2" placeholder="ملاحظات إضافية (الوزن، التنظيف، أو التقطيع)"></textarea>
-        <button class="btn btn-accent" type="submit">تجهيز رسالة الطلب</button>
+        <div class="cart-actions">
+          <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+          <button class="btn" type="button" onclick="clearKurdiCart()">تفريغ السلة</button>
+        </div>
       </form>
 
-      <p class="note">
-        تم إخلاء الأسعار ورقم الواتساب المؤقت تفادياً لأي بيانات غير دقيقة؛ أضف رقم الكردي في <code>WHATSAPP_NUMBER</code> لتفعيل الإرسال المباشر.
-      </p>
+      <div class="draft-preview" id="draftPreview"></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • سوبر ماركت الكردي</div>
+    <div class="container">دليل البلد — إنخل • الكردي</div>
   </footer>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button type="button" class="lightbox-close" onclick="closeLightbox()">إغلاق ✕</button>
+    <img id="lightboxImg" alt="معاينة الصنف" onclick="event.stopPropagation()" />
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=70"></script>
+  <script src="app.js?v=71"></script>
   <script>
-    const VER = "70";
-    // ضع رقم واتساب الكردي بصيغة دولية بدون + عند توفره (مثال: 9639xxxxxxxx)
-    const WHATSAPP_NUMBER = "";
+    const VER = (window.DalilApp && window.DalilApp.version) || "71";
+    const STORE_KEY = "kurdi_market";
 
     const products = [
       { name: "فروج كامل", unit: "حسب الوزن", img: "kurdi-chicken.jpg" },
       { name: "فخاذ", unit: "حسب الوزن", img: "kurdi-thighs.jpg" },
-      { name: "سفاين", unit: "حسب الوزن", img: "kurdi-chicken.jpg" },
-      { name: "جوانح", unit: "حسب الوزن", img: "kurdi-chicken.jpg" },
-      { name: "سودة", unit: "حسب الوزن", img: "kurdi-chicken.jpg" },
-      { name: "أسماك طازجة", unit: "حسب التوفر", img: "kurdi-chicken.jpg" },
-      { name: "مواد غذائية وتموينية", unit: "حسب القائمة", img: "kurdi-chicken.jpg" }
+      { name: "سفاين / شرحات", unit: "حسب الوزن", img: "kurdi-fillet.jpg" },
+      { name: "جوانح", unit: "حسب الوزن", img: "kurdi-wings.jpg" },
+      { name: "سودة", unit: "حسب الوزن", img: "kurdi-liver.jpg" },
+      { name: "أسماك طازجة", unit: "حسب التوفر", img: "kurdi-fish.jpg" },
+      { name: "فروج كامل (إضافي)", unit: "حسب الوزن", img: "k-whole.jpg" }
     ];
 
-    const basket = {};
+    const basket = window.DalilApp && typeof DalilApp.loadBasket === "function"
+      ? DalilApp.loadBasket(STORE_KEY)
+      : {};
+
     const menuEl = document.getElementById("menu");
 
-    menuEl.innerHTML = products.map((p, i) => `
-      <article class="item-card">
-        <img src="${p.img}?v=${VER}" alt="${p.name}" onclick="addItem(${i})" onerror="this.style.display='none';">
-        <div class="item-content">
-          <h3>${p.name}</h3>
-          <p class="meta">${p.unit}</p>
-          <button type="button" class="btn btn-accent" onclick="addItem(${i})">أضف للسلة</button>
-        </div>
-      </article>
-    `).join("");
+    menuEl.innerHTML = products.map((p, i) => {
+      const src = `${p.img}?v=${encodeURIComponent(VER)}`;
+      return `
+        <article class="item-card">
+          <div class="item-media" onclick="openLightbox('${src}', '${p.name}')">
+            <img src="${src}" alt="${p.name}" loading="${i < 2 ? "eager" : "lazy"}" onerror="this.src='kurdi-chicken.jpg?v=${encodeURIComponent(VER)}';" />
+          </div>
+          <div class="item-content">
+            <h3>${p.name}</h3>
+            <p class="meta">${p.unit}</p>
+            <div class="item-actions">
+              <button type="button" class="btn btn-brand" style="flex:1;" onclick="addItem(${i})">أضف للسلة</button>
+              <button type="button" class="btn" onclick="openLightbox('${src}', '${p.name}')">عرض</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    function openLightbox(src, title) {
+      const img = document.getElementById("lightboxImg");
+      img.src = src;
+      img.alt = title || "معاينة الصنف";
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeLightbox();
+    });
 
     function notify(msg) {
       if (window.DalilApp && typeof DalilApp.showToast === "function") {
@@ -176,64 +263,110 @@
         return;
       }
       const t = document.getElementById("toast");
+      if (!t) return;
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(notify._timer);
       notify._timer = setTimeout(() => t.classList.remove("show"), 1600);
     }
 
-    function addItem(i) {
-      basket[i] = (basket[i] || 0) + 1;
-      renderCart();
-      notify("تمت إضافة " + products[i].name + " إلى السلة");
+    function copyNum(phone) {
+      if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
+        DalilApp.copyPhone(phone);
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phone);
+      }
+      notify("تم نسخ الرقم: " + phone);
     }
 
-    function removeItem(i) {
-      basket[i]--;
-      if (basket[i] <= 0) delete basket[i];
+    function persistBasket() {
+      if (window.DalilApp && typeof DalilApp.saveBasket === "function") {
+        DalilApp.saveBasket(STORE_KEY, basket);
+      }
+    }
+
+    function addItem(i) {
+      const key = String(i);
+      basket[key] = (Number(basket[key]) || 0) + 1;
+      persistBasket();
       renderCart();
+      notify(`تمت إضافة ${products[i].name} إلى السلة`);
+    }
+
+    function changeQty(i, delta) {
+      const key = String(i);
+      const next = (Number(basket[key]) || 0) + delta;
+      if (next <= 0) delete basket[key];
+      else basket[key] = next;
+      persistBasket();
+      renderCart();
+    }
+
+    function clearKurdiCart() {
+      Object.keys(basket).forEach((k) => delete basket[k]);
+      if (window.DalilApp && typeof DalilApp.clearBasket === "function") {
+        DalilApp.clearBasket(STORE_KEY);
+      }
+      renderCart();
+      notify("تم تفريغ السلة");
     }
 
     function renderCart() {
       const cart = document.getElementById("cart");
-      const ids = Object.keys(basket);
+      const ids = Object.keys(basket).filter((id) => products[id] && Number(basket[id]) > 0);
       if (!ids.length) {
         cart.textContent = "السلة فارغة حالياً.";
         return;
       }
       cart.innerHTML = ids.map((id) => {
         const p = products[id];
-        return `<div class="cart-row">
-          <span>${p.name} × ${basket[id]}</span>
-          <button type="button" class="btn btn-accent" onclick="removeItem(${id})">حذف</button>
-        </div>`;
+        const qty = Number(basket[id]);
+        return `
+          <div class="cart-row">
+            <span><strong>${p.name}</strong> × <span class="phone-ltr">${qty}</span></span>
+            <div class="cart-actions">
+              <button type="button" class="btn btn-sm" onclick="changeQty(${id}, 1)">+</button>
+              <button type="button" class="btn btn-sm" onclick="changeQty(${id}, -1)">-</button>
+              <button type="button" class="btn btn-accent btn-sm" onclick="changeQty(${id}, -${qty})">حذف</button>
+            </div>
+          </div>
+        `;
       }).join("");
     }
 
+    if (window.DalilApp && typeof DalilApp.initCustomerFields === "function") {
+      DalilApp.initCustomerFields({
+        nameId: "customerName",
+        phoneId: "customerPhone",
+        addressId: "customerAddress"
+      });
+    }
+    renderCart();
+
     function submitKurdiOrder(e) {
       e.preventDefault();
-      const ids = Object.keys(basket);
+      const ids = Object.keys(basket).filter((id) => products[id] && Number(basket[id]) > 0);
       if (!ids.length) {
-        alert("أضف صنفاً واحداً على الأقل إلى السلة.");
+        notify("أضف صنفاً واحداً على الأقل إلى السلة");
         return;
+      }
+
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const address = document.getElementById("customerAddress").value.trim();
+      const notes = document.getElementById("notes").value.trim() || "لا يوجد";
+      const linePhone = String(document.getElementById("lineSelect").value || "963983556590").replace(/\D+/g, "");
+
+      if (window.DalilApp && typeof DalilApp.saveCustomer === "function") {
+        DalilApp.saveCustomer({ name, phone, address });
       }
 
       const lines = ids.map((id) => `- ${products[id].name} × ${basket[id]}`);
       const text = [
-        "طلب جديد من دليل البلد — سوبر ماركت الكردي",
+        "طلب جديد من دليل البلد — الكردي",
         ...lines,
-        `الاسم: ${document.getElementById("customerName").value.trim()}`,
-        `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
-        `العنوان: ${document.getElementById("customerAddress").value.trim()}`,
-        `ملاحظات: ${document.getElementById("notes").value.trim() || "لا يوجد"}`
-      ].join("\n");
-
-      if (!WHATSAPP_NUMBER) {
-        notify("أضف رقم واتساب الكردي أولاً؛ تم تجهيز نص الطلب");
-        return;
-      }
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-    }
-  </script>
-</body>
-</html>
+        `الاسم: ${name}`,
+        `الهاتف: ${phone}`,
+        
