@@ -4,30 +4,64 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ملحمة الكردي | دليل البلد — إنخل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --brand: #1b4332;
+      --accent: #c25900;
+      --accent-hover: #a64a00;
+      --line: #e5e7eb;
+      --shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: Tahoma, Arial, sans-serif;
-      background: #f4f6f5;
-      color: #111827;
+      font-family: "Cairo", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
     }
     .container {
       max-width: 820px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px 16px;
     }
     .site-header {
-      background: #1b4332;
-      color: #ffffff;
-      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 0;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
       font-weight: 800;
       font-size: 1.15rem;
+    }
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
     }
     .page-bar {
       display: flex;
       gap: 10px;
       margin-bottom: 14px;
+      justify-content: flex-end;
       flex-wrap: wrap;
     }
     .btn {
@@ -35,83 +69,116 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 14px;
+      padding: 10px 16px;
       border-radius: 12px;
       text-decoration: none;
       font-weight: 700;
-      font-size: 0.9rem;
-      border: 0;
+      font-size: 0.92rem;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
       cursor: pointer;
     }
-    .btn-brand { background: #1b4332; color: #ffffff; }
-    .btn-accent { background: #ea580c; color: #ffffff; }
-    .badge {
-      display: inline-block;
-      width: fit-content;
-      background: #ea580c;
+    .btn-brand {
+      background: var(--brand);
       color: #ffffff;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      border-color: var(--brand);
     }
-    .sec-title {
-      margin: 22px 0 12px;
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: #1b4332;
+    .btn-accent {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .btn-accent:hover {
+      background: var(--accent-hover);
     }
     .hero-banner {
-      background: #ffffff;
+      position: relative;
       border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
-      border: 1px solid #e5e7eb;
-      margin-bottom: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      min-height: 235px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
     }
-    .hero-media {
-      background: #1b4332;
-      height: 215px;
-      overflow: hidden;
-    }
-    .hero-media img {
+    .hero-banner img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      opacity: 0.68;
     }
-    .hero-body {
-      padding: 16px;
+    .hero-overlay {
+      position: relative;
+      z-index: 1;
+      min-height: 235px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+      text-align: right;
       gap: 6px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.25));
     }
-    .hero-body h1 {
-      margin: 4px 0;
-      color: #1b4332;
-      font-size: 1.3rem;
+    .badge {
+      display: inline-block;
+      background: #ffffff;
+      color: var(--ink);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
     }
-    .meta {
-      color: #4b5563;
-      font-size: 0.86rem;
+    .hero-overlay h1 {
+      margin: 2px 0 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .hero-overlay p {
       margin: 0;
+      font-size: 0.92rem;
+      color: #f3f4f6;
+      line-height: 1.5;
+    }
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 18px 0 14px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--brand);
+    }
+    .sec-title::before {
+      content: "";
+      width: 4px;
+      height: 22px;
+      border-radius: 4px;
+      background: var(--accent);
+      display: inline-block;
     }
     .menu {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
     .item-card {
-      background: #ffffff;
-      border-radius: 16px;
+      background: var(--surface);
+      border-radius: 18px;
       overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.07);
-      border: 1px solid #e5e7eb;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
     }
     .item-thumb {
-      height: 140px;
+      height: 155px;
       background: #eaf4ee;
       overflow: hidden;
       cursor: pointer;
@@ -123,29 +190,36 @@
       display: block;
     }
     .item-content {
-      padding: 11px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
       flex: 1;
+      justify-content: space-between;
     }
     .item-content h3 {
       margin: 0;
-      color: #1b4332;
-      font-size: 1rem;
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.88rem;
+      margin: 0 0 4px;
     }
     .cart {
-      background: #ffffff;
+      background: var(--surface);
       border-radius: 18px;
-      padding: 16px;
+      padding: 18px;
       margin-top: 24px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
-      border: 1px solid #e5e7eb;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
       margin-bottom: 30px;
     }
     .cart h2 {
       margin: 14px 0 10px;
-      color: #1b4332;
+      color: var(--brand);
       font-size: 1.15rem;
     }
     .cart h2:first-child { margin-top: 0; }
@@ -155,7 +229,11 @@
       align-items: center;
       gap: 10px;
       padding: 10px;
-      border-bottom: 1px solid #e5e7eb;
+      border-bottom: 1px solid var(--line);
+    }
+    .cart-row .btn {
+      width: auto;
+      padding: 7px 14px;
     }
     .form-grid {
       display: flex;
@@ -172,15 +250,6 @@
       font-size: 0.95rem;
       background: #ffffff;
       color: #111827;
-    }
-    .note {
-      background: #fff7ed;
-      color: #9a3412;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      line-height: 1.8;
-      margin-top: 12px;
     }
     .toast {
       position: fixed;
@@ -204,33 +273,38 @@
     }
     .site-footer {
       text-align: center;
-      color: #6b7280;
-      padding: 20px 12px 28px;
+      color: var(--muted);
+      padding: 18px 12px 28px;
       font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
-  <header class="site-header">دليل البلد — إنخل</header>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html">
+        <span>دليل البلد</span>
+        <span class="brand-dot"></span>
+      </a>
+    </div>
+  </header>
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
-      <a class="btn btn-brand" href="butcher.html?v=100">← اللحومات</a>
+      <a class="btn" href="index.html">الرئيسية</a>
+      <a class="btn btn-brand" href="butcher.html?v=102">← اللحومات</a>
     </div>
 
     <section class="hero-banner">
-      <div class="hero-media">
-        <img src="kurdi-chicken.jpg?v=100" alt="ملحمة الكردي" onerror="this.style.display='none'" />
-      </div>
-      <div class="hero-body">
-        <span class="badge">إنخل — غرب البلدية</span>
-        <h1>ملحمة وفروج وأسماك الكردي</h1>
-        <p class="meta">فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968</p>
+      <img src="kurdi-chicken.jpg?v=102" alt="ملحمة الكردي" onerror="this.style.display='none'" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h1>ملحمة الكردي</h1>
+        <p>فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968</p>
       </div>
     </section>
 
-    <h2 class="sec-title">الأصناف</h2>
+    <h2 class="sec-title">ملحمة الكردي — القائمة</h2>
     <div class="menu" id="menu"></div>
 
     <section class="cart">
@@ -243,104 +317,3 @@
         <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
         <textarea required id="customerAddress" rows="3" placeholder="العنوان بالتفصيل"></textarea>
         <textarea id="notes" rows="2" placeholder="ملاحظات إضافية (الوزن، التنظيف، أو التقطيع)"></textarea>
-        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
-      </form>
-
-      <p class="note">
-        يتم تجهيز الطلب وإرساله مباشرة إلى واتساب ملحمة الكردي (963994693968) مع تفاصيل الأصناف والعنوان.
-      </p>
-    </section>
-  </main>
-
-  <footer class="site-footer">دليل البلد — إنخل • ملحمة الكردي</footer>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    const VER = "100";
-    const WHATSAPP_NUMBER = "963994693968";
-
-    const products = [
-      { name: "فروج كامل", unit: "حسب الوزن", img: "k-whole.jpg" },
-      { name: "فخاذ", unit: "حسب الوزن", img: "kurdi-thighs.jpg" },
-      { name: "سفاين", unit: "حسب الوزن", img: "kurdi-fillet.jpg" },
-      { name: "جوانح", unit: "حسب الوزن", img: "kurdi-wings.jpg" },
-      { name: "سودة", unit: "حسب الوزن", img: "kurdi-liver.jpg" },
-      { name: "أسماك طازجة", unit: "حسب التوفر", img: "kurdi-fish.jpg" },
-      { name: "مواد غذائية وتموينية", unit: "حسب القائمة", img: "kurdi-chicken.jpg" }
-    ];
-
-    const basket = {};
-    const menuEl = document.getElementById("menu");
-
-    menuEl.innerHTML = products.map((p, i) => `
-      <article class="item-card">
-        <div class="item-thumb" onclick="addItem(${i})">
-          <img src="${p.img}?v=${VER}" alt="${p.name}" onerror="this.style.display='none'">
-        </div>
-        <div class="item-content">
-          <h3>${p.name}</h3>
-          <p class="meta">${p.unit}</p>
-          <button type="button" class="btn btn-accent" onclick="addItem(${i})">أضف للسلة</button>
-        </div>
-      </article>
-    `).join("");
-
-    function notify(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(notify._timer);
-      notify._timer = setTimeout(() => t.classList.remove("show"), 1600);
-    }
-
-    function addItem(i) {
-      basket[i] = (basket[i] || 0) + 1;
-      renderCart();
-      notify("تمت إضافة " + products[i].name + " إلى السلة");
-    }
-
-    function removeItem(i) {
-      basket[i]--;
-      if (basket[i] <= 0) delete basket[i];
-      renderCart();
-    }
-
-    function renderCart() {
-      const cart = document.getElementById("cart");
-      const ids = Object.keys(basket);
-      if (!ids.length) {
-        cart.textContent = "السلة فارغة حالياً.";
-        return;
-      }
-      cart.innerHTML = ids.map((id) => {
-        const p = products[id];
-        return `<div class="cart-row">
-          <span>${p.name} × ${basket[id]}</span>
-          <button type="button" class="btn btn-accent" onclick="removeItem(${id})">حذف</button>
-        </div>`;
-      }).join("");
-    }
-
-    function submitKurdiOrder(e) {
-      e.preventDefault();
-      const ids = Object.keys(basket);
-      if (!ids.length) {
-        notify("أضف صنفاً واحداً على الأقل إلى السلة.");
-        return;
-      }
-
-      const lines = ids.map((id) => `- ${products[id].name} × ${basket[id]}`);
-      const text = [
-        "طلب جديد من دليل البلد — ملحمة الكردي",
-        ...lines,
-        `الاسم: ${document.getElementById("customerName").value.trim()}`,
-        `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
-        `العنوان: ${document.getElementById("customerAddress").value.trim()}`,
-        `ملاحظات: ${document.getElementById("notes").value.trim() || "لا يوجد"}`
-      ].join("\n");
-
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-    }
-  </script>
-</body>
-</html>
