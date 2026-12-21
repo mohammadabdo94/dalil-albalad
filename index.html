@@ -4,18 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>دليل البلد — إنخل</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=81" />
   <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f6f5;
+      color: #111827;
+    }
+    header {
+      background: #1b4332;
+      color: #ffffff;
+      padding: 14px 16px;
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 6px 0 14px;
+    }
+    .sec-head h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #1b4332;
+    }
+    .sec-head span {
+      color: #4b5563;
+      font-size: 0.9rem;
+    }
     .home-stack {
       display: flex;
       flex-direction: column;
       gap: 18px;
-      margin-top: 12px;
     }
-
     .cat-card {
       position: relative;
       display: block;
@@ -23,24 +52,17 @@
       overflow: hidden;
       background: #111827;
       color: #ffffff;
-      box-shadow: var(--shadow, 0 8px 24px rgba(15, 23, 42, 0.1));
-      border: 1px solid var(--line, #e5e7eb);
-      min-height: 195px;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      text-decoration: none;
+      min-height: 200px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
     }
-
-    .cat-card:active {
-      transform: scale(0.99);
-    }
-
     .cat-cover {
       width: 100%;
-      height: 225px;
+      height: 220px;
       object-fit: cover;
-      opacity: 0.78;
       display: block;
+      opacity: 0.8;
     }
-
     .cat-overlay {
       position: absolute;
       inset: 0;
@@ -49,67 +71,112 @@
       flex-direction: column;
       justify-content: flex-end;
       gap: 6px;
-      background: linear-gradient(
-        to top,
-        rgba(15, 23, 42, 0.88) 0%,
-        rgba(15, 23, 42, 0.42) 55%,
-        rgba(15, 23, 42, 0.12) 100%
-      );
+      background: linear-gradient(to top, rgba(15,23,42,0.9), rgba(15,23,42,0.35));
     }
-
     .cat-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      align-items: center;
     }
-
     .cat-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.92);
-      color: var(--brand, #1b4332);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #1b4332;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
-      font-weight: 800;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-      flex-shrink: 0;
+      font-size: 1.2rem;
     }
-
+    .badge {
+      background: #ea580c;
+      color: #ffffff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
     .cat-title {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 800;
-      line-height: 1.25;
-      color: #ffffff;
     }
-
     .cat-desc {
       margin: 0;
       font-size: 0.92rem;
-      line-height: 1.55;
       color: #f3f4f6;
-      max-width: 95%;
+      line-height: 1.5;
     }
-
-    .cat-card .btn,
-    .cat-card .cat-cta,
-    .section-cta {
-      display: none !important;
-    }
-
-    .sec-head {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 10px 0 12px;
-    }
-
-    .sec-sub {
-      color: var(--muted, #6b7280);
+    footer {
+      text-align: center;
+      color: #6b7280;
+      padding: 24px 12px;
       font-size: 0.88rem;
-      
+    }
+  </style>
+</head>
+<body>
+  <header>دليل البلد — إنخل</header>
+
+  <main class="container">
+    <div class="sec-head">
+      <h1>أقسام دليل البلد</h1>
+      <span>أقرب خدمة في إنخل بضغطة واحدة</span>
+    </div>
+
+    <section class="home-stack" id="categoriesGrid"></section>
+  </main>
+
+  <footer>دليل البلد — إنخل</footer>
+
+  <script>
+    (function () {
+      var VER = "82";
+      var CATEGORIES = [
+        {
+          title: "المطاعم",
+          badge: "إنخل",
+          icon: "🍽️",
+          desc: "شاورما العرّاب، مطعم بانوزو، سلة طلب، وتواصل مباشر.",
+          cover: "logo-restaurants.png",
+          href: "restaurants.html"
+        },
+        {
+          title: "اللحومات",
+          badge: "طازج",
+          icon: "🥩",
+          desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.",
+          cover: "lolgo-butcher.png",
+          href: "butchers.html"
+        },
+        {
+          title: "تكسي طلب",
+          badge: "24/7",
+          icon: "🚕",
+          desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.",
+          cover: "logo-taxi.png",
+          href: "taxi.html"
+        }
+      ];
+
+      var grid = document.getElementById("categoriesGrid");
+      grid.innerHTML = CATEGORIES.map(function (cat) {
+        return (
+          '<a class="cat-card" href="' + cat.href + '">' +
+            '<img class="cat-cover" src="' + cat.cover + '?v=' + VER + '" alt="' + cat.title + '" onerror="this.style.display=\'none\'">' +
+            '<div class="cat-overlay">' +
+              '<div class="cat-top">' +
+                '<span class="cat-icon">' + cat.icon + '</span>' +
+                '<span class="badge">' + cat.badge + '</span>' +
+              '</div>' +
+              '<h2 class="cat-title">' + cat.title + '</h2>' +
+              '<p class="cat-desc">' + cat.desc + '</p>' +
+            '</div>' +
+          '</a>'
+        );
+      }).join("");
+    })();
+  </script>
+</body>
+</html>
