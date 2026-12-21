@@ -15,7 +15,6 @@
       --muted: #6b7280;
       --brand: #1b4332;
       --accent: #c25900;
-      --accent-hover: #a64a00;
       --line: #e5e7eb;
       --shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
     }
@@ -79,13 +78,6 @@
       color: #ffffff;
       border-color: var(--brand);
     }
-    .btn-accent {
-      width: 100%;
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-    .btn-accent:hover { background: var(--accent-hover); }
     .hero {
       position: relative;
       border-radius: 20px;
@@ -145,10 +137,13 @@
       border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
+      transition: transform 0.15s ease;
     }
+    .card:active { transform: scale(0.99); }
     .thumb {
-      height: 150px;
+      height: 165px;
       background: #eaf4ee;
+      display: block;
     }
     .thumb img {
       width: 100%;
@@ -157,22 +152,26 @@
       display: block;
     }
     .body {
-      padding: 12px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       flex: 1;
-      justify-content: space-between;
     }
-    .body h3 {
-      margin: 0;
-      font-size: 1.05rem;
+    .title-link {
+      text-decoration: none;
       color: var(--ink);
+    }
+    .title-link h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--brand);
     }
     .muted {
       color: var(--muted);
       font-size: 0.88rem;
-      margin: 4px 0 0;
+      margin: 0;
       line-height: 1.45;
     }
     .note-box {
@@ -207,14 +206,14 @@
 
   <main class="container">
     <div class="bar">
-      <a class="btn btn-brand" href="index.html?v=109">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=111">← الرئيسية</a>
     </div>
 
     <section class="hero">
-      <img src="kurdi-chicken.jpg?v=109" alt="اللحومات والفروج" onerror="this.style.display='none'" />
+      <img src="butcher-hero.jpg?v=111" alt="اللحومات والفروج" onerror="this.style.display='none'" />
       <div class="hero-ov">
         <h1 style="margin:0;">اللحومات والفروج</h1>
-        <p style="margin:0;">ملاحم وفروج وأسماك طازجة في إنخل — اختر المحل لفتح القائمة والطلب</p>
+        <p style="margin:0;">ملاحم وفروج وأسماك طازجة في إنخل — اضغط على المحل لفتح القائمة</p>
       </div>
     </section>
 
@@ -231,12 +230,12 @@
   </main>
 
   <script>
-    const VER = "109";
+    const VER = "111";
     const shops = [
       {
         name: "ملحمة الكردي",
         desc: "فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968",
-        img: "k-whole.jpg",
+        img: "kurdi-chicken.jpg",
         href: "kurdi.html?v=" + VER
       }
     ];
@@ -248,8 +247,8 @@
             '<img src="' + s.img + '?v=' + VER + '" alt="' + s.name + '" onerror="this.style.display=\'none\'">' +
           '</a>' +
           '<div class="body">' +
-            '<div><h3>' + s.name + '</h3><p class="muted">' + s.desc + '</p></div>' +
-            '<a class="btn btn-accent" href="' + s.href + '">فتح القائمة</a>' +
+            '<a class="title-link" href="' + s.href + '"><h3>' + s.name + '</h3></a>' +
+            '<p class="muted">' + s.desc + '</p>' +
           '</div>' +
         '</article>'
       );
