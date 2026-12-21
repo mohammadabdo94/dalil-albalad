@@ -43,12 +43,12 @@
       overflow: hidden;
       background: #1b4332;
       color: #ffffff;
-      min-height: 195px;
+      min-height: 190px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
     }
     .hero img {
       width: 100%;
-      height: 215px;
+      height: 210px;
       object-fit: cover;
       display: block;
       opacity: 0.72;
@@ -70,12 +70,42 @@
       border: 1px solid #e5e7eb;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
     }
-    .card img {
+    .cover-btn {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: #1b4332;
+      cursor: pointer;
+      text-align: right;
+    }
+    .cover-box {
+      position: relative;
       width: 100%;
       height: 225px;
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      overflow: hidden;
+    }
+    .cover-box img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       display: block;
-      background: #1b4332;
+    }
+    .cover-tag {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
     }
     .card-body {
       padding: 16px;
@@ -112,6 +142,28 @@
       border-radius: 12px;
       font-weight: 700;
     }
+    .items-panel {
+      display: none;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 2px solid #eaf4ee;
+    }
+    .items-panel.open {
+      display: block;
+    }
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .item-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 700;
+      color: #111827;
+    }
     .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
   </style>
 </head>
@@ -122,16 +174,22 @@
     <a class="back" href="index.html">← الرئيسية</a>
 
     <section class="hero">
-      <img src="lolgo-butcher.png?v=91" alt="اللحومات" />
+      <img src="Kurdi-chicken.jpg?v=94" alt="اللحومات" onerror="this.style.display='none'" />
       <div class="hero-overlay">
         <span class="badge">طازج</span>
         <h1 style="margin:0;">اللحومات</h1>
-        <p style="margin:0;">تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.</p>
+        <p style="margin:0;">اضغط على غلاف الملحمة لعرض الأصناف والتنسيق عبر واتساب.</p>
       </div>
     </section>
 
     <article class="card">
-      <img src="lolgo-butcher.png?v=91" alt="ملحمة الكردي" />
+      <button type="button" class="cover-btn" id="kurdiToggle" aria-expanded="false" aria-controls="kurdiItems">
+        <div class="cover-box">
+          <img src="Kurdi-chicken.jpg?v=94" alt="ملحمة الكردي" onerror="this.style.display='none'" />
+          <span class="cover-tag">عرض أصناف الكردي</span>
+        </div>
+      </button>
+
       <div class="card-body">
         <div class="card-top">
           <h2>ملحمة الكردي</h2>
@@ -139,9 +197,33 @@
         </div>
         <p style="margin:0;">إنخل</p>
         <p style="margin:0;">للطلب والاستفسار: <span class="ltr">0994693968</span></p>
-        <a class="wa" href="https://wa.me/963994693968" target="_blank" rel="noopener">واتساب</a>
+        <a class="wa" href="https://wa.me/963994693968?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D9%84%D8%AD%D9%85%D8%A9%20%D8%A7%D9%84%D9%83%D8%B1%D8%AF%D9%8A" target="_blank" rel="noopener">واتساب</a>
+
+        <div class="items-panel" id="kurdiItems">
+          <div class="items-grid">
+            <div class="item-box">لحم عجل طازج</div>
+            <div class="item-box">لحم غنم بلدي</div>
+            <div class="item-box">شرحات ومكعبات</div>
+            <div class="item-box">مفروم ناعم / خشن</div>
+            <div class="item-box">كباب وسودة</div>
+            <div class="item-box">تقطيع حسب الطلب</div>
+          </div>
+        </div>
       </div>
     </article>
   </main>
+
+  <script>
+    (function () {
+      var toggle = document.getElementById("kurdiToggle");
+      var panel = document.getElementById("kurdiItems");
+      if (toggle && panel) {
+        toggle.addEventListener("click", function () {
+          var isOpen = panel.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
