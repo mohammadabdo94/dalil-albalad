@@ -7,12 +7,19 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=70" />
+  <link rel="stylesheet" href="theme.css?v=72" />
   <style>
     .menu {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 15px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 820px) {
+      .menu {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+      }
     }
     .item-card {
       background: var(--surface);
@@ -20,10 +27,14 @@
       overflow: hidden;
       box-shadow: var(--shadow);
       border: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
     }
     .item-card img {
       width: 100%;
-      height: 175px;
+      aspect-ratio: 4 / 3;
+      height: auto;
       object-fit: cover;
       display: block;
       cursor: pointer;
@@ -33,22 +44,35 @@
       transform: scale(0.97);
     }
     .item-content {
-      padding: 12px;
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
     }
     .item-content h3 {
-      margin: 5px 0;
+      margin: 0;
       color: var(--brand);
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.35;
     }
     .price {
       color: var(--muted);
       font-weight: 700;
-      margin: 0 0 10px;
+      font-size: 0.84rem;
+      margin: 0;
+    }
+    .item-content .btn {
+      margin-top: auto;
+      padding: 8px 10px;
+      font-size: 0.84rem;
     }
     .cart {
       background: var(--surface);
       border-radius: 14px;
       padding: 16px;
-      margin-top: 25px;
+      margin-top: 24px;
       box-shadow: var(--shadow);
       border: 1px solid var(--line);
     }
@@ -56,8 +80,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 9px;
+      gap: 8px;
+      padding: 9px 4px;
       border-bottom: 1px solid var(--line);
+    }
+    .cart-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
     }
     .note {
       background: var(--accent-soft);
@@ -118,9 +148,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=70"></script>
+  <script src="app.js?v=72"></script>
   <script>
-    const VER = "70";
+    const VER = "72";
     const whatsappNumber = "963994693968";
     const products = [
       ["وجبة شاورما", 25000, "shawarma.jpg"],
@@ -163,12 +193,18 @@
     function add(i, fromImage) {
       basket[i] = (basket[i] || 0) + 1;
       renderCart();
-      if (fromImage) showToast("تمت إضافة " + products[i][0] + " إلى السلة");
+      showToast("تمت إضافة " + products[i][0] + " إلى السلة" + (fromImage ? "" : ""));
+    }
+
+    function deltaItem(i, diff) {
+      const next = (basket[i] || 0) + diff;
+      if (next <= 0) delete basket[i];
+      else basket[i] = next;
+      renderCart();
     }
 
     function removeItem(i) {
-      basket[i]--;
-      if (basket[i] <= 0) delete basket[i];
+      delete basket[i];
       renderCart();
     }
 
@@ -179,48 +215,4 @@
 
       if (!ids.length) {
         cart.textContent = "السلة فارغة حالياً.";
-      } else {
-        cart.innerHTML = ids.map((id) => {
-          const p = products[id];
-          const qty = basket[id];
-          total += p[1] * qty;
-          return `<div class="cart-row">
-            <span>${p[0]} × ${qty}</span>
-            <button type="button" class="btn btn-accent" onclick="removeItem(${id})">حذف</button>
-          </div>`;
-        }).join("");
-      }
-      document.getElementById("total").textContent = "المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة";
-    }
-
-    function submitOrder(e) {
-      e.preventDefault();
-      const ids = Object.keys(basket);
-      if (!ids.length) {
-        alert("أضف صنفاً واحداً على الأقل إلى السلة.");
-        return;
-      }
-
-      let total = 0;
-      const lines = ids.map((id) => {
-        const p = products[id];
-        const qty = basket[id];
-        total += p[1] * qty;
-        return `- ${p[0]} × ${qty} (${(p[1] * qty).toLocaleString("en-US")} ل.س قديمة)`;
-      });
-
-      const text = [
-        "طلب جديد من دليل البلد — شاورما العرّاب",
-        ...lines,
-        `المجموع: ${total.toLocaleString("en-US")} ل.س قديمة`,
-        `الاسم: ${document.getElementById("customerName").value.trim()}`,
-        `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
-        `العنوان: ${document.getElementById("customerAddress").value.trim()}`,
-        `الدفع: ${document.getElementById("paymentMethod").value}`
-      ].join("\n");
-
-      window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank");
-    }
-  </script>
-</body>
-</html>
+      } else
