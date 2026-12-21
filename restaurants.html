@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=75" />
+  <link rel="stylesheet" href="theme.css?v=76" />
   <style>
     .restaurants-stack {
       display: grid;
@@ -32,7 +32,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=75" alt="قسم المطاعم" onerror="this.src='logo.jpg?v=75';" />
+      <img class="hero-img" src="logo-restaurants.png?v=76" alt="قسم المطاعم" onerror="this.src='logo.jpg?v=76';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>المطاعم</h1>
@@ -50,10 +50,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=75" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=76" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "75";
+      var VER = "76";
       var RESTAURANTS = [
         {
           id: "godfather",
@@ -61,7 +61,7 @@
           badge: "معتمد",
           area: "إنخل — شرق مفترق سليم بـ 200 متر",
           desc: "شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي — التوصيل من خلال المطعم.",
-          cover: "logo-restaurants.png",
+          cover: "logo.jpg",
           phones: ["0994693968"],
           href: "al-arrab.html",
           active: true
@@ -139,7 +139,7 @@
             img.addEventListener("error", function () {
               if (this.getAttribute("data-fallback")) { this.remove(); return; }
               this.setAttribute("data-fallback", "1");
-              this.src = "logo.jpg?v=" + VER;
+              this.src = "logo-restaurants.png?v=" + VER;
             });
             card.appendChild(img);
           }
