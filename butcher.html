@@ -206,11 +206,11 @@
 
   <main class="container">
     <div class="bar">
-      <a class="btn btn-brand" href="index.html?v=115">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=116">← الرئيسية</a>
     </div>
 
     <section class="hero">
-      <img src="Logo-butcher.png?v=115" alt="اللحومات والفروج" />
+      <img src="logo-butcher.png?v=116" alt="اللحومات والفروج" onerror="this.style.display='none'" />
       <div class="hero-ov">
         <h1 style="margin:0;">اللحومات والفروج</h1>
         <p style="margin:0;">ملاحم وفروج وأسماك طازجة في إنخل — اضغط على المحل لفتح القائمة</p>
@@ -225,34 +225,4 @@
     </div>
 
     <footer class="site-footer">
-      دليل البلد — إنخل • اللحومات
-    </footer>
-  </main>
-
-  <script>
-    const VER = "115";
-    const shops = [
-      {
-        name: "ملحمة الكردي",
-        desc: "فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968",
-        img: "kurdi-chicken.jpg",
-        href: "kurdi.html?v=" + VER
-      }
-    ];
-
-    document.getElementById("shops").innerHTML = shops.map(function (s) {
-      return (
-        '<article class="card">' +
-          '<a class="thumb" href="' + s.href + '">' +
-            '<img src="' + s.img + '?v=' + VER + '" alt="' + s.name + '" onerror="this.style.display=\'none\'">' +
-          '</a>' +
-          '<div class="body">' +
-            '<a class="title-link" href="' + s.href + '"><h3>' + s.name + '</h3></a>' +
-            '<p class="muted">' + s.desc + '</p>' +
-          '</div>' +
-        '</article>'
-      );
-    }).join("");
-  </script>
-</body>
-</html>
+      دليل البلد — إن
