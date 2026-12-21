@@ -7,7 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=73" />
+  <link rel="stylesheet" href="theme.css?v=74" />
+  <style>
+    .restaurants-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -25,7 +32,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-restaurants.png?v=73" alt="قسم المطاعم" onerror="this.src='shawarma.jpg?v=73';" />
+      <img class="hero-img" src="logo-restaurants.png?v=74" alt="قسم المطاعم" onerror="this.src='shawarma.jpg?v=74';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>المطاعم</h1>
@@ -34,7 +41,7 @@
     </section>
 
     <h2 class="sec-title">القائمة</h2>
-    <section class="vendors-grid" id="restaurantsGrid" aria-label="المطاعم"></section>
+    <section class="restaurants-stack" id="restaurantsGrid" aria-label="المطاعم"></section>
   </main>
 
   <footer class="site-footer">
@@ -43,10 +50,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=73" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=74" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "73";
+      var VER = "74";
       var RESTAURANTS = [
         {
           id: "godfather",
@@ -54,7 +61,7 @@
           badge: "معتمد",
           area: "إنخل — شرق مفترق سليم بـ 200 متر",
           desc: "شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي — التوصيل من خلال المطعم.",
-          cover: "shawarma.jpg",
+          cover: "logo-restaurants.png",
           phones: ["0994693968"],
           href: "al-arrab.html",
           active: true
@@ -129,7 +136,11 @@
             img.className = "vendor-cover";
             img.src = item.cover + "?v=" + VER;
             img.alt = item.name;
-            img.addEventListener("error", function () { this.remove(); });
+            img.addEventListener("error", function () {
+              if (this.getAttribute("data-fallback")) { this.remove(); return; }
+              this.setAttribute("data-fallback", "1");
+              this.src = "shawarma.jpg?v=" + VER;
+            });
             card.appendChild(img);
           }
 
