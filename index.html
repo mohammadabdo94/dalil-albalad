@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=78" />
+  <link rel="stylesheet" href="theme.css?v=79" />
   <style>
     .home-stack {
       display: flex;
@@ -15,7 +15,6 @@
       gap: 18px;
       margin-top: 12px;
     }
-
     .cat-card {
       position: relative;
       display: block;
@@ -26,13 +25,7 @@
       box-shadow: var(--shadow, 0 8px 24px rgba(15, 23, 42, 0.1));
       border: 1px solid var(--line, #e5e7eb);
       min-height: 195px;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
-
-    .cat-card:active {
-      transform: scale(0.99);
-    }
-
     .cat-cover {
       width: 100%;
       height: 225px;
@@ -40,5 +33,186 @@
       opacity: 0.78;
       display: block;
     }
+    .cat-overlay {
+      position: absolute;
+      inset: 0;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 6px;
+      background: linear-gradient(
+        to top,
+        rgba(15, 23, 42, 0.88) 0%,
+        rgba(15, 23, 42, 0.42) 55%,
+        rgba(15, 23, 42, 0.12) 100%
+      );
+    }
+    .cat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--brand, #1b4332);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .cat-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+    .cat-desc {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: #f3f4f6;
+    }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+    .sec-sub {
+      color: var(--muted, #6b7280);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html">
+        <span class="brand-dot"></span>
+        <span>دليل البلد — إنخل</span>
+      </a>
+    </div>
+  </header>
 
-    .cat-overlay
+  <main class="container">
+    <div class="sec-head">
+      <h1 class="sec-title" style="margin: 0;">أقسام دليل البلد</h1>
+      <span class="sec-sub">أقرب خدمة في إنخل بضغطة واحدة</span>
+    </div>
+
+    <section class="home-stack" id="categoriesGrid" aria-label="أقسام دليل البلد"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var VER = "79";
+      var CATEGORIES = [
+        {
+          id: "restaurants",
+          title: "المطاعم",
+          badge: "إنخل",
+          icon: "🍽️",
+          desc: "شاورما العرّاب، مطعم بانوزو، سلة طلب، وتواصل مباشر.",
+          cover: "logo-restaurants.png",
+          fallback: "logo.jpg",
+          href: "restaurants.html"
+        },
+        {
+          id: "butchers",
+          title: "اللحومات",
+          badge: "طازج",
+          icon: "🥩",
+          desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.",
+          cover: "logo-butchers.png",
+          fallback: "logo.jpg",
+          href: "butchers.html"
+        },
+        {
+          id: "taxi",
+          title: "تكسي طلب",
+          badge: "24/7",
+          icon: "🚕",
+          desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.",
+          cover: "logo-taxi.png",
+          fallback: "logo.jpg",
+          href: "taxi.html"
+        }
+      ];
+
+      var grid = document.getElementById("categoriesGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+
+      for (var i = 0; i < CATEGORIES.length; i++) {
+        var cat = CATEGORIES[i];
+        var card = document.createElement("a");
+        card.className = "cat-card";
+        card.href = cat.href;
+
+        var img = document.createElement("img");
+        img.className = "cat-cover";
+        img.src = cat.cover + "?v=" + VER;
+        img.alt = cat.title;
+        img.setAttribute("data-fallback", cat.fallback || "");
+        img.addEventListener("error", function () {
+          var fb = this.getAttribute("data-fallback");
+          if (fb && this.getAttribute("data-tried") !== "1") {
+            this.setAttribute("data-tried", "1");
+            this.src = fb + "?v=" + VER;
+          } else {
+            this.style.display = "none";
+          }
+        });
+        card.appendChild(img);
+
+        var overlay = document.createElement("div");
+        overlay.className = "cat-overlay";
+
+        var top = document.createElement("div");
+        top.className = "cat-top";
+
+        var icon = document.createElement("span");
+        icon.className = "cat-icon";
+        icon.textContent = cat.icon;
+
+        var badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = cat.badge;
+
+        top.appendChild(icon);
+        top.appendChild(badge);
+        overlay.appendChild(top);
+
+        var h2 = document.createElement("h2");
+        h2.className = "cat-title";
+        h2.textContent = cat.title;
+        overlay.appendChild(h2);
+
+        var p = document.createElement("p");
+        p.className = "cat-desc";
+        p.textContent = cat.desc;
+        overlay.appendChild(p);
+
+        card.appendChild(overlay);
+        grid.appendChild(card);
+      }
+    })();
+  </script>
+</body>
+</html>
