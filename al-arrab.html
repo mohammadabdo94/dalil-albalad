@@ -7,18 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=73" />
+  <link rel="stylesheet" href="theme.css?v=74" />
   <style>
     .menu {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 12px !important;
       margin-bottom: 24px;
     }
     @media (min-width: 820px) {
       .menu {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 14px;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 14px !important;
       }
     }
     .item-card {
@@ -116,6 +116,15 @@
       <a class="btn" href="index.html">الرئيسية</a>
     </div>
 
+    <section class="hero-card">
+      <img class="hero-img" src="logo-restaurants.png?v=74" alt="شاورما العرّاب" onerror="this.src='shawarma.jpg?v=74';" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h1>شاورما العرّاب</h1>
+        <p>شاورما، مشاوي، كريسبي، ساندويش، رز وبطاطا، ومندي.</p>
+      </div>
+    </section>
+
     <h2 class="sec-title">شاورما العرّاب — القائمة</h2>
     <div class="menu" id="menu"></div>
 
@@ -148,10 +157,10 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=73" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=74" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      const VER = "73";
+      const VER = "74";
       const whatsappNumber = "963994693968";
       const products = [
         ["وجبة شاورما", 25000, "shawarma.jpg"],
