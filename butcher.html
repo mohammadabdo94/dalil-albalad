@@ -3,62 +3,148 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>اللحومات — دليل البلد</title>
+  <title>قسم اللحومات | دليل البلد — إنخل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=69" />
+  <link rel="stylesheet" href="theme.css?v=71" />
+  <style>
+    .vendors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .vendor-tile {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      text-align: right;
+      font: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .vendor-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand);
+    }
+    .vendor-tile.active {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+    .vendor-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vendor-tile h2 {
+      margin: 0;
+      color: var(--brand);
+      font-size: 1.18rem;
+      font-weight: 800;
+    }
+    .vendor-tile p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+    .vendor-open-hint {
+      margin-top: auto;
+      padding-top: 4px;
+      color: var(--accent-2);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .catalog-panel {
+      display: none;
+    }
+    .catalog-panel.open {
+      display: block;
+    }
+    .vendor-spotlight {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .vendor-spotlight h3 {
+      margin: 0 0 4px;
+      color: var(--brand);
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .vendor-spotlight p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .vendor-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand-mark" href="index.html">
         <span class="brand-dot"></span>
-        <span>دليل البلد</span>
+        <span>دليل البلد — إنخل</span>
       </a>
-      <nav class="nav-links" aria-label="التنقل الرئيسي">
-        <a class="nav-pill" href="index.html">الرئيسية</a>
-        <a class="nav-pill" href="kurdi.html">الكردي</a>
-        <a class="nav-pill active" href="butcher.html">اللحومات</a>
-      </nav>
     </div>
   </header>
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn" href="index.html">← الرئيسية</a>
-      <a class="btn" href="kurdi.html">الكردي</a>
+      <a class="btn btn-brand" href="index.html">← الرئيسية</a>
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="kurdi-thighs.jpg?v=69" alt="قسم اللحومات — إنخل" />
+      <img class="hero-img" src="kurdi-thighs.jpg?v=71" alt="قسم اللحومات" onerror="this.remove();" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
-        <h2>قسم اللحومات</h2>
-        <p>تجهيز وتنسيق الطلبات عبر واتساب مع خيار الاستلام أو التوصيل داخل إنخل.</p>
-        <div class="contact-row">
-          <button type="button" class="contact-chip" onclick="DalilApp.copyPhone('0983556590')">نسخ 0983556590</button>
-          <button type="button" class="contact-chip" onclick="DalilApp.copyPhone('0964730541')">نسخ 0964730541</button>
-        </div>
+        <h1>قسم اللحومات</h1>
+        <p>اختر المزوّد لفتح أصنافه وتنسيق الطلب مباشرة عبر واتساب.</p>
+        <div class="contact-row" id="heroContacts"></div>
       </div>
     </section>
 
-    <h3 class="sec-title">الخيارات المتاحة</h3>
-    <section class="items-grid" id="butcherGrid"></section>
+    <h2 class="sec-title">المزوّدون</h2>
+    <!-- الكردي أولاً، وبس تضغط عليه يفتح أصنافه -->
+    <section class="vendors-grid" id="vendorsGrid" aria-label="مزوّدو اللحومات"></section>
 
-    <section class="box">
-      <h3>إرسال طلب لحومات عبر واتساب</h3>
-      <form class="form-grid" onsubmit="DalilApp.sendWhatsAppOrder(event, { storeTitle: 'قسم اللحومات — دليل البلد إنخل' })">
-        <select id="lineSelect" aria-label="خط الواتساب">
-          <option value="963983556590">0983556590 — واتساب 1</option>
-          <option value="963964730541">0964730541 — واتساب 2</option>
-        </select>
-        <input required id="customerName" placeholder="الاسم" />
-        <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
-        <textarea required id="orderItems" rows="4" placeholder="النوع والكمية المطلوبة"></textarea>
-        <input id="address" placeholder="العنوان / ملاحظات التقطيع أو الاستلام" />
-        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
-      </form>
+    <section class="catalog-panel" id="catalogPanel" aria-live="polite">
+      <div class="vendor-spotlight" id="vendorSpotlight"></div>
+
+      <h2 class="sec-title" id="catalogTitle">الأصناف</h2>
+      <div class="items-grid" id="itemsGrid"></div>
+
+      <section class="box" id="orderBox">
+        <h3>إرسال طلب اللحومات</h3>
+        <form class="form-grid" onsubmit="submitButcherOrder(event)">
+          <select id="lineSelect" onchange="syncVendorFromSelect()"></select>
+          <input id="customerName" required placeholder="الاسم" />
+          <input id="customerPhone" type="tel" required placeholder="رقم الهاتف" />
+          <textarea id="orderItems" rows="4" required placeholder="الأصناف والكميات المطلوبة..."></textarea>
+          <input id="address" required placeholder="العنوان أو الاستلام من المحل" />
+          <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+        </form>
+      </section>
     </section>
   </main>
 
@@ -68,21 +154,47 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=69"></script>
+  <script src="app.js?v=71"></script>
   <script>
-    const cuts = [
-      { name: "تقطيع حسب الطلب", unit: "طازج", desc: "تجهيز القطع حسب طبيعة الطبخ أو الشواء.", image: "kurdi-thighs.jpg" },
-      { name: "شرحات وكباب", unit: "حسب الطلب", desc: "تحضير سريع ونظيف للطلبات اليومية والمناسبات.", image: "kurdi-fillet.jpg" }
+    const VER = "71";
+
+    // الكردي هو المزوّد الأول — أضف مزوّد 2، 3، 4 بنسخ عنصر جديد هنا
+    const VENDORS = [
+      {
+        id: "kurdi",
+        name: "الكردي",
+        badge: "المزوّد الأول",
+        area: "إنخل — غرب البلدية",
+        desc: "تقطيع وتجهيز حسب الطلب مع متابعة مباشرة عبر واتساب.",
+        phones: ["0983556590", "0964730541"],
+        products: [
+          {
+            name: "تقطيع حسب الطلب",
+            unit: "طازج",
+            desc: "تجهيز وتنظيف حسب رغبة الزبون مع إمكانية التوصيل.",
+            image: "kurdi-thighs.jpg"
+          },
+          {
+            name: "فروج كامل ومقطّع",
+            unit: "حسب الوزن",
+            desc: "فروج طازج مجهّز للطبخ أو الشوي.",
+            image: "kurdi-chicken.jpg"
+          }
+        ]
+      },
+      {
+        id: "vendor-2",
+        name: "مزوّد 2 (قريباً)",
+        badge: "قابل للإضافة",
+        area: "إنخل",
+        desc: "مساحة جاهزة لإضافة ملحمة أو مزوّد إضافي.",
+        phones: [],
+        products: []
+      }
     ];
 
-    DalilApp.renderCatalog({
-      gridId: "butcherGrid",
-      orderBoxId: "orderItems",
-      products: cuts,
-      ver: "69",
-      fallbackImg: "kurdi-chicken.jpg"
-    });
-    DalilApp.initCustomerFields();
-  </script>
-</body>
-</html>
+    let activeIndex = -1;
+
+    function digits(v) {
+      return String(v || "").replace(/\D+/g, "");
+    
