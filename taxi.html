@@ -3,175 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تاكسي طلب | دليل البلد — إنخل</title>
+  <title>التكسي والنقل | دليل البلد — إنخل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=71" />
-  <style>
-    .search-box {
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      box-shadow: var(--shadow-sm);
-      border: 1px solid var(--line);
-      margin-bottom: 16px;
-    }
-    .search-input {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      font: inherit;
-      background: var(--bg);
-      color: var(--ink);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 15px;
-      margin-bottom: 22px;
-    }
-    .driver {
-      background: var(--surface);
-      border-radius: var(--radius-md);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      gap: 16px;
-      align-items: stretch;
-      border: 2px solid transparent;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .driver.selected {
-      border-color: var(--accent);
-      box-shadow: var(--shadow-md);
-    }
-    .driver-media {
-      position: relative;
-      width: 260px;
-      min-height: 195px;
-      border-radius: 12px;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: #0f3d2e;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .driver-img {
-      width: 100%;
-      height: 100%;
-      min-height: 195px;
-      max-height: 300px;
-      object-fit: cover;
-      border-radius: 12px;
-      display: block;
-      cursor: zoom-in;
-    }
-    .driver-body {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      min-width: 0;
-    }
-    .driver-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .driver h3 {
-      margin: 0;
-      color: var(--brand);
-      font-size: 1.18rem;
-      font-weight: 800;
-    }
-    .driver p {
-      margin: 0;
-      font-size: 0.92rem;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    .actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: auto;
-      padding-top: 8px;
-    }
-    .btn-select {
-      flex: 1;
-      min-width: 130px;
-    }
-    .selected-pill {
-      background: var(--accent-soft);
-      color: var(--accent-2);
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 800;
-      margin-bottom: 12px;
-    }
-    .empty {
-      display: none;
-      background: var(--surface);
-      padding: 20px;
-      border-radius: var(--radius-md);
-      text-align: center;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      margin-bottom: 18px;
-    }
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 90;
-    }
-    .lightbox.open {
-      display: flex;
-    }
-    .lightbox img {
-      max-width: 96vw;
-      max-height: 90vh;
-      border-radius: 12px;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
-    }
-    .lightbox-close {
-      position: fixed;
-      top: 18px;
-      left: 18px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    @media (max-width: 640px) {
-      .driver {
-        flex-direction: column;
-      }
-      .driver-media {
-        width: 100%;
-        min-height: 220px;
-      }
-      .driver-img {
-        min-height: 220px;
-        max-height: 340px;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="theme.css?v=72" />
 </head>
 <body>
   <header class="site-header">
@@ -188,258 +24,97 @@
       <a class="btn btn-brand" href="index.html">← الرئيسية</a>
     </div>
 
-    <div class="search-box">
-      <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن سائق، معبر، محافظة، أو إسعاف..." />
-    </div>
-
-    <h1 class="sec-title">السائقون المتاحون</h1>
-    <div class="grid" id="driversGrid"></div>
-    <div class="empty" id="emptyMsg">لا يوجد سائق مطابق لبحثك حالياً.</div>
-
-    <section class="box" id="orderBox">
-      <h3>إرسال طلب للسيارة المختارة</h3>
-      <div class="selected-pill" id="selectedSummary">السائق المحدد: —</div>
-      <form class="form-grid" onsubmit="submitTaxi(event)">
-        <select id="driverSelect" onchange="syncSelectedCard()"></select>
-        <input required id="passengerName" placeholder="الاسم" />
-        <input required id="passengerPhone" type="tel" placeholder="رقم الهاتف" />
-        <input required id="pickup" placeholder="نقطة الانطلاق (مثال: مفترق سليمة)" />
-        <input required id="dropoff" placeholder="الوجهة المطلوبة (محافظة، معبر، أو داخلية)" />
-        <select id="rideType">
-          <option>مشوار شخصي</option>
-          <option>توصيل غرض / طرد صغير</option>
-          <option>خدمة إسعافية طارئة</option>
-          <option>حجز مسبق</option>
-        </select>
-        <textarea id="notes" rows="3" placeholder="ملاحظات إضافية (عدد الركاب، الموعد، أو تفاصيل الطرد)"></textarea>
-        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
-      </form>
+    <section class="hero-card">
+      <img class="hero-img" src="lafi-taxi.jpg?v=72" alt="التكسي والنقل" onerror="this.remove();" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h1>التكسي والنقل</h1>
+        <p>تنسيق الرحلات والتوصيل داخل إنخل وخارجها مباشرة عبر الهاتف أو واتساب.</p>
+      </div>
     </section>
+
+    <h2 class="sec-title">السائقون والمكاتب</h2>
+    <section class="vendors-grid" id="taxiGrid" aria-label="التكسي والنقل"></section>
   </main>
 
   <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • تاكسي طلب</div>
+    <div class="container">دليل البلد — إنخل • التكسي والنقل</div>
   </footer>
-
-  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <button type="button" class="lightbox-close" onclick="closeLightbox()">إغلاق ✕</button>
-    <img id="lightboxImg" alt="معاينة صورة السائق" onclick="event.stopPropagation()" />
-  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=71"></script>
+  <script src="app.js?v=72"></script>
   <script>
-    const VER = "71";
-
-    // أضف كابتن 2، كابتن 3، كابتن 4... بنسخ عنصر جديد هنا
-    const drivers = [
+    const VER = "72";
+    const DRIVERS = [
       {
-        name: "لافي الحناوي (أبو محمد)",
-        tagline: "خدمة تكسي متميزة وسريعة • في خدمتكم دائماً",
-        car: "سيارة سياحية — تاكسي دمشق",
-        area: "كامل المحافظات السورية، الحدود والمعابر (جديدة يابوس، معبر نصيب)، وطلبات داخلية",
-        extra: "خدمات إسعافية طارئة • أمان • سرعة • راحة",
-        phone: "963992002430",
-        displayPhone: "0992002430",
-        status: "24/7",
-        image: "lafi-taxi.jpg",
-        available: true
-      },
-      {
-        name: "كابتن 2 (قريباً)",
-        tagline: "توصيل محلي سريع",
-        car: "توصيل سريع / مشاوير",
-        area: "داخل إنخل",
-        extra: "جاهز لإضافة بيانات سائق آخر",
-        phone: "",
-        displayPhone: "",
-        status: "قيد الإضافة",
-        image: "",
-        available: false
+        id: "lafi",
+        name: "لافي للنقل والتكسي",
+        badge: "معتمد",
+        area: "إنخل — خدمات داخلية وخارجية",
+        desc: "توصيل سريع وحجز مسبق عبر الهاتف أو واتساب.",
+        cover: "lafi-taxi.jpg",
+        phones: [],
+        href: "",
+        active: false
       }
     ];
 
-    const grid = document.getElementById("driversGrid");
-    const select = document.getElementById("driverSelect");
-    const searchInput = document.getElementById("searchInput");
-    const emptyMsg = document.getElementById("emptyMsg");
-    const selectedSummary = document.getElementById("selectedSummary");
-
-    function cleanDigits(v) {
-      return String(v || "").replace(/\D+/g, "");
+    function toIntl(v) {
+      const d = String(v || "").replace(/\D+/g, "");
+      return d ? (d.startsWith("963") ? d : "963" + d.replace(/^0+/, "")) : "";
     }
 
-    function showToast(msg) {
-      if (window.DalilApp && typeof DalilApp.showToast === "function") {
-        DalilApp.showToast(msg);
-        return;
-      }
-      const t = document.getElementById("toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove("show"), 1500);
-    }
-
-    function copyTextPhone(phone) {
+    function copyNum(e, phone) {
+      e.preventDefault();
+      e.stopPropagation();
       if (window.DalilApp && typeof DalilApp.copyPhone === "function") {
         DalilApp.copyPhone(phone);
         return;
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(phone).then(() => showToast("تم نسخ الرقم: " + phone));
-      } else {
-        showToast(phone);
-      }
+      navigator.clipboard?.writeText(phone).catch(() => {});
+      const t = document.getElementById("toast");
+      t.textContent = "تم نسخ الرقم: " + phone;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1600);
     }
 
-    function openLightbox(src) {
-      document.getElementById("lightboxImg").src = src;
-      document.getElementById("lightbox").classList.add("open");
-    }
+    document.getElementById("taxiGrid").innerHTML = DRIVERS.map((item) => {
+      const coverHtml = item.cover
+        ? `<img class="vendor-cover" src="${item.cover}?v=${VER}" alt="${item.name}" onerror="this.remove();" />`
+        : "";
+      const phonesText = item.phones?.length
+        ? `<p class="vendor-line">للحجز والاستفسار: <span class="phone-ltr">${item.phones.join(" - ")}</span></p>`
+        : "";
+      const copyChips = item.phones?.length
+        ? `<div class="vendor-phones">${item.phones.map((p) =>
+            `<button type="button" class="contact-chip" onclick="copyNum(event, '${p}')">نسخ <span class="phone-ltr">${p}</span></button>`
+          ).join("")}</div>`
+        : "";
+      const intlList = (item.phones || []).map(toIntl).filter(Boolean);
+      const waBtn = intlList.length
+        ? `<a class="btn btn-wa" href="https://wa.me/${intlList[0]}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب</a>`
+        : "";
+      const enabled = item.active !== false && Boolean(item.href);
+      const disabledAttr = enabled ? "" : `aria-disabled="true" onclick="event.preventDefault();"`;
 
-    function closeLightbox() {
-      document.getElementById("lightbox").classList.remove("open");
-    }
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeLightbox();
-    });
-
-    function renderDrivers(filterText = "") {
-      const q = filterText.trim().toLowerCase();
-      const activeIndex = Number(select.value || 0);
-      let visible = 0;
-
-      grid.innerHTML = drivers.map((d, i) => {
-        const hay = `${d.name} ${d.tagline || ""} ${d.car} ${d.area} ${d.extra || ""} ${d.phone} ${d.displayPhone || ""}`.toLowerCase();
-        const hidden = q && !hay.includes(q);
-        if (!hidden) visible++;
-
-        const phone = cleanDigits(d.phone);
-        const quickMsg = encodeURIComponent(`مرحباً ${d.name}، أريد حجز/استعلام تاكسي عبر دليل البلد (إنخل).`);
-        const imgSrc = d.image ? `${d.image}?v=${VER}` : "";
-
-        const mediaHtml = d.image
-          ? `<div class="driver-media">
-               <img class="driver-img" src="${imgSrc}" alt="${d.name}" loading="eager" onclick="openLightbox('${imgSrc}')" onerror="this.closest('.driver-media').remove();">
-             </div>`
-          : "";
-
-        const phoneLine = (d.displayPhone || phone)
-          ? `<p>للحجز والاستعلام / واتساب: <span class="phone-ltr">${d.displayPhone || phone}</span></p>`
-          : "";
-
-        const contactActions = phone
-          ? `<a class="btn btn-wa" href="tel:+${phone}">اتصال مباشر</a>
-             <a class="btn btn-wa" href="https://wa.me/${phone}?text=${quickMsg}" target="_blank" rel="noopener">واتساب مباشر</a>
-             <button type="button" class="btn btn-wa" onclick="copyTextPhone('${d.displayPhone || phone}')">نسخ الرقم</button>`
-          : "";
-
-        return `
-          <article class="driver ${i === activeIndex ? "selected" : ""}" data-index="${i}" style="${hidden ? "display:none" : ""}">
-            ${mediaHtml}
-            <div class="driver-body">
-              <div class="driver-top">
-                <h3>${d.name}</h3>
-                <span class="badge">${d.status}</span>
-              </div>
-              ${d.tagline ? `<p><strong>${d.tagline}</strong></p>` : ""}
-              <p>النوع: ${d.car}</p>
-              <p>التغطية: ${d.area}</p>
-              ${d.extra ? `<p>${d.extra}</p>` : ""}
-              ${phoneLine}
-              <div class="actions">
-                <button type="button" class="btn btn-brand btn-select" onclick="chooseDriver(${i})" ${d.available === false ? "disabled" : ""}>
-                  ${d.available === false ? "بانتظار التفعيل" : "اختيار للطلب"}
-                </button>
-                ${contactActions}
-              </div>
+      return `
+        <a class="vendor-card${enabled ? "" : " disabled"}" href="${enabled ? item.href : "#"}" ${disabledAttr}>
+          ${coverHtml}
+          <div class="vendor-body">
+            <div class="vendor-top">
+              <h2>${item.name}</h2>
+              <span class="badge">${item.badge}</span>
             </div>
-          </article>
-        `;
-      }).join("");
-
-      emptyMsg.style.display = visible === 0 ? "block" : "none";
-    }
-
-    function syncSelectedCard() {
-      const idx = Number(select.value || 0);
-      const d = drivers[idx] || drivers[0];
-      const phoneLabel = d.displayPhone || d.phone || "غير مضاف بعد";
-      selectedSummary.innerHTML = `السائق المحدد: ${d.name} — ${d.car} (<span class="phone-ltr">${phoneLabel}</span>)`;
-      document.querySelectorAll(".driver").forEach((card) => {
-        card.classList.toggle("selected", Number(card.dataset.index) === idx);
-      });
-    }
-
-    function chooseDriver(i) {
-      if (!drivers[i] || drivers[i].available === false) {
-        showToast("هذا الكابتن قيد الإضافة حالياً");
-        return;
-      }
-      select.value = String(i);
-      syncSelectedCard();
-      showToast(`تم اختيار ${drivers[i].name}`);
-      document.getElementById("orderBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    const availableDrivers = drivers
-      .map((d, i) => ({ d, i }))
-      .filter((x) => x.d.available !== false);
-
-    select.innerHTML = availableDrivers.length
-      ? availableDrivers.map(({ d, i }) => `<option value="${i}">${d.name} — ${d.car}</option>`).join("")
-      : `<option value="0">${drivers[0].name}</option>`;
-
-    if (window.DalilApp && typeof DalilApp.initCustomerFields === "function") {
-      DalilApp.initCustomerFields({
-        nameId: "passengerName",
-        phoneId: "passengerPhone",
-        addressId: "pickup"
-      });
-    }
-
-    searchInput.addEventListener("input", () => renderDrivers(searchInput.value));
-
-    renderDrivers();
-    syncSelectedCard();
-
-    function submitTaxi(e) {
-      e.preventDefault();
-      const d = drivers[Number(select.value || 0)];
-      const phone = cleanDigits(d && d.phone);
-      if (!d || !phone) {
-        showToast("يرجى اختيار سائق متاح برقم فعال");
-        return;
-      }
-
-      const passengerName = document.getElementById("passengerName").value.trim();
-      const passengerPhone = document.getElementById("passengerPhone").value.trim();
-      const pickup = document.getElementById("pickup").value.trim();
-      const dropoff = document.getElementById("dropoff").value.trim();
-      const rideType = document.getElementById("rideType").value;
-      const notes = document.getElementById("notes").value.trim() || "لا يوجد";
-
-      if (window.DalilApp && typeof DalilApp.saveCustomer === "function") {
-        DalilApp.saveCustomer({ name: passengerName, phone: passengerPhone, address: pickup });
-      }
-
-      const text = [
-        `طلب تاكسي من دليل البلد — ${d.name}`,
-        `الاسم: ${passengerName}`,
-        `الهاتف: ${passengerPhone}`,
-        `الانطلاق: ${pickup}`,
-        `الوجهة: ${dropoff}`,
-        `النوع: ${rideType}`,
-        `ملاحظات: ${notes}`
-      ].join("\n");
-
-      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-      showToast("تم تجهيز طلب التاكسي لواتساب");
-    }
+            <p class="vendor-line">${item.area}</p>
+            ${phonesText}
+            <p class="vendor-muted">${item.desc}</p>
+            ${copyChips}
+            ${waBtn ? `<div class="vendor-actions">${waBtn}</div>` : ""}
+          </div>
+        </a>
+      `;
+    }).join("");
   </script>
 </body>
 </html>
