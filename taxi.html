@@ -7,19 +7,217 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=78" />
+  <link rel="stylesheet" href="theme.css?v=87" />
   <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Cairo", Tahoma, Arial, sans-serif;
+      background: var(--bg, #f4f6f5);
+      color: var(--ink, #111827);
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .site-header {
+      background: var(--surface, #ffffff);
+      border-bottom: 1px solid var(--line, #e5e7eb);
+      padding: 12px 0;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--brand, #1b4332);
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent, #ea580c);
+      display: inline-block;
+    }
+    .page-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: 1px solid var(--line, #d1d5db);
+      background: var(--surface, #ffffff);
+      color: var(--ink, #111827);
+      cursor: pointer;
+    }
+    .btn-brand {
+      background: var(--brand, #1b4332);
+      color: #ffffff;
+      border-color: var(--brand, #1b4332);
+    }
+    .btn-wa {
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 180px;
+      background: linear-gradient(135deg, #1b4332, #2d6a4f);
+      color: #ffffff;
+      display: flex;
+      align-items: flex-end;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.08));
+    }
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+    }
+    .hero-overlay {
+      position: relative;
+      z-index: 1;
+      padding: 20px;
+      width: 100%;
+    }
+    .hero-overlay h1 {
+      margin: 8px 0 4px;
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+    .hero-overlay p {
+      margin: 0;
+      font-size: 0.94rem;
+      opacity: 0.95;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(234, 88, 12, 0.14);
+      color: #c2410c;
+    }
+    .hero-overlay .badge {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .sec-title {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
     .taxi-stack,
     #taxiGrid {
       display: flex !important;
       flex-direction: column !important;
       gap: 20px !important;
     }
-    .taxi-stack .vendor-card {
+    .vendor-card {
+      background: var(--surface, #ffffff);
       border-radius: 20px;
       border: 1px solid var(--line, #e5e7eb);
       box-shadow: var(--shadow, 0 6px 20px rgba(15, 23, 42, 0.08));
       overflow: hidden;
+    }
+    .vendor-cover {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      display: block;
+      background: #e5e7eb;
+    }
+    .vendor-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vendor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vendor-top h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
+    .vendor-line {
+      margin: 0;
+      font-size: 0.94rem;
+      color: #374151;
+    }
+    .vendor-muted {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+    .vendor-phones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .contact-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line, #d1d5db);
+      background: #f9fafb;
+      color: var(--ink, #111827);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vendor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .phone-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    .site-footer {
+      text-align: center;
+      color: #6b7280;
+      padding: 20px 0 28px;
+      font-size: 0.88rem;
     }
   </style>
 </head>
@@ -39,7 +237,7 @@
     </div>
 
     <section class="hero-card">
-      <img class="hero-img" src="logo-taxi.png?v=78" alt="قسم التكسي" onerror="this.style.display='none';" />
+      <img class="hero-img" src="logo-taxi.png?v=87" alt="قسم التكسي" onerror="this.style.display='none';" />
       <div class="hero-overlay">
         <span class="badge">إنخل</span>
         <h1>التكسي والنقل</h1>
@@ -57,18 +255,20 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=78" onerror="window.__appJsError = true;"></script>
+  <script src="app.js?v=87" onerror="window.__appJsError = true;"></script>
   <script>
     (function () {
-      var VER = "78";
+      var VER = "87";
+
+      // لإضافة مزود جديد، انسخ الكتلة بين { } وألصقها تحتها مع فاصلة (,)
       var TAXI_PROVIDERS = [
         {
-          id: "captain-1",
-          name: "كابتن تكسي إنخل",
+          id: "lafi-taxi",
+          name: "تكسي لافي",
           badge: "معتمد",
           area: "إنخل والقرى المجاورة",
-          desc: "توصيل داخلي وخارجي — حدّث الاسم والرقم من ملفك السابق.",
-          cover: "logo-taxi.png",
+          desc: "توصيل داخلي وخارجي — حدّث الرقم أو التفاصيل عند الحاجة.",
+          cover: "lafi-taxi.jpg",
           phones: ["0994693968"],
           active: true
         }
@@ -116,7 +316,9 @@
 
         for (var i = 0; i < TAXI_PROVIDERS.length; i++) {
           var item = TAXI_PROVIDERS[i];
-          var card = document.createElement("div");
+          if (item.active === false) continue;
+
+          var card = document.createElement("article");
           card.className = "vendor-card";
 
           if (item.cover) {
@@ -139,16 +341,18 @@
 
           var badge = document.createElement("span");
           badge.className = "badge";
-          badge.textContent = item.badge;
+          badge.textContent = item.badge || "معتمد";
 
           top.appendChild(h2);
           top.appendChild(badge);
           body.appendChild(top);
 
-          var areaP = document.createElement("p");
-          areaP.className = "vendor-line";
-          areaP.textContent = item.area;
-          body.appendChild(areaP);
+          if (item.area) {
+            var areaP = document.createElement("p");
+            areaP.className = "vendor-line";
+            areaP.textContent = item.area;
+            body.appendChild(areaP);
+          }
 
           var phones = item.phones || [];
           if (phones.length) {
@@ -190,10 +394,12 @@
             }
           }
 
-          var descP = document.createElement("p");
-          descP.className = "vendor-muted";
-          descP.textContent = item.desc;
-          body.appendChild(descP);
+          if (item.desc) {
+            var descP = document.createElement("p");
+            descP.className = "vendor-muted";
+            descP.textContent = item.desc;
+            body.appendChild(descP);
+          }
 
           card.appendChild(body);
           grid.appendChild(card);
@@ -205,7 +411,7 @@
       } catch (err) {
         var grid = document.getElementById("taxiGrid");
         if (grid) {
-          grid.innerHTML = '<div class="cart">تعذر عرض القائمة: ' + (err && err.message ? err.message : err) + "</div>";
+          grid.innerHTML = '<div class="vendor-card"><div class="vendor-body">تعذر عرض القائمة: ' + (err && err.message ? err.message : err) + "</div></div>";
         }
       }
     })();
