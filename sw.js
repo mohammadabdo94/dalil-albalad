@@ -1,4 +1,4 @@
-const CACHE_NAME = "dalil-albalad-v121";
+const CACHE_NAME = "dalil-albalad-v122";
 
 const BASE_PATH = "/dalil-albalad/";
 
