@@ -259,3 +259,108 @@ main.container {
 .section-cta {
   display: none !important;
 }
+/* توحيد بطاقة السلة ونموذج الزبون بعمود واحد على كل صفحات المطاعم */
+.cart-box,
+.checkout-card,
+.cart-panel,
+.order-card {
+  width: 100%;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cart-box *,
+.checkout-card *,
+.cart-panel *,
+.order-card * {
+  box-sizing: border-box;
+}
+
+.customer-form,
+.customer-form .row,
+.customer-form .form-row,
+.customer-form .grid,
+.customer-form .fields-grid,
+.checkout-form .row,
+.checkout-form .form-row {
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: 1fr !important;
+  gap: 12px !important;
+  width: 100% !important;
+}
+
+.customer-form input,
+.customer-form textarea,
+.customer-form select,
+.checkout-form input,
+.checkout-form textarea,
+.checkout-form select {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 13px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  color: #111827;
+  background: #fff;
+  outline: none;
+}
+
+.customer-form textarea,
+.checkout-form textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.customer-form input:focus,
+.customer-form textarea:focus,
+.customer-form select:focus,
+.checkout-form input:focus,
+.checkout-form textarea:focus,
+.checkout-form select:focus {
+  border-color: #1b4332;
+}
+
+.cart-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f4f6f5;
+  font-weight: 700;
+  color: #111827;
+}
+
+.btn-whatsapp {
+  width: 100% !important;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #c2590a;
+  color: #fff;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.order-note {
+  width: 100%;
+  background: #fff7ed;
+  color: #7c2d12;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+}
