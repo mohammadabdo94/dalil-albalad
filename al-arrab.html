@@ -261,119 +261,49 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
-    (function () {
-      const VER = "83";
-      const whatsappNumber = "963994693968";
-      const products = [
-        ["وجبة شاورما", 25000, "shawarma.jpg"],
-        ["مشوي مع بطاطا", 75000, "grill-fries.jpg"],
-        ["وجبة كريسبي", 45000, "crispy.jpg"],
-        ["مشوي مع رز", 80000, "grill-rice.jpg"],
-        ["المندي", 120000, "mandi.jpg"],
-        ["البروستد", 90000, "broasted.jpg"],
-        ["سندويشة كريسبي", 20000, "crispy-sandwich.jpg"],
-        ["شاورما كبيرة", 10000, "al-arrab-cover.jpg"],
-        ["سندويشة البطاطا", 10000, "al-arrab-cover.jpg"]
+  (function () {
+    var WA_NUMBER = "9639XXXXXXXX"; // ضع رقم العرّاب بصيغة دولية بدون + أو أصفار بادئة
+    var form = document.getElementById("orderForm");
+    if (!form) return;
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      var nameEl = document.getElementById("customerName") || form.querySelector('input[type="text"]');
+      var phoneEl = document.getElementById("customerPhone") || form.querySelector('input[type="tel"]');
+      var addrEl = document.getElementById("customerAddress") || form.querySelector("textarea");
+      var payEl = document.getElementById("paymentMethod") || form.querySelector("select");
+
+      var name = nameEl ? nameEl.value.trim() : "";
+      var phone = phoneEl ? phoneEl.value.trim() : "";
+      var address = addrEl ? addrEl.value.trim() : "";
+      var payment = payEl ? payEl.value : "الدفع نقداً عند الاستلام";
+
+      var cartItems = window.__CART_ITEMS__ || [];
+      var lines = [
+        "طلب جديد — شاورما العرّاب",
+        "الاسم: " + name,
+        "الهاتف: " + phone,
+        "العنوان: " + address,
+        "الدفع: " + payment
       ];
 
-      const basket = {};
-      const menuEl = document.getElementById("menu");
-
-      function showToast(msg) {
-        const t = document.getElementById("toast");
-        if (!t) return;
-        t.textContent = msg;
-        t.classList.add("show");
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => t.classList.remove("show"), 1600);
-      }
-
-      window.add = function (i) {
-        basket[i] = (basket[i] || 0) + 1;
-        renderCart();
-        showToast("تمت إضافة " + products[i][0] + " إلى السلة");
-      };
-
-      window.deltaItem = function (i, diff) {
-        const next = (basket[i] || 0) + diff;
-        if (next <= 0) delete basket[i];
-        else basket[i] = next;
-        renderCart();
-      };
-
-      window.removeItem = function (i) {
-        delete basket[i];
-        renderCart();
-      };
-
-      function renderCart() {
-        const cart = document.getElementById("cart");
-        const ids = Object.keys(basket);
-        let total = 0;
-
-        if (!ids.length) {
-          cart.textContent = "السلة فارغة حالياً.";
-        } else {
-          cart.innerHTML = ids.map((id) => {
-            const p = products[id];
-            const qty = basket[id];
-            const price = Number(p[1]) || 0;
-            total += price * qty;
-            return `<div class="cart-row">
-              <span>${p[0]} × ${qty}</span>
-              <div class="cart-actions">
-                <button type="button" class="btn" onclick="deltaItem(${id}, 1)">+</button>
-                <button type="button" class="btn" onclick="deltaItem(${id}, -1)">-</button>
-                <button type="button" class="btn btn-accent" onclick="removeItem(${id})">حذف</button>
-              </div>
-            </div>`;
-          }).join("");
-        }
-        document.getElementById("total").textContent = "المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة";
-      }
-
-      window.submitOrder = function (e) {
-        e.preventDefault();
-        const ids = Object.keys(basket);
-        if (!ids.length) {
-          showToast("أضف صنفاً واحداً على الأقل إلى السلة.");
-          return;
-        }
-
-        let total = 0;
-        const lines = ids.map((id) => {
-          const p = products[id];
-          const qty = basket[id];
-          const price = Number(p[1]) || 0;
-          total += price * qty;
-          return `- ${p[0]} × ${qty} (${(price * qty).toLocaleString("en-US")} ل.س قديمة)`;
+      if (Array.isArray(cartItems) && cartItems.length) {
+        lines.push("--- الأصناف ---");
+        var total = 0;
+        cartItems.forEach(function (it) {
+          var sub = (it.price || 0) * (it.qty || 1);
+          total += sub;
+          lines.push("• " + it.name + " × " + (it.qty || 1) + " = " + sub.toLocaleString("en-US") + " ل.س قديمة");
         });
+        lines.push("المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة");
+      }
 
-        const text = [
-          "طلب جديد من دليل البلد — شاورما العرّاب",
-          ...lines,
-          `المجموع: ${total.toLocaleString("en-US")} ل.س قديمة`,
-          `الاسم: ${document.getElementById("customerName").value.trim()}`,
-          `الهاتف: ${document.getElementById("customerPhone").value.trim()}`,
-          `العنوان: ${document.getElementById("customerAddress").value.trim()}`,
-          `الدفع: ${document.getElementById("paymentMethod").value}`
-        ].join("\n");
+      var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
+      window.location.href = url;
+    });
+  })();
+</script>
 
-        window.open(`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-      };
-
-      menuEl.innerHTML = products.map((p, i) => `
-        <article class="item-card">
-          <img src="${p[2]}?v=${VER}" alt="${p[0]}" onclick="add(${i})" onerror="this.style.display='none';">
-          <div class="item-content">
-            <h3>${p[0]}</h3>
-            <p class="price">${Number(p[1]).toLocaleString("en-US")} ل.س قديمة</p>
-            <button type="button" class="btn btn-accent" onclick="add(${i})">أضف للسلة</button>
-          </div>
-        </article>
-      `).join("");
-      renderCart();
-    })();
-  </script>
 </body>
 </html>
