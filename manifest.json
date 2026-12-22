@@ -1,1 +1,19 @@
-
+{
+  "name": "دليل البلد — إنخل",
+  "short_name": "دليل البلد",
+  "description": "دليل المحلات والخدمات واللحومات في إنخل",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "ar",
+  "dir": "rtl",
+  "background_color": "#f4f6f5",
+  "theme_color": "#1b4332",
+  "icons": [
+    {
+      "src": "logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
