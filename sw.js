@@ -3,7 +3,11 @@ const CACHE_NAME = "dalil-albalad-v126";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
+  "./restaurants.html",
+  "./taxi.html",
   "./section.html",
+  "./al-arrab.html",
+  "./panozzo.html",
   "./theme.css",
   "./data.json",
   "./manifest.json",
@@ -16,7 +20,15 @@ const ASSETS_TO_CACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of ASSETS_TO_CACHE) {
+        try {
+          await cache.add(asset);
+        } catch (err) {
+          // تجاهل أي ملف غير موجود حتى لا يفشل تثبيت الكاش بالكامل
+        }
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -34,32 +46,48 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function isHtmlOrDataRequest(request, url) {
+  return (
+    request.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/data.json")
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-  if (url.pathname.endsWith("/data.json") || url.pathname.endsWith("/section.html")) {
+  if (url.origin !== self.location.origin) return;
+
+  if (isHtmlOrDataRequest(event.request, url)) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() =>
+          caches.match(event.request, { ignoreSearch: true }) ||
+          caches.match("./index.html", { ignoreSearch: true })
+        )
     );
     return;
   }
 
   event.respondWith(
-    caches.match(event.request).then(
-      (cached) =>
-        cached ||
-        fetch(event.request).then((response) => {
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
+        if (response && response.ok) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-    )
+        }
+        return response;
+      });
+    })
   );
 });
