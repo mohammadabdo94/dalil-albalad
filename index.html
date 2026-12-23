@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=92" />
+  <link rel="stylesheet" href="theme.css?v=93" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -27,16 +27,20 @@
       font-size: 1.15rem;
     }
     .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      width: 100% !important;
+      max-width: 780px !important;
+      margin: 0 auto !important;
+      padding: 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 16px !important;
     }
     .card {
       position: relative;
-      display: block;
+      display: block !important;
+      width: 100% !important;
+      max-width: none !important;
+      aspect-ratio: auto !important;
       border-radius: 20px;
       overflow: hidden;
       background: var(--brand, #1b4332);
@@ -46,8 +50,8 @@
       box-shadow: var(--shadow, 0 8px 22px rgba(0, 0, 0, 0.12));
     }
     .card img {
-      width: 100%;
-      height: 215px;
+      width: 100% !important;
+      height: 215px !important;
       object-fit: cover;
       display: block;
     }
@@ -93,8 +97,8 @@
   <header>دليل البلد — إنخل</header>
 
   <main class="wrap">
-    <a class="card" href="restaurants.html?v=92" data-section="restaurants">
-      <img src="logo-restaurants.png?v=92" alt="المطاعم" />
+    <a class="card" href="restaurants.html?v=93" data-section="restaurants">
+      <img src="logo-restaurants.png?v=93" alt="المطاعم" />
       <div class="overlay">
         <div class="top"><span></span><span class="badge">إنخل</span></div>
         <h2>المطاعم</h2>
@@ -117,8 +121,8 @@
       </div>
     </a>
 
-    <a class="card" href="taxi.html?v=92" data-section="taxi">
-      <img src="logo-taxi.png?v=92" alt="تكسي طلب" />
+    <a class="card" href="taxi.html?v=93" data-section="taxi">
+      <img src="logo-taxi.png?v=93" alt="تكسي طلب" />
       <div class="overlay">
         <div class="top"><span></span><span class="badge">24/7</span></div>
         <h2>تكسي طلب</h2>
@@ -126,12 +130,12 @@
       </div>
     </a>
 
-    <a class="card" href="services.html?v=92" data-section="services">
-      <img src="logo-services.png?v=92" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
+    <a class="card" href="services.html?v=93" data-section="services">
+      <img src="logo-services.png?v=93" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
       <div class="overlay">
         <div class="top"><span></span><span class="badge">إنخل</span></div>
         <h2>الخدمات</h2>
-        <p>عزاقة، حراثة حواكير وأشجار زيتون، وخدمات محلية.</p>
+        <p>ابحث عن أي خدمة تريدها</p>
       </div>
     </a>
   </main>
