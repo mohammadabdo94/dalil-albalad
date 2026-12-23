@@ -62,6 +62,16 @@
       min-height: 96px;
       resize: vertical;
     }
+    .location-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .location-status {
+      font-size: 0.88rem;
+      color: var(--muted, #6b7280);
+    }
     .note {
       background: var(--accent-soft, #fff7ed);
       color: var(--accent-2, #9a3412);
@@ -118,6 +128,11 @@
         <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
         <input required id="tripDestination" type="text" placeholder="الوجهة (مثلاً: دمشق / معبر نصيب / جديدة يابوس / داخل البلد)" />
         <textarea required id="customerAddress" rows="3" placeholder="نقطة الانطلاق والعنوان بالتفصيل"></textarea>
+        <div class="location-row">
+          <button class="btn" type="button" id="getLocationBtn">تحديد موقعي الحالي (GPS)</button>
+          <span class="location-status" id="locationStatus"></span>
+        </div>
+        <input id="customerLocationUrl" type="url" placeholder="رابط الموقع على الخرائط (اختياري)" />
         <select id="tripType">
           <option value="طلب داخلي">طلب داخلي</option>
           <option value="سفر بين المحافظات">سفر بين المحافظات</option>
@@ -144,9 +159,49 @@
       var WA_NUMBER = "963992002430";
       var form = document.getElementById("taxiOrderForm");
       var directWa = document.getElementById("directWaLink");
+      var locBtn = document.getElementById("getLocationBtn");
+      var locInput = document.getElementById("customerLocationUrl");
+      var locStatus = document.getElementById("locationStatus");
+      var gpsText = "";
 
       if (directWa) {
         directWa.href = "https://wa.me/" + WA_NUMBER;
+      }
+
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { t.classList.remove("show"); }, 1800);
+      }
+
+      if (locBtn) {
+        locBtn.addEventListener("click", function () {
+          if (!navigator.geolocation) {
+            if (locStatus) locStatus.textContent = "المتصفح لا يدعم GPS";
+            showToast("المتصفح لا يدعم GPS");
+            return;
+          }
+          if (locStatus) locStatus.textContent = "جاري تحديد الموقع...";
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              var lat = pos.coords.latitude.toFixed(6);
+              var lng = pos.coords.longitude.toFixed(6);
+              var mapUrl = "https://maps.google.com/?q=" + lat + "," + lng;
+              gpsText = mapUrl;
+              if (locInput && !locInput.value.trim()) locInput.value = mapUrl;
+              if (locStatus) locStatus.textContent = "تم تحديد الموقع";
+              showToast("تم التقاط الموقع");
+            },
+            function () {
+              if (locStatus) locStatus.textContent = "تعذر أخذ الموقع، يمكنك لصق الرابط يدوياً";
+              showToast("تعذر أخذ الموقع");
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        });
       }
 
       if (form) {
@@ -157,6 +212,7 @@
           var phone = (document.getElementById("customerPhone").value || "").trim();
           var destination = (document.getElementById("tripDestination").value || "").trim();
           var address = (document.getElementById("customerAddress").value || "").trim();
+          var locationUrl = ((locInput && locInput.value.trim()) || gpsText || "غير مرفق");
           var tripType = document.getElementById("tripType").value || "طلب داخلي";
 
           var lines = [
@@ -165,7 +221,8 @@
             "الهاتف: " + phone,
             "نوع الطلب: " + tripType,
             "الوجهة: " + destination,
-            "نقطة الانطلاق / العنوان: " + address
+            "نقطة الانطلاق / العنوان: " + address,
+            "اللوكيشن: " + locationUrl
           ];
 
           var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
