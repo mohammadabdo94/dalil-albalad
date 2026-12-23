@@ -1,6 +1,5 @@
-
 {
-  "version": "94",
+  "version": "126",
   "sections": [
     {
       "id": "restaurants",
@@ -32,6 +31,41 @@
     }
   ],
   "providers": [
+    {
+      "id": "al-arrab",
+      "sectionId": "restaurants",
+      "name": "شاورما العرّاب",
+      "badge": "إنخل",
+      "summary": "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي",
+      "phone": "0994693968",
+      "wa": "963994693968",
+      "img": "al-arrab-cover.jpg",
+      "menu": [
+        { "id": "shawarma-arabi", "name": "شاورما عربي", "price": 35000, "img": "shawarma.jpg" },
+        { "id": "shawarma-sandwich", "name": "ساندويش شاورما", "price": 20000, "img": "shawarma.jpg" },
+        { "id": "broasted", "name": "بروستد", "price": 90000, "img": "broasted.jpg" },
+        { "id": "crispy-meal", "name": "وجبة كريسبي", "price": 85000, "img": "crispy.jpg" },
+        { "id": "crispy-sandwich", "name": "ساندويش كريسبي", "price": 25000, "img": "crispy-sandwich.jpg" },
+        { "id": "grill-rice", "name": "مشاوي مع رز", "price": 75000, "img": "grill-rice.jpg" },
+        { "id": "grill-fries", "name": "مشاوي مع بطاطا", "price": 70000, "img": "grill-fries.jpg" },
+        { "id": "mandi", "name": "مندي", "price": 65000, "img": "mandi.jpg" }
+      ]
+    },
+    {
+      "id": "panozzo",
+      "sectionId": "restaurants",
+      "name": "بانوزو",
+      "badge": "إنخل",
+      "summary": "ساندويش، وجبات سريعة، ومقبلات",
+      "phone": "0984671220",
+      "wa": "963984671220",
+      "img": "panozzo.jpg",
+      "menu": [
+        { "id": "panozzo-classic", "name": "ساندويش بانوزو كلاسيك", "price": 30000, "img": "panozzo.jpg" },
+        { "id": "panozzo-double", "name": "بانوزو دبل", "price": 45000, "img": "panozzo.jpg" },
+        { "id": "panozzo-special", "name": "بانوزو سبيشيال", "price": 55000, "img": "panozzo.jpg" }
+      ]
+    },
     {
       "id": "ammar-alkhatib",
       "sectionId": "services",
