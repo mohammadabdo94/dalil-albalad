@@ -9,6 +9,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="theme.css?v=87" />
   <style>
+    .providers-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
     .provider-card,
     .order-card {
       width: 100%;
@@ -16,28 +22,66 @@
       background: var(--surface, #ffffff);
       border-radius: 16px;
       padding: 16px;
-      margin-top: 16px;
+      margin-top: 0;
       box-shadow: var(--shadow, 0 4px 14px rgba(0,0,0,0.06));
       border: 1px solid var(--line, #e5e7eb);
       display: flex;
       flex-direction: column;
       gap: 12px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .order-card {
+      margin-top: 16px;
+    }
+    .provider-card.is-selected {
+      border-color: #14452f;
+      box-shadow: 0 0 0 2px rgba(20, 69, 47, 0.18), var(--shadow, 0 4px 14px rgba(0,0,0,0.06));
     }
     .provider-card *,
     .order-card * {
       box-sizing: border-box;
     }
+    .provider-cover {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
     .provider-meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
+    }
+    .provider-desc {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted, #4b5563);
+      line-height: 1.5;
     }
     .provider-actions {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
+      width: 100%;
+    }
+    .provider-actions .btn {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+    }
+    .selected-badge {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #14452f;
+      background: #eef6f1;
+      border: 1px solid #14452f;
+      border-radius: 999px;
+      padding: 6px 12px;
+      width: fit-content;
     }
     .form-grid {
       display: flex;
@@ -108,21 +152,54 @@
       </div>
     </section>
 
-    <section class="provider-card">
-      <div class="provider-meta">
-        <div>
-          <h2 style="margin:0;">المزود المعتمد: لافي الحناوي (أبو محمد)</h2>
-          <p style="margin:4px 0 0;">الهاتف / واتساب: <strong>0992002430</strong></p>
+    <section class="providers-list" aria-label="مزودو التكسي">
+      <!-- المزود 1: لافي الحناوي -->
+      <article
+        class="provider-card is-selected"
+        data-provider-name="لافي الحناوي (أبو محمد)"
+        data-provider-phone="0992002430"
+        data-provider-wa="963992002430"
+      >
+        <div class="provider-meta">
+          <div>
+            <h2 style="margin:0;">المزود المعتمد: لافي الحناوي (أبو محمد)</h2>
+            <p class="provider-desc">خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية (24/7)</p>
+            <p style="margin:6px 0 0;">الهاتف / واتساب: <strong>0992002430</strong></p>
+          </div>
         </div>
         <div class="provider-actions">
           <a class="btn btn-brand" href="tel:0992002430">اتصال مباشر</a>
-          <a class="btn" id="directWaLink" href="https://wa.me/963992002430" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>
+          <a class="btn" href="https://wa.me/963992002430" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>
+          <button class="btn select-provider-btn" type="button">اختيار للحجز</button>
         </div>
-      </div>
+      </article>
+
+      <!-- المزود 2: بورتر للنقل -->
+      <article
+        class="provider-card"
+        data-provider-name="بورتر للنقل (أبو محمد)"
+        data-provider-phone="0985941334"
+        data-provider-wa="963985941334"
+      >
+        <img class="provider-cover" src="porter-ink001.jpg" alt="بورتر للنقل — أبو محمد" />
+        <div class="provider-meta">
+          <div>
+            <h2 style="margin:0;">المزود المعتمد: بورتر للنقل (أبو محمد)</h2>
+            <p class="provider-desc">نقل 6 ركاب، صندوق كشف، غرفة مكيفة، نقل معدات وعفش — خدمة 24 ساعة (درعا - إنخل)</p>
+            <p style="margin:6px 0 0;">الهاتف / واتساب: <strong>0985941334</strong></p>
+          </div>
+        </div>
+        <div class="provider-actions">
+          <a class="btn btn-brand" href="tel:0985941334">اتصال مباشر</a>
+          <a class="btn" href="https://wa.me/963985941334" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>
+          <button class="btn select-provider-btn" type="button">اختيار للحجز</button>
+        </div>
+      </article>
     </section>
 
     <section class="order-card">
       <h2>حجز طلب تكسي عبر واتساب</h2>
+      <div class="selected-badge" id="selectedProviderBadge">المزود المختار: لافي الحناوي (أبو محمد) — 0992002430</div>
       <form class="form-grid" id="taxiOrderForm">
         <input required id="customerName" type="text" placeholder="اسم الزبون" />
         <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
@@ -137,36 +214,39 @@
           <option value="طلب داخلي">طلب داخلي</option>
           <option value="سفر بين المحافظات">سفر بين المحافظات</option>
           <option value="معابر وحدود">معابر وحدود</option>
+          <option value="نقل ركاب / معدات وعفش">نقل ركاب / معدات وعفش</option>
           <option value="خدمة إسعافية طارئة">خدمة إسعافية طارئة</option>
         </select>
         <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
       </form>
     </section>
 
-    <p class="note">
+    <p class="note" id="orderNote">
       الطلبات تُرسل مباشرة إلى واتساب لافي الحناوي (أبو محمد) على الرقم 0992002430.
     </p>
   </main>
 
   <footer class="site-footer">
-    <div class="container">دليل البلد — التكسي • لافي الحناوي (أبو محمد)</div>
+    <div class="container" id="footerNote">دليل البلد — التكسي • لافي الحناوي (أبو محمد) و بورتر للنقل (أبو محمد)</div>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
-      var WA_NUMBER = "963992002430";
+      var selectedProvider = {
+        name: "لافي الحناوي (أبو محمد)",
+        phone: "0992002430",
+        wa: "963992002430"
+      };
+
       var form = document.getElementById("taxiOrderForm");
-      var directWa = document.getElementById("directWaLink");
       var locBtn = document.getElementById("getLocationBtn");
       var locInput = document.getElementById("customerLocationUrl");
       var locStatus = document.getElementById("locationStatus");
+      var selectedBadge = document.getElementById("selectedProviderBadge");
+      var orderNote = document.getElementById("orderNote");
       var gpsText = "";
-
-      if (directWa) {
-        directWa.href = "https://wa.me/" + WA_NUMBER;
-      }
 
       function showToast(msg) {
         var t = document.getElementById("toast");
@@ -176,6 +256,34 @@
         clearTimeout(showToast._t);
         showToast._t = setTimeout(function () { t.classList.remove("show"); }, 1800);
       }
+
+      function selectCard(card) {
+        if (!card) return;
+        document.querySelectorAll(".provider-card").forEach(function (c) {
+          c.classList.remove("is-selected");
+        });
+        card.classList.add("is-selected");
+
+        selectedProvider = {
+          name: card.getAttribute("data-provider-name") || "لافي الحناوي (أبو محمد)",
+          phone: card.getAttribute("data-provider-phone") || "0992002430",
+          wa: card.getAttribute("data-provider-wa") || "963992002430"
+        };
+
+        if (selectedBadge) {
+          selectedBadge.textContent = "المزود المختار: " + selectedProvider.name + " — " + selectedProvider.phone;
+        }
+        if (orderNote) {
+          orderNote.textContent = "الطلبات تُرسل مباشرة إلى واتساب " + selectedProvider.name + " على الرقم " + selectedProvider.phone + ".";
+        }
+        showToast("تم اختيار " + selectedProvider.name);
+      }
+
+      document.querySelectorAll(".select-provider-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectCard(btn.closest(".provider-card"));
+        });
+      });
 
       if (locBtn) {
         locBtn.addEventListener("click", function () {
@@ -216,7 +324,7 @@
           var tripType = document.getElementById("tripType").value || "طلب داخلي";
 
           var lines = [
-            "طلب تكسي جديد — لافي الحناوي (أبو محمد)",
+            "طلب تكسي جديد — " + selectedProvider.name,
             "الاسم: " + name,
             "الهاتف: " + phone,
             "نوع الطلب: " + tripType,
@@ -225,7 +333,7 @@
             "اللوكيشن: " + locationUrl
           ];
 
-          var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
+          var url = "https://wa.me/" + selectedProvider.wa + "?text=" + encodeURIComponent(lines.join("\n"));
           var win = window.open(url, "_blank", "noopener,noreferrer");
           if (!win) {
             window.location.assign(url);
