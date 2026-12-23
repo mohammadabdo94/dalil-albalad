@@ -1,1 +1,174 @@
 
+name: Build Dalil Albalad APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create WebView Android project
+        run: |
+          mkdir -p android-app/app/src/main/java/com/dalilalbalad/inkhil
+          mkdir -p android-app/app/src/main/res/values
+
+          cat << 'EOF' > android-app/settings.gradle
+          rootProject.name = "DalilAlbalad"
+          include ':app'
+          EOF
+
+          cat << 'EOF' > android-app/build.gradle
+          buildscript {
+            repositories { google(); mavenCentral() }
+            dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
+          }
+          allprojects {
+            repositories { google(); mavenCentral() }
+          }
+          EOF
+
+          cat << 'EOF' > android-app/app/build.gradle
+          plugins {
+            id 'com.android.application'
+          }
+          android {
+            namespace "com.dalilalbalad.inkhil"
+            compileSdk 34
+            defaultConfig {
+              applicationId "com.dalilalbalad.inkhil"
+              minSdk 23
+              targetSdk 34
+              versionCode 1
+              versionName "1.0"
+            }
+            buildTypes {
+              release {
+                minifyEnabled false
+              }
+            }
+          }
+          dependencies {
+            implementation 'androidx.appcompat:appcompat:1.7.0'
+          }
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values/strings.xml
+          <resources>
+            <string name="app_name">دليل البلد - إنخل</string>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/res/values/themes.xml
+          <resources>
+            <style name="Theme.Dalil" parent="Theme.AppCompat.NoActionBar">
+              <item name="android:windowFullscreen">true</item>
+            </style>
+          </resources>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/AndroidManifest.xml
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+            <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+            <application
+              android:label="@string/app_name"
+              android:theme="@style/Theme.Dalil"
+              android:usesCleartextTraffic="true">
+              <activity
+                android:name=".MainActivity"
+                android:exported="true"
+                android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > android-app/app/src/main/java/com/dalilalbalad/inkhil/MainActivity.kt
+          package com.dalilalbalad.inkhil
+
+          import android.annotation.SuppressLint
+          import android.content.Intent
+          import android.os.Bundle
+          import android.webkit.GeolocationPermissions
+          import android.webkit.WebChromeClient
+          import android.webkit.WebResourceRequest
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import androidx.appcompat.app.AppCompatActivity
+
+          class MainActivity : AppCompatActivity() {
+            private lateinit var webView: WebView
+            private val targetUrl = "https://mohammadabdo94.github.io/dalil-albalad/"
+
+            @SuppressLint("SetJavaScriptEnabled")
+            override fun onCreate(savedInstanceState: Bundle?) {
+              super.onCreate(savedInstanceState)
+              webView = WebView(this).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.setGeolocationEnabled(true)
+
+                webChromeClient = object : WebChromeClient() {
+                  override fun onGeolocationPermissionsShowPrompt(
+                    origin: String?,
+                    callback: GeolocationPermissions.Callback?
+                  ) {
+                    callback?.invoke(origin, true, false)
+                  }
+                }
+
+                webViewClient = object : WebViewClient() {
+                  override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                  ): Boolean {
+                    val uri = request?.url ?: return false
+                    val host = uri.host ?: ""
+                    if (uri.scheme == "tel" || host.contains("wa.me") || host.contains("whatsapp.com")) {
+                      startActivity(Intent(Intent.ACTION_VIEW, uri))
+                      return true
+                    }
+                    if (host == "mohammadabdo94.github.io") return false
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    return true
+                  }
+                }
+              }
+              setContentView(webView)
+              webView.loadUrl(targetUrl)
+            }
+
+            override fun onBackPressed() {
+              if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+            }
+          }
+          EOF
+
+      - name: Build Debug APK
+        working-directory: android-app
+        run: gradle assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dalil-albalad-webview-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
