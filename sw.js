@@ -8,7 +8,7 @@ const CORE_ASSETS = [
   BASE_PATH + "manifest.json",
   BASE_PATH + "logo.png",
   BASE_PATH + "restaurants.html",
-  BASE_PATH + "butcher.html?v=119",
+  BASE_PATH + "butcher.html",
   BASE_PATH + "taxi.html"
 ];
 
