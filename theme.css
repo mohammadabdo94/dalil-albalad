@@ -1,4 +1,4 @@
-/* دليل البلد — إنخل | ملف التنسيق المركزي theme.css (v73) */
+/* دليل البلد — إنخل | ملف التنسيق المركزي theme.css (v91) */
 :root {
   --bg: #f6f7f5;
   --surface: #ffffff;
@@ -189,45 +189,94 @@ main.container {
   white-space: nowrap;
 }
 
-/* بطاقة الغلاف */
-.hero-card {
+/* بطاقة الغلاف الموحدة لجميع الأقسام الجديدة والحالية */
+.hero-card,
+.section-hero,
+.hero {
   position: relative;
+  width: 100%;
+  min-height: 240px;
+  height: 250px;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #111827;
+  background: #0b1320;
   color: #ffffff;
   box-shadow: var(--shadow);
-  min-height: 210px;
+  margin-bottom: 18px;
 }
 
-.hero-img {
-  width: 100%;
-  height: 240px;
-  object-fit: cover;
-  opacity: 0.72;
+.hero-card::before,
+.hero-card::after,
+.section-hero::before,
+.section-hero::after,
+.hero::before,
+.hero::after {
+  content: none;
+  display: none;
 }
 
-.hero-overlay {
+.hero-img,
+.section-hero__img,
+.hero > img {
   position: absolute;
   inset: 0;
-  padding: 20px;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.88;
+  display: block;
+}
+
+.hero-overlay,
+.section-hero__overlay,
+.hero-ov {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 18px 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
+  align-items: flex-start;
   gap: 6px;
-  background: linear-gradient(to top, rgba(15, 23, 42, 0.85), rgba(15, 23, 42, 0.15));
+  background: linear-gradient(
+    to top,
+    rgba(5, 12, 24, 0.9) 0%,
+    rgba(5, 12, 24, 0.42) 55%,
+    rgba(5, 12, 24, 0.08) 100%
+  );
+  color: #ffffff;
+  text-align: right;
 }
 
-.hero-overlay h1 {
+.hero-overlay h1,
+.section-hero__title,
+.hero-ov h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 800;
+  line-height: 1.25;
+  color: #ffffff;
 }
 
-.hero-overlay p {
+.hero-overlay p,
+.section-hero__sub,
+.hero-ov p {
   margin: 0;
   font-size: 0.92rem;
-  color: #f3f4f6;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.section-hero__badge {
+  background: rgba(20, 69, 47, 0.92);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
 }
 
 /* شبكة المزوّدين (المطاعم / اللحومات / الأقسام) */
@@ -239,7 +288,10 @@ main.container {
 
 @media (min-width: 820px) {
   .vendors-grid {
-    grid-template-columns: repeat(3
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 /* فرض عمود واحد لقسمي التكسي واللحومات على الجوال والشاشات الكبيرة */
 .taxi-stack,
 .butchers-stack,
@@ -251,6 +303,7 @@ main.container {
   grid-template-columns: minmax(0, 1fr) !important;
   gap: 14px !important;
 }
+
 /* إخفاء زر دخول القسم في بطاقات الصفحة الرئيسية */
 .cat-card .btn,
 .cat-card .cat-cta,
@@ -259,6 +312,7 @@ main.container {
 .section-cta {
   display: none !important;
 }
+
 /* توحيد بطاقة السلة ونموذج الزبون بعمود واحد على كل صفحات المطاعم */
 .cart-box,
 .checkout-card,
@@ -363,4 +417,11 @@ main.container {
   font-size: 0.9rem;
   line-height: 1.5;
   text-align: center;
+}
+
+.site-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 20px 0 28px;
 }
