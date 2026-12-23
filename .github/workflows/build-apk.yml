@@ -84,7 +84,7 @@ jobs:
               versionName "1.0"
             }
             compileOptions {
-              sourceCompatibility JavaVersion.VERSION_17
+              sourceCompatibility JavaVersion.VERSION.VERSION_17
               targetCompatibility JavaVersion.VERSION_17
             }
             kotlinOptions {
@@ -168,4 +168,37 @@ jobs:
                     origin: String?,
                     callback: GeolocationPermissions.Callback?
                   ) {
-                    callback?.
+                    callback?.invoke(origin, true, false)
+                  }
+                }
+
+                webViewClient = object : WebViewClient() {
+                  override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?
+                  ): Boolean {
+                    val uri = request?.url ?: return false
+                    val host = uri.host ?: ""
+                    if (uri.scheme == "tel" || host.contains("wa.me") || host.contains("whatsapp.com")) {
+                      startActivity(Intent(Intent.ACTION_VIEW, uri))
+                      return true
+                    }
+                    if (host == "mohammadabdo94.github.io") return false
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    return true
+                  }
+                }
+              }
+              setContentView(webView)
+              webView.loadUrl(targetUrl)
+            }
+
+            @Deprecated("Deprecated in Java")
+            override fun onBackPressed() {
+              if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
+            }
+          }
+          EOF
+
+      - name: Build Debug APK
+        working-directory: android-app
