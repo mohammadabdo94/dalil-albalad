@@ -7,8 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=87" />
+  <link rel="stylesheet" href="theme.css?v=88" />
   <style>
+    .section-hero-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
     .providers-list {
       display: flex;
       flex-direction: column;
@@ -189,12 +195,13 @@
       <a class="btn btn-brand" href="index.html">← الرئيسية</a>
     </div>
 
+    <!-- غلاف قسم التكسي العام -->
     <section class="hero-card">
-      <img class="hero-img" src="lafi-taxi.jpg?v=125" alt="لافي الحناوي أبو محمد — تكسي" />
+      <img class="hero-img" src="lafi-taxi.jpg?v=126" alt="قسم التكسي والنقل — دليل البلد" />
       <div class="hero-overlay">
-        <span class="badge">24/7 • محافظات وحدود</span>
-        <h1>لافي الحناوي (أبو محمد)</h1>
-        <p>خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية</p>
+        <span class="badge">دليل البلد • إنخل</span>
+        <h1 class="section-hero-title">قسم التكسي والنقل</h1>
+        <p>اختر المزود المناسب للتواصل المباشر أو إرسال طلب حجز عبر واتساب</p>
       </div>
     </section>
 
@@ -235,7 +242,6 @@
 
   <script>
     (function () {
-      // أضف أي مزود جديد هنا فقط وسيُبنى تلقائياً بنفس الغلاف والأزرار
       var TAXI_PROVIDERS = [
         {
           id: "lafi-taxi",
@@ -244,7 +250,7 @@
           subtitle: "خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية",
           phone: "0992002430",
           wa: "963992002430",
-          cover: "lafi-taxi.jpg?v=125",
+          cover: "lafi-taxi.jpg?v=126",
           coverFit: "cover"
         },
         {
@@ -254,7 +260,7 @@
           subtitle: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة، نقل معدات وعفش",
           phone: "0985941334",
           wa: "963985941334",
-          cover: "porter-ink001.jpg?v=3",
+          cover: "porter-ink001.jpg?v=4",
           coverFit: "contain"
         }
       ];
