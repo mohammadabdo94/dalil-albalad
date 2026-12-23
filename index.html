@@ -10,110 +10,30 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=93" />
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Cairo", Tahoma, Arial, sans-serif;
-      background: var(--bg, #f4f6f5);
-      color: var(--ink, #111827);
-    }
-    header {
-      background: var(--brand, #1b4332);
-      color: #fff;
-      padding: 14px 16px;
-      font-weight: 800;
-      font-size: 1.15rem;
-    }
-    .wrap {
-      width: 100% !important;
-      max-width: 780px !important;
-      margin: 0 auto !important;
-      padding: 16px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 16px !important;
-    }
-    .card {
-      position: relative;
-      display: block !important;
-      width: 100% !important;
-      max-width: none !important;
-      aspect-ratio: auto !important;
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--brand, #1b4332);
-      color: #fff;
-      text-decoration: none;
-      min-height: 200px;
-      box-shadow: var(--shadow, 0 8px 22px rgba(0, 0, 0, 0.12));
-    }
-    .card img {
-      width: 100% !important;
-      height: 215px !important;
-      object-fit: cover;
-      display: block;
-    }
-    .overlay {
-      position: absolute;
-      inset: 0;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      gap: 6px;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.88), rgba(15, 23, 42, 0.25));
-    }
-    .top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .card .badge {
-      background: var(--hero-badge-bg, #1b4332);
-      color: #fff;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .card h2 { margin: 0; font-size: 1.35rem; color: #fff; }
-    .card p { margin: 0; font-size: 0.92rem; color: #f3f4f6; }
-    .img-hint {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fde68a;
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 8px;
-      display: none;
-    }
-  </style>
+  <link rel="stylesheet" href="theme.css?v=94" />
 </head>
 <body>
-  <header>دليل البلد — إنخل</header>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html?v=94">
+        <span class="brand-dot"></span>
+        <span>دليل البلد — إنخل</span>
+      </a>
+    </div>
+  </header>
 
-  <main class="wrap">
-    <a class="card" href="restaurants.html?v=93" data-section="restaurants">
-      <img src="logo-restaurants.png?v=93" alt="المطاعم" />
+  <main class="wrap cards-stack" id="homeSections">
+    <a class="card" href="restaurants.html?v=94" data-section="restaurants">
+      <img src="logo-restaurants.png?v=94" alt="المطاعم" onerror="this.style.display='none';" />
       <div class="overlay">
         <div class="top"><span></span><span class="badge">إنخل</span></div>
         <h2>المطاعم</h2>
-        <p>شاورما العراب، مطعم بانوز، وتواصل مباشر.</p>
+        <p>اطلب من أي مطعم بتريده</p>
       </div>
     </a>
 
     <a class="card" href="butcher.html?v=119" data-section="butcher">
-      <img
-        id="butcherImg"
-        src="logo-butcher.png?v=119"
-        alt="اللحومات"
-        data-fallbacks="logo-butcher.png,butcher.png,butcher.jpg"
-      />
-      <span class="img-hint" id="butcherHint">تحقق من اسم ملف صورة اللحومات</span>
+      <img src="logo-butcher.png?v=119" alt="اللحومات" onerror="this.style.display='none';" />
       <div class="overlay">
         <div class="top"><span></span><span class="badge">طازج</span></div>
         <h2>اللحومات</h2>
@@ -121,8 +41,8 @@
       </div>
     </a>
 
-    <a class="card" href="taxi.html?v=93" data-section="taxi">
-      <img src="logo-taxi.png?v=93" alt="تكسي طلب" />
+    <a class="card" href="taxi.html?v=94" data-section="taxi">
+      <img src="logo-taxi.png?v=94" alt="تكسي طلب" onerror="this.style.display='none';" />
       <div class="overlay">
         <div class="top"><span></span><span class="badge">24/7</span></div>
         <h2>تكسي طلب</h2>
@@ -130,8 +50,8 @@
       </div>
     </a>
 
-    <a class="card" href="services.html?v=93" data-section="services">
-      <img src="logo-services.png?v=93" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
+    <a class="card" href="services.html?v=94" data-section="services">
+      <img src="logo-services.png?v=94" alt="الخدمات" onerror="this.style.display='none';" />
       <div class="overlay">
         <div class="top"><span></span><span class="badge">إنخل</span></div>
         <h2>الخدمات</h2>
@@ -140,25 +60,7 @@
     </a>
   </main>
 
-  <script>
-    (function () {
-      var img = document.getElementById("butcherImg");
-      var hint = document.getElementById("butcherHint");
-      if (!img) return;
-      var list = (img.dataset.fallbacks || "").split(",");
-      var idx = 0;
-
-      img.addEventListener("error", function () {
-        if (idx < list.length && list[idx]) {
-          img.src = list[idx] + "?v=119";
-          idx++;
-        } else {
-          img.style.display = "none";
-          if (hint) hint.style.display = "block";
-        }
-      });
-    })();
-  </script>
+  <footer class="site-footer">دليل البلد — إنخل</footer>
 
   <script>
     if ("serviceWorker" in navigator) {
