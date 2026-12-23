@@ -503,3 +503,8 @@ main.container {
 [data-section="restaurants"] { --hero-badge-bg: #1b4332; } /* أخضر غامق */
 [data-section="taxi"]        { --hero-badge-bg: #c25e00; } /* برتقالي */
 [data-section="butcher"]     { --hero-badge-bg: #7f1d1d; } /* عنابي */
+/* ألوان الأقسام */
+[data-section="restaurants"] { --hero-badge-bg: #1b4332; } /* أخضر غامق */
+[data-section="taxi"]        { --hero-badge-bg: #c25e00; } /* برتقالي */
+[data-section="butcher"]     { --hero-badge-bg: #7f1d1d; } /* عنابي */
+[data-section="services"]    { --hero-badge-bg: #3f6212; } /* زيتي للخدمات */
