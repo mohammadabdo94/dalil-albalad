@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=92" />
+  <link rel="stylesheet" href="theme.css?v=93" />
   <style>
     .services-stack {
       display: grid !important;
@@ -23,6 +23,13 @@
       border-radius: 20px;
       overflow: hidden;
       box-shadow: var(--shadow, 0 6px 20px rgba(15, 23, 42, 0.07));
+    }
+    .service-cover {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: #1f2937;
     }
     .service-body {
       padding: 16px;
@@ -98,7 +105,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=92">
+      <a class="brand-mark" href="index.html?v=93">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -107,21 +114,22 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=92">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=93">← الرئيسية</a>
     </div>
 
     <section class="section-hero" data-section="services" aria-label="الخدمات">
-      <img class="section-hero__img" src="logo-services.png?v=92" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
+      <img class="section-hero__img" src="logo-services.png?v=93" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge">إنخل</span>
         <h1 class="section-hero__title">الخدمات</h1>
-        <p class="section-hero__sub">خدمات زراعية وحراثة ومعدات محلية في إنخل ومحيطها.</p>
+        <p class="section-hero__sub">ابحث عن أي خدمة تريدها</p>
       </div>
     </section>
 
     <h2 class="sec-title">الخدمات المتوفرة</h2>
     <section class="services-stack">
       <article class="service-card">
+        <img class="service-cover" src="ammar-service.jpg?v=93" alt="عمار هايل الخطيب — عزاقة وحراثة" onerror="this.style.display='none';" />
         <div class="service-body">
           <div class="service-top">
             <h2>عمار هايل الخطيب</h2>
@@ -143,7 +151,7 @@
     </section>
 
     <section class="order-card">
-      <h2>طلب خدمة حراثة / عزاقة عبر واتساب</h2>
+      <h2>طلب خدمة عبر واتساب</h2>
       <form class="form-grid" id="serviceOrderForm">
         <input required id="srvName" type="text" placeholder="الاسم الكامل" />
         <input required id="srvPhone" type="tel" placeholder="رقم الهاتف" />
@@ -151,9 +159,10 @@
           <option value="حرث أشجار زيتون">حرث أشجار زيتون</option>
           <option value="حرث حواكير">حرث حواكير</option>
           <option value="عزاقة وحراثة مشتركة">عزاقة وحراثة مشتركة</option>
+          <option value="خدمة أخرى">خدمة أخرى</option>
         </select>
-        <input id="srvPlot" type="text" placeholder="الموقع / القطعة (مثال: أرض في إنخل، عدد الأشجار أو المساحة)" />
-        <textarea id="srvNotes" placeholder="ملاحظات إضافية أو موعد مناسب"></textarea>
+        <input id="srvPlot" type="text" placeholder="الموقع / العنوان (مثال: إنخل، قطعة زيتون أو حي)" />
+        <textarea id="srvNotes" placeholder="تفاصيل الخدمة المطلوبة أو الموعد المناسب"></textarea>
         <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
       </form>
     </section>
@@ -175,7 +184,7 @@
           "الاسم: " + document.getElementById("srvName").value.trim(),
           "الهاتف: " + document.getElementById("srvPhone").value.trim(),
           "نوع الخدمة: " + document.getElementById("srvType").value,
-          "الموقع / القطعة: " + (document.getElementById("srvPlot").value.trim() || "غير محدد"),
+          "الموقع / العنوان: " + (document.getElementById("srvPlot").value.trim() || "غير محدد"),
           "ملاحظات: " + (document.getElementById("srvNotes").value.trim() || "لا يوجد")
         ];
         var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
