@@ -10,9 +10,9 @@
   <link rel="stylesheet" href="theme.css?v=93" />
   <style>
     .services-stack {
-      display: grid !important;
-      grid-template-columns: minmax(0, 1fr) !important;
-      gap: 16px !important;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
       margin-top: 12px;
     }
     .service-card,
@@ -20,41 +20,70 @@
       width: 100%;
       background: var(--surface, #ffffff);
       border: 1px solid var(--line, #e5e7eb);
-      border-radius: 20px;
+      border-radius: var(--radius-card, 20px);
       overflow: hidden;
-      box-shadow: var(--shadow, 0 6px 20px rgba(15, 23, 42, 0.07));
+      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.1));
     }
-    .service-cover {
+    .provider-hero {
+      position: relative;
       width: 100%;
-      height: 220px;
+      min-height: 235px;
+      overflow: hidden;
+      background: #111827;
+    }
+    .provider-hero img {
+      width: 100%;
+      height: 245px;
       object-fit: cover;
       display: block;
-      background: #1f2937;
+    }
+    .provider-hero__overlay {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 6px;
+      background: linear-gradient(
+        to top,
+        rgba(15, 23, 42, 0.92),
+        rgba(15, 23, 42, 0.35) 55%,
+        rgba(15, 23, 42, 0.08)
+      );
+      color: #fff;
+    }
+    .provider-hero__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .provider-hero__title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+    .provider-hero__sub {
+      margin: 0;
+      font-size: 0.92rem;
+      color: #f3f4f6;
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
     }
     .service-body {
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-    .service-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .service-top h2 {
-      margin: 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--brand, #1b4332);
+      gap: 12px;
     }
     .service-list {
       margin: 0;
       padding-right: 18px;
       color: #374151;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
+      line-height: 1.7;
     }
     .phone-ltr {
       direction: ltr;
@@ -66,7 +95,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 4px;
     }
     .order-card {
       padding: 18px;
@@ -93,6 +121,7 @@
       padding: 12px 14px;
       border: 1px solid #d1d5db;
       border-radius: 14px;
+      font-family: inherit;
       font-size: 0.96rem;
       background: #fff;
     }
@@ -105,7 +134,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=93">
+      <a class="brand-mark" href="index.html?v=94">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -114,11 +143,11 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=93">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=94">← الرئيسية</a>
     </div>
 
     <section class="section-hero" data-section="services" aria-label="الخدمات">
-      <img class="section-hero__img" src="logo-services.png?v=93" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
+      <img class="section-hero__img" src="logo-services.png?v=94" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge">إنخل</span>
         <h1 class="section-hero__title">الخدمات</h1>
@@ -127,15 +156,20 @@
     </section>
 
     <h2 class="sec-title">الخدمات المتوفرة</h2>
-    <section class="services-stack">
+    <section class="services-stack" data-section="services">
       <article class="service-card">
-        <img class="service-cover" src="ammar-service.jpg?v=93" alt="عمار هايل الخطيب — عزاقة وحراثة" onerror="this.style.display='none';" />
-        <div class="service-body">
-          <div class="service-top">
-            <h2>عمار هايل الخطيب</h2>
-            <span class="badge">عزاقة وحراثة</span>
+        <div class="provider-hero">
+          <img src="ammar-service.jpg?v=94" alt="عمار هايل الخطيب — عزاقة وحراثة" onerror="this.style.display='none';" />
+          <div class="provider-hero__overlay">
+            <div class="provider-hero__top">
+              <span></span>
+              <span class="badge">عزاقة وحراثة</span>
+            </div>
+            <h2 class="provider-hero__title">عمار هايل الخطيب</h2>
+            <p class="provider-hero__sub">حرث حواكير وأشجار زيتون • <span class="phone-ltr">0936165903</span></p>
           </div>
-          <p style="margin:0;">رقم التواصل / واتساب: <span class="phone-ltr">0936165903</span></p>
+        </div>
+        <div class="service-body">
           <ul class="service-list">
             <li>حرث حواكير</li>
             <li>حرث أشجار زيتون</li>
