@@ -1,1 +1,260 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>القسم | دليل البلد — إنخل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css?v=94" />
+  <style>
+    .providers-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .provider-card,
+    .order-card {
+      width: 100%;
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--line, #e5e7eb);
+      border-radius: var(--radius-card, 20px);
+      overflow: hidden;
+      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.1));
+    }
+    .provider-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .provider-list {
+      margin: 0;
+      padding-right: 18px;
+      color: #374151;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .phone-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-weight: 800;
+    }
+    .provider-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .order-card {
+      padding: 18px;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .order-card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-grid input,
+    .form-grid textarea,
+    .form-grid select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+    .form-grid textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+    .empty-state {
+      background: var(--surface, #fff);
+      border: 1px dashed var(--line, #d1d5db);
+      border-radius: var(--radius-card, 20px);
+      padding: 20px;
+      text-align: center;
+      color: var(--muted, #4b5563);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html?v=94">
+        <span class="brand-dot"></span>
+        <span>دليل البلد — إنخل</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-bar">
+      <a class="btn btn-brand" href="index.html?v=94">← الرئيسية</a>
+    </div>
+
+    <section class="section-hero" id="sectionHero" data-section="services" aria-label="القسم">
+      <img class="section-hero__img" id="heroImg" src="logo-services.png?v=94" alt="" onerror="this.style.display='none';" />
+      <div class="section-hero__overlay">
+        <span class="section-hero__badge" id="heroBadge">إنخل</span>
+        <h1 class="section-hero__title" id="heroTitle">جاري التحميل...</h1>
+        <p class="section-hero__sub" id="heroDesc"></p>
+      </div>
+    </section>
+
+    <h2 class="sec-title" id="providersTitle">المزوّدون المتوفرون</h2>
+    <section class="providers-stack" id="providersList"></section>
+
+    <section class="order-card" id="orderBox">
+      <h2>إرسال طلب عبر واتساب</h2>
+      <form class="form-grid" id="dynamicOrderForm">
+        <select id="providerSelect" required></select>
+        <input required id="clientName" type="text" placeholder="الاسم الكامل" />
+        <input required id="clientPhone" type="tel" placeholder="رقم الهاتف" />
+        <input id="clientAddress" type="text" placeholder="العنوان / الموقع في إنخل أو المنطقة" />
+        <textarea id="clientNotes" placeholder="تفاصيل الطلب أو الموعد المناسب"></textarea>
+        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل</div>
+  </footer>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var sectionId = (params.get("id") || "services").trim();
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      fetch("data.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("فشل تحميل data.json");
+          return res.json();
+        })
+        .then(function (data) {
+          var ver = encodeURIComponent(data.version || "94");
+          var sections = Array.isArray(data.sections) ? data.sections : [];
+          var providers = Array.isArray(data.providers) ? data.providers : [];
+
+          var section = sections.find(function (s) { return s.id === sectionId; }) || sections[0];
+          var heroEl = document.getElementById("sectionHero");
+          var heroImg = document.getElementById("heroImg");
+          var heroBadge = document.getElementById("heroBadge");
+          var heroTitle = document.getElementById("heroTitle");
+          var heroDesc = document.getElementById("heroDesc");
+
+          if (section) {
+            document.title = section.title + " | دليل البلد — إنخل";
+            heroEl.setAttribute("data-section", section.id);
+            heroBadge.textContent = section.badge || "إنخل";
+            heroTitle.textContent = section.title || "";
+            heroDesc.textContent = section.desc || "";
+            if (section.img) {
+              heroImg.src = section.img + "?v=" + ver;
+              heroImg.alt = section.title || "";
+            }
+          }
+
+          var filtered = providers.filter(function (p) { return p.sectionId === sectionId; });
+          var listEl = document.getElementById("providersList");
+          var selectEl = document.getElementById("providerSelect");
+
+          if (!filtered.length) {
+            listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مضافون في هذا القسم حالياً.</div>';
+            selectEl.innerHTML = '<option value="">لا يوجد مزوّد متاح</option>';
+            return;
+          }
+
+          listEl.innerHTML = filtered.map(function (p) {
+            var features = Array.isArray(p.features) ? p.features : [];
+            var listHtml = features.length
+              ? '<ul class="provider-list">' + features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>"
+              : "";
+            var imgSrc = p.img ? (esc(p.img) + "?v=" + ver) : "";
+            var waNum = String(p.wa || "").replace(/\D/g, "");
+            var telNum = String(p.phone || "").replace(/\s+/g, "");
+
+            return (
+              '<article class="provider-card" data-section="' + esc(p.sectionId || sectionId) + '">' +
+                '<div class="provider-hero">' +
+                  (imgSrc ? '<img src="' + imgSrc + '" alt="' + esc(p.name) + '" onerror="this.style.display=\'none\';" />' : "") +
+                  '<div class="provider-hero__overlay">' +
+                    '<div class="provider-hero__top"><span></span><span class="badge">' + esc(p.badge || section.title || "") + "</span></div>" +
+                    '<h3 class="provider-hero__title">' + esc(p.name) + "</h3>" +
+                    '<p class="provider-hero__sub">' + esc(p.summary || "") + (telNum ? ' • <span class="phone-ltr">' + esc(telNum) + "</span>" : "") + "</p>" +
+                  "</div>" +
+                "</div>" +
+                '<div class="provider-body">' +
+                  listHtml +
+                  '<div class="provider-actions">' +
+                    (telNum ? '<a class="btn btn-brand" href="tel:' + esc(telNum) + '">اتصال مباشر</a>' : "") +
+                    (waNum ? '<a class="btn btn-wa" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : "") +
+                    '<button type="button" class="btn btn-soft" data-pick-provider="' + esc(p.id) + '">اختيار للحجز</button>' +
+                  "</div>" +
+                "</div>" +
+              "</article>"
+            );
+          }).join("");
+
+          selectEl.innerHTML = filtered.map(function (p) {
+            return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.badge ? " — " + esc(p.badge) : "") + "</option>";
+          }).join("");
+
+          listEl.addEventListener("click", function (e) {
+            var btn = e.target.closest("[data-pick-provider]");
+            if (!btn) return;
+            selectEl.value = btn.getAttribute("data-pick-provider");
+            document.getElementById("orderBox").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+
+          var form = document.getElementById("dynamicOrderForm");
+          form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var chosen = filtered.find(function (p) { return p.id === selectEl.value; }) || filtered[0];
+            if (!chosen) return;
+            var targetWa = String(chosen.wa || chosen.phone || "").replace(/\D/g, "");
+            if (targetWa.startsWith("09")) targetWa = "963" + targetWa.slice(1);
+
+            var lines = [
+              "طلب من دليل البلد — " + (section ? section.title : sectionId),
+              "المزوّد: " + chosen.name,
+              "الاسم: " + document.getElementById("clientName").value.trim(),
+              "الهاتف: " + document.getElementById("clientPhone").value.trim(),
+              "العنوان: " + (document.getElementById("clientAddress").value.trim() || "غير محدد"),
+              "التفاصيل: " + (document.getElementById("clientNotes").value.trim() || "لا يوجد")
+            ];
+            var url = "https://wa.me/" + targetWa + "?text=" + encodeURIComponent(lines.join("\n"));
+            window.open(url, "_blank", "noopener,noreferrer");
+          });
+        })
+        .catch(function () {
+          document.getElementById("providersList").innerHTML =
+            '<div class="empty-state">تعذّر قراءة data.json — تأكد من وجوده في جذر المستودع وصحة صياغة JSON.</div>';
+        });
+    })();
+  </script>
+</body>
+</html>
