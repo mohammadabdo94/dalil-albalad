@@ -51,7 +51,6 @@ jobs:
             }
           }
           dependencyResolutionManagement {
-            repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
             repositories {
               google()
               mavenCentral()
@@ -97,7 +96,8 @@ jobs:
             }
           }
           dependencies {
-            implementation 'androidx.appcompat:appcompat:1.7.0'
+            implementation 'androidx.core:core-ktx:1.12.0'
+            implementation 'androidx.appcompat:appcompat:1.6.1'
           }
           EOF
 
