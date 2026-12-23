@@ -435,50 +435,6 @@
   })();
 </script>
 
-    (function () {
-      var WA_NUMBER = "9639XXXXXXXX"; // ضع رقم العرّاب بصيغة دولية بدون + أو أصفار بادئة
-      var form = document.getElementById("orderForm");
-      if (!form) return;
-
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        var nameEl = document.getElementById("customerName") || form.querySelector('input[type="text"]');
-        var phoneEl = document.getElementById("customerPhone") || form.querySelector('input[type="tel"]');
-        var addrEl = document.getElementById("customerAddress") || form.querySelector("textarea");
-        var payEl = document.getElementById("paymentMethod") || form.querySelector("select");
-
-        var name = nameEl ? nameEl.value.trim() : "";
-        var phone = phoneEl ? phoneEl.value.trim() : "";
-        var address = addrEl ? addrEl.value.trim() : "";
-        var payment = payEl ? payEl.value : "الدفع نقداً عند الاستلام";
-
-        var cartItems = window.__CART_ITEMS__ || [];
-        var lines = [
-          "طلب جديد — شاورما العرّاب",
-          "الاسم: " + name,
-          "الهاتف: " + phone,
-          "العنوان: " + address,
-          "الدفع: " + payment
-        ];
-
-        if (Array.isArray(cartItems) && cartItems.length) {
-          lines.push("--- الأصناف ---");
-          var total = 0;
-          cartItems.forEach(function (it) {
-            var sub = (it.price || 0) * (it.qty || 1);
-            total += sub;
-            lines.push("• " + it.name + " × " + (it.qty || 1) + " = " + sub.toLocaleString("en-US") + " ل.س قديمة");
-          });
-          lines.push("المجموع: " + total.toLocaleString("en-US") + " ل.س قديمة");
-        }
-
-        var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
-        window.location.href = url;
-      });
-    })();
-  </script>
-
 
 </body>
 </html>
