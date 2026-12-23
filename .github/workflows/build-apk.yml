@@ -22,7 +22,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      -       - name: Prepare Android SDK
+      - name: Prepare Android SDK
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
@@ -35,7 +35,6 @@ jobs:
           else
             ls -la "$SDK_ROOT/platforms" "$SDK_ROOT/build-tools"
           fi
-
 
       - name: Create WebView Android project
         run: |
@@ -169,46 +168,4 @@ jobs:
                     origin: String?,
                     callback: GeolocationPermissions.Callback?
                   ) {
-                    callback?.invoke(origin, true, false)
-                  }
-                }
-
-                webViewClient = object : WebViewClient() {
-                  override fun shouldOverrideUrlLoading(
-                    view: WebView?,
-                    request: WebResourceRequest?
-                  ): Boolean {
-                    val uri = request?.url ?: return false
-                    val host = uri.host ?: ""
-                    if (uri.scheme == "tel" || host.contains("wa.me") || host.contains("whatsapp.com")) {
-                      startActivity(Intent(Intent.ACTION_VIEW, uri))
-                      return true
-                    }
-                    if (host == "mohammadabdo94.github.io") return false
-                    startActivity(Intent(Intent.ACTION_VIEW, uri))
-                    return true
-                  }
-                }
-              }
-              setContentView(webView)
-              webView.loadUrl(targetUrl)
-            }
-
-            @Deprecated("Deprecated in Java")
-            override fun onBackPressed() {
-              if (webView.canGoBack()) webView.goBack() else super.onBackPressed()
-            }
-          }
-          EOF
-
-      - name: Build Debug APK
-        working-directory: android-app
-        run: |
-          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: dalil-albalad-webview-apk
-          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+                    callback?.
