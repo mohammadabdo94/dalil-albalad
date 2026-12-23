@@ -295,3 +295,17 @@ body > header {
   font-size: 0.88rem;
   padding: 20px 16px 28px;
 }
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.container, .wrap, main, section {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+img, .hero-img, .item-card img {
+  max-width: 100%;
+  height: auto;
+}
