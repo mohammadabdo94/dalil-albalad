@@ -203,63 +203,7 @@
  
   </style>
 </head>
-<script>
-  (function () {
-    var WA_NUMBER = "9639XXXXXXXX"; // ضع رقم العرّاب بصيغة دولية بدون + أو أصفار بادئة
-    var ITEMS = [
-      { id: "shawarma-arabi", name: "شاورما عربي", price: 35000 },
-      { id: "shawarma-sandwich", name: "ساندويش شاورما", price: 20000 },
-      { id: "crispy-meal", name: "وجبة كريسبي", price: 85000 },
-      { id: "mendi-rice", name: "رز ومندي", price: 65000 }
-    ];
 
-    var cart = {};
-    var menuEl = document.getElementById("menu");
-    var cartEl = document.getElementById("cart");
-    var totalEl = document.getElementById("total");
-    var form = document.getElementById("orderForm");
-
-    function fmt(n) {
-      return Number(n || 0).toLocaleString("en-US") + " ل.س قديمة";
-    }
-
-    function showToast(msg) {
-      var t = document.getElementById("toast");
-      if (!t) return;
-      t.textContent = msg;
-      t.classList.add("show");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(function () { t.classList.remove("show"); }, 1600);
-    }
-
-    function renderMenu() {
-      if (!menuEl) return;
-      menuEl.innerHTML = "";
-      ITEMS.forEach(function (item) {
-        var card = document.createElement("div");
-        card.className = "item-card";
-        card.innerHTML =
-          '<div class="item-content">' +
-            '<h3>' + item.name + '</h3>' +
-            '<p class="price">' + fmt(item.price) + '</p>' +
-            '<button type="button" class="btn btn-brand" data-add="' + item.id + '">أضف للسلة</button>' +
-          '</div>';
-        menuEl.appendChild(card);
-      });
-    }
-
-    function renderCart() {
-      var keys = Object.keys(cart);
-      var total = 0;
-      window.__CART_ITEMS__ = [];
-
-      if (!keys.length) {
-        if (cartEl) cartEl.textContent = "السلة فارغة حالياً.";
-        if (totalEl) totalEl.textContent = "المجموع: " + fmt(0);
-        return;
-      }
-
-      if (cartEl) cartEl.innerHTML = "";
       keys.forEach(function (id) {
         var entry = cart[id];
         var sub = entry.price * entry.qty;
