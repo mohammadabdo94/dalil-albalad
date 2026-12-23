@@ -340,3 +340,45 @@
   </script>
 </body>
 </html>
+.container,
+.wrap,
+main {
+  max-width: 540px !important;
+  margin-inline: auto !important;
+  padding-inline: 14px !important;
+  box-sizing: border-box;
+}
+
+.section-hero__img,
+.vendor-cover,
+.menu-card img,
+.item-card img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 14px;
+  display: block;
+}
+
+.menu-grid,
+.items-grid,
+.products-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+.menu-card,
+.item-card,
+.product-card {
+  padding: 10px !important;
+  border-radius: 14px !important;
+  font-size: 0.9rem;
+}
+
+.menu-card h3,
+.item-card h3,
+.product-card h3 {
+  font-size: 0.98rem !important;
+  line-height: 1.35;
+}
