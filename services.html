@@ -1,1 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الخدمات | دليل البلد — إنخل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css?v=92" />
+  <style>
+    .services-stack {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 16px !important;
+      margin-top: 12px;
+    }
+    .service-card,
+    .order-card {
+      width: 100%;
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--line, #e5e7eb);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow, 0 6px 20px rgba(15, 23, 42, 0.07));
+    }
+    .service-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .service-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .service-top h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
+    .service-list {
+      margin: 0;
+      padding-right: 18px;
+      color: #374151;
+      font-size: 0.94rem;
+    }
+    .phone-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-weight: 800;
+    }
+    .service-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .order-card {
+      padding: 18px;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .order-card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-grid input,
+    .form-grid textarea,
+    .form-grid select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+    .form-grid textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-mark" href="index.html?v=92">
+        <span class="brand-dot"></span>
+        <span>دليل البلد — إنخل</span>
+      </a>
+    </div>
+  </header>
 
+  <main class="container">
+    <div class="page-bar">
+      <a class="btn btn-brand" href="index.html?v=92">← الرئيسية</a>
+    </div>
+
+    <section class="section-hero" data-section="services" aria-label="الخدمات">
+      <img class="section-hero__img" src="logo-services.png?v=92" alt="الخدمات — دليل البلد" onerror="this.style.display='none';" />
+      <div class="section-hero__overlay">
+        <span class="section-hero__badge">إنخل</span>
+        <h1 class="section-hero__title">الخدمات</h1>
+        <p class="section-hero__sub">خدمات زراعية وحراثة ومعدات محلية في إنخل ومحيطها.</p>
+      </div>
+    </section>
+
+    <h2 class="sec-title">الخدمات المتوفرة</h2>
+    <section class="services-stack">
+      <article class="service-card">
+        <div class="service-body">
+          <div class="service-top">
+            <h2>عمار هايل الخطيب</h2>
+            <span class="badge">عزاقة وحراثة</span>
+          </div>
+          <p style="margin:0;">رقم التواصل / واتساب: <span class="phone-ltr">0936165903</span></p>
+          <ul class="service-list">
+            <li>حرث حواكير</li>
+            <li>حرث أشجار زيتون</li>
+            <li>سرعة في الأداء والتزام في المواعيد</li>
+            <li>أسعار منافسة لجميع مناطق العمل</li>
+          </ul>
+          <div class="service-actions">
+            <a class="btn btn-brand" href="tel:0936165903">اتصال مباشر</a>
+            <a class="btn btn-wa" href="https://wa.me/963936165903" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="order-card">
+      <h2>طلب خدمة حراثة / عزاقة عبر واتساب</h2>
+      <form class="form-grid" id="serviceOrderForm">
+        <input required id="srvName" type="text" placeholder="الاسم الكامل" />
+        <input required id="srvPhone" type="tel" placeholder="رقم الهاتف" />
+        <select id="srvType">
+          <option value="حرث أشجار زيتون">حرث أشجار زيتون</option>
+          <option value="حرث حواكير">حرث حواكير</option>
+          <option value="عزاقة وحراثة مشتركة">عزاقة وحراثة مشتركة</option>
+        </select>
+        <input id="srvPlot" type="text" placeholder="الموقع / القطعة (مثال: أرض في إنخل، عدد الأشجار أو المساحة)" />
+        <textarea id="srvNotes" placeholder="ملاحظات إضافية أو موعد مناسب"></textarea>
+        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • الخدمات</div>
+  </footer>
+
+  <script>
+    (function () {
+      var WA_NUMBER = "963936165903";
+      var form = document.getElementById("serviceOrderForm");
+      if (!form) return;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var lines = [
+          "طلب خدمة — عمار هايل الخطيب",
+          "الاسم: " + document.getElementById("srvName").value.trim(),
+          "الهاتف: " + document.getElementById("srvPhone").value.trim(),
+          "نوع الخدمة: " + document.getElementById("srvType").value,
+          "الموقع / القطعة: " + (document.getElementById("srvPlot").value.trim() || "غير محدد"),
+          "ملاحظات: " + (document.getElementById("srvNotes").value.trim() || "لا يوجد")
+        ];
+        var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+    })();
+  </script>
+</body>
+</html>
