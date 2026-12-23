@@ -41,11 +41,20 @@
     .order-card * {
       box-sizing: border-box;
     }
+    .provider-cover-wrap {
+      width: 100%;
+      height: 240px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #07132b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     .provider-cover {
       width: 100%;
-      height: 190px;
-      object-fit: cover;
-      border-radius: 12px;
+      height: 100%;
+      object-fit: contain;
       display: block;
     }
     .provider-meta {
@@ -181,7 +190,9 @@
         data-provider-phone="0985941334"
         data-provider-wa="963985941334"
       >
-        <img class="provider-cover" src="porter-ink001.jpg" alt="بورتر للنقل — أبو محمد" />
+        <div class="provider-cover-wrap">
+          <img class="provider-cover" src="porter-ink001.jpg?v=2" alt="بورتر للنقل — أبو محمد" />
+        </div>
         <div class="provider-meta">
           <div>
             <h2 style="margin:0;">المزود المعتمد: بورتر للنقل (أبو محمد)</h2>
