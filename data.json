@@ -1,1 +1,52 @@
 
+{
+  "version": "94",
+  "sections": [
+    {
+      "id": "restaurants",
+      "title": "المطاعم",
+      "badge": "إنخل",
+      "desc": "اطلب من أي مطعم بتريده",
+      "img": "logo-restaurants.png"
+    },
+    {
+      "id": "butcher",
+      "title": "اللحومات",
+      "badge": "طازج",
+      "desc": "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.",
+      "img": "logo-butcher.png"
+    },
+    {
+      "id": "taxi",
+      "title": "تكسي طلب",
+      "badge": "24/7",
+      "desc": "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.",
+      "img": "logo-taxi.png"
+    },
+    {
+      "id": "services",
+      "title": "الخدمات",
+      "badge": "إنخل",
+      "desc": "ابحث عن أي خدمة تريدها",
+      "img": "logo-services.png"
+    }
+  ],
+  "providers": [
+    {
+      "id": "ammar-alkhatib",
+      "sectionId": "services",
+      "name": "عمار هايل الخطيب",
+      "badge": "عزاقة وحراثة",
+      "summary": "حرث حواكير وأشجار زيتون",
+      "phone": "0936165903",
+      "wa": "963936165903",
+      "img": "ammar-service.jpg",
+      "features": [
+        "حرث حواكير",
+        "حرث أشجار زيتون",
+        "سرعة في الأداء والتزام في المواعيد",
+        "أسعار منافسة لجميع مناطق العمل"
+      ]
+    }
+  ]
+}
