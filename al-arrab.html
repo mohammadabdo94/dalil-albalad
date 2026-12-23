@@ -3,398 +3,412 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شاورما العرّاب | دليل البلد</title>
+  <title>شاورما العرّاب | دليل البلد — إنخل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=87" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="theme.css?v=127" />
   <style>
-    .menu {
+    :root {
+      --arrab-brand: #1b4332;
+      --arrab-accent: #2d6a4f;
+      --arrab-bg: #f6f8f7;
+      --arrab-card: #ffffff;
+      --arrab-line: #e2e8f0;
+      --arrab-text: #111827;
+      --arrab-muted: #64748b;
+    }
+
+    body {
+      margin: 0;
+      background: var(--arrab-bg);
+      color: var(--arrab-text);
+      font-family: "Cairo", sans-serif;
+      padding-bottom: 92px;
+    }
+
+    .container,
+    .wrap,
+    main {
+      max-width: 540px !important;
+      margin-inline: auto !important;
+      padding-inline: 14px !important;
+      box-sizing: border-box;
+    }
+
+    .page-bar {
+      display: flex;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .hero-frame {
+      border-radius: 20px !important;
+      -webkit-border-radius: 20px !important;
+      overflow: hidden !important;
+      background: #111827;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+      margin-bottom: 14px;
+    }
+
+    .hero-frame img,
+    .section-hero__img,
+    .vendor-cover {
+      width: 100% !important;
+      height: 215px !important;
+      max-height: 215px !important;
+      object-fit: cover !important;
+      object-position: center !important;
+      border-radius: 20px !important;
+      -webkit-border-radius: 20px !important;
+      display: block !important;
+    }
+
+    .vendor-header {
+      background: var(--arrab-card);
+      border: 1px solid var(--arrab-line);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+
+    .vendor-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .vendor-title-row h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--arrab-brand);
+    }
+
+    .vendor-meta {
+      margin: 4px 0;
+      font-size: 0.9rem;
+      color: var(--arrab-muted);
+      line-height: 1.6;
+    }
+
+    .phone-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-weight: 700;
+      color: var(--arrab-text);
+    }
+
+    .sec-title {
+      margin: 14px 0 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--arrab-brand);
+    }
+
+    .menu-grid,
+    .items-grid,
+    .products-grid {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 12px !important;
-      margin-bottom: 24px;
     }
-    @media (min-width: 820px) {
-      .menu {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-        gap: 14px !important;
-      }
-    }
-    .item-card {
-      background: var(--surface, #ffffff);
-      border-radius: 14px;
+
+    .menu-card,
+    .item-card,
+    .product-card {
+      background: var(--arrab-card);
+      border: 1px solid var(--arrab-line);
+      border-radius: 16px !important;
       overflow: hidden;
-      box-shadow: var(--shadow, 0 4px 14px rgba(0,0,0,0.06));
-      border: 1px solid var(--line, #e5e7eb);
       display: flex;
       flex-direction: column;
-      min-width: 0;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
-    .item-card img {
+
+    .menu-card img,
+    .item-card img,
+    .product-card img {
       width: 100%;
-      aspect-ratio: 4 / 3;
-      height: auto;
+      height: 118px;
       object-fit: cover;
+      object-position: center;
+      border-radius: 14px 14px 0 0;
       display: block;
     }
-    .item-content {
-      padding: 10px 12px 12px;
+
+    .card-body {
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 6px;
       flex: 1;
     }
-    .item-content h3 {
+
+    .card-body h3 {
       margin: 0;
-      color: var(--brand, #1f2937);
       font-size: 0.96rem;
       font-weight: 800;
       line-height: 1.35;
+      color: var(--arrab-text);
     }
+
     .price {
-      color: var(--muted, #6b7280);
-      font-weight: 700;
-      font-size: 0.84rem;
       margin: 0;
-    }
-    .item-content .btn {
-      margin-top: auto;
-      padding: 8px 10px;
       font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--arrab-accent);
     }
-    .cart,
-    .order-card {
+
+    .add-btn {
+      margin-top: auto;
       width: 100%;
-      max-width: 100%;
-      background: var(--surface, #ffffff);
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 16px;
-      box-shadow: var(--shadow, 0 4px 14px rgba(0,0,0,0.06));
-      border: 1px solid var(--line, #e5e7eb);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: var(--arrab-brand);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .cart *,
-    .order-card * {
-      box-sizing: border-box;
+
+    .add-btn:active {
+      transform: scale(0.98);
     }
-    .cart-row {
+
+    .cart-bar {
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 30;
+      background: #fff;
+      border-top: 1px solid var(--arrab-line);
+      box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.1);
+      padding: 10px 14px;
+    }
+
+    .cart-bar__inner {
+      max-width: 540px;
+      margin: 0 auto;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      padding: 9px 4px;
-      border-bottom: 1px solid var(--line, #e5e7eb);
+      justify-content: space-between;
+      gap: 10px;
     }
+
+    .cart-summary {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--arrab-text);
+      line-height: 1.35;
+    }
+
     .cart-actions {
       display: flex;
-      gap: 6px;
-      align-items: center;
+      gap: 8px;
     }
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .form-grid input,
-    .form-grid textarea,
-    .form-grid select {
-      width: 100% !important;
-      max-width: 100% !important;
-      padding: 13px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 14px;
-      font-family: inherit;
-      font-size: 0.98rem;
-      color: #111827;
-      background: #fff;
-      outline: none;
-    }
-    .form-grid textarea {
-      min-height: 96px;
-      resize: vertical;
-    }
-    .note,
-    .order-note {
-      background: var(--accent-soft, #fff7ed);
-      color: var(--accent-2, #9a3412);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 0.88rem;
-      line-height: 1.6;
-      margin-top: 12px;
-      text-align: center;
- }
-.section-hero,
-.section-hero__img,
-.vendor-cover,
-.hero-cover {
-  width: 100% !important;
-  height: auto !important;
-  max-height: 230px !important;
-  border-radius: 18px !important;
-  object-fit: cover !important;
-  object-position: center !important;
-  overflow: hidden !important;
-  display: block !important;
-  margin: 12px auto !important;
-}
 
+    .btn-send,
+    .btn-clear {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-send {
+      background: #16a34a;
+      color: #fff;
+    }
+
+    .btn-clear {
+      background: #eef2f7;
+      color: #334155;
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html">
+      <a class="brand-mark" href="index.html?v=127">
         <span class="brand-dot"></span>
-        <span>دليل البلد</span>
+        <span>دليل البلد — إنخل</span>
       </a>
     </div>
   </header>
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="restaurants.html">← المطاعم</a>
-      <a class="btn" href="index.html">الرئيسية</a>
+      <a class="btn btn-brand" href="restaurants.html?v=127">← المطاعم</a>
+      <a class="btn" href="index.html?v=127">الرئيسية</a>
     </div>
 
-    <section class="hero-card">
-      <img class="hero-img" src="al-arrab-cover.jpg?v=125" alt="شاورما العرّاب" />
-      <div class="hero-overlay">
-        <span class="badge">إنخل</span>
+    <div class="hero-frame">
+      <img
+        class="section-hero__img vendor-cover"
+        src="al-arrab-cover.jpg?v=127"
+        alt="شاورما العرّاب — إنخل"
+        onerror="this.style.display='none';"
+      />
+    </div>
+
+    <section class="vendor-header" aria-label="معلومات المطعم">
+      <div class="vendor-title-row">
         <h1>شاورما العرّاب</h1>
-        <p>شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي</p>
+        <span class="badge">إنخل</span>
       </div>
+      <p class="vendor-meta">شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي</p>
+      <p class="vendor-meta">
+        الموقع: إنخل | شرق مفرق سملين بـ 200 متر<br />
+        للطلب والاستفسار: <span class="phone-ltr">0994693968</span>
+      </p>
     </section>
 
     <h2 class="sec-title">شاورما العرّاب — القائمة</h2>
-    <div class="menu" id="menu"></div>
 
-    <section class="cart">
-      <h2>سلة الطلب</h2>
-      <div id="cart">السلة فارغة حالياً.</div>
-      <h3 id="total">المجموع: 0 ل.س قديمة</h3>
+    <section class="menu-grid" id="arrabMenu">
+      <article class="menu-card">
+        <img src="al-arrab-shawarma-arabi.jpg?v=127" alt="شاورما عربي" onerror="this.src='al-arrab-cover.jpg?v=127';" />
+        <div class="card-body">
+          <h3>شاورما عربي</h3>
+          <p class="price">35,000 ل.س قديمة</p>
+          <button class="add-btn" type="button" data-name="شاورما عربي" data-price="35000">أضف للسلة</button>
+        </div>
+      </article>
+
+      <article class="menu-card">
+        <img src="al-arrab-shawarma-sandwich.jpg?v=127" alt="ساندويش شاورما" onerror="this.src='al-arrab-cover.jpg?v=127';" />
+        <div class="card-body">
+          <h3>ساندويش شاورما</h3>
+          <p class="price">20,000 ل.س قديمة</p>
+          <button class="add-btn" type="button" data-name="ساندويش شاورما" data-price="20000">أضف للسلة</button>
+        </div>
+      </article>
+
+      <article class="menu-card">
+        <img src="al-arrab-broasted.jpg?v=127" alt="بروستد" onerror="this.src='al-arrab-cover.jpg?v=127';" />
+        <div class="card-body">
+          <h3>بروستد</h3>
+          <p class="price">90,000 ل.س قديمة</p>
+          <button class="add-btn" type="button" data-name="بروستد" data-price="90000">أضف للسلة</button>
+        </div>
+      </article>
+
+      <article class="menu-card">
+        <img src="al-arrab-crispy-meal.jpg?v=127" alt="وجبة كريسبي" onerror="this.src='al-arrab-cover.jpg?v=127';" />
+        <div class="card-body">
+          <h3>وجبة كريسبي</h3>
+          <p class="price">85,000 ل.س قديمة</p>
+          <button class="add-btn" type="button" data-name="وجبة كريسبي" data-price="85000">أضف للسلة</button>
+        </div>
+      </article>
+
+      <article class="menu-card">
+        <img src="al-arrab-crispy-sandwich.jpg?v=127" alt="ساندويش كريسبي" onerror="this.src='al-arrab-cover.jpg?v=127';" />
+        <div class="card-body">
+          <h3>ساندويش كريسبي</h3>
+          <p class="price">25,000 ل.س قديمة</p>
+          <button class="add-btn" type="button" data-name="ساندويش كريسبي" data-price="25000">أضف للسلة</button>
+        </div>
+      </article>
+
+      <article class="menu-card">
+        <img src="al-arrab-grill-rice.jpg?v=127" alt="مشاوي مع رز" onerror="this.src='al-arrab-cover.jpg?v=127';" />
+        <div class="card-body">
+          <h3>مشاوي مع رز</h3>
+          <p class="price">75,000 ل.س قديمة</p>
+          <button class="add-btn" type="button" data-name="مشاوي مع رز" data-price="75000">أضف للسلة</button>
+        </div>
+      </article>
     </section>
-
-    <section class="order-card">
-      <h2>معلومات الزبون</h2>
-      <form class="form-grid" id="orderForm">
-        <input required id="customerName" type="text" placeholder="اسم الزبون" />
-        <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
-        <textarea required id="customerAddress" rows="3" placeholder="العنوان بالتفصيل"></textarea>
-        <select id="paymentMethod">
-          <option value="الدفع نقداً عند الاستلام">الدفع نقداً عند الاستلام</option>
-          <option value="الدفع الإلكتروني (غير مفعل)" disabled>الدفع الإلكتروني (غير مفعل)</option>
-        </select>
-        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
-      </form>
-    </section>
-
-    <p class="note">
-      الأسعار بالليرة السورية القديمة وتحتاج إلى تأكيد المطعم قبل الإطلاق.
-    </p>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل • شاورما العرّاب</div>
-  </footer>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="cart-bar" aria-live="polite">
+    <div class="cart-bar__inner">
+      <div class="cart-summary" id="cartSummary">السلة فارغة — اختر أصنافك</div>
+      <div class="cart-actions">
+        <button class="btn-clear" id="clearCartBtn" type="button">تفريغ</button>
+        <button class="btn-send" id="sendOrderBtn" type="button">إرسال واتساب</button>
+      </div>
+    </div>
+  </div>
 
   <script>
-    (function () {
-      var WA_NUMBER = "963994693968";
-      var VER = "125";
+    const WA_PHONE = "963994693968";
+    const cart = new Map();
 
-      var ITEMS = [
-        { id: "shawarma-arabi", name: "شاورما عربي", price: 35000, img: "shawarma.jpg" },
-        { id: "shawarma-sandwich", name: "ساندويش شاورما", price: 20000, img: "shawarma.jpg" },
-        { id: "broasted", name: "بروستد", price: 90000, img: "broasted.jpg" },
-        { id: "crispy-meal", name: "وجبة كريسبي", price: 85000, img: "crispy.jpg" },
-        { id: "crispy-sandwich", name: "ساندويش كريسبي", price: 25000, img: "crispy-sandwich.jpg" },
-        { id: "grill-rice", name: "مشاوي مع رز", price: 75000, img: "grill-rice.jpg" },
-        { id: "grill-fries", name: "مشاوي مع بطاطا", price: 70000, img: "grill-fries.jpg" },
-        { id: "mandi", name: "مندي", price: 65000, img: "mandi.jpg" }
-      ];
+    const summaryEl = document.getElementById("cartSummary");
+    const sendBtn = document.getElementById("sendOrderBtn");
+    const clearBtn = document.getElementById("clearCartBtn");
 
-      var cart = {};
-      var menuEl = document.getElementById("menu");
-      var cartEl = document.getElementById("cart");
-      var totalEl = document.getElementById("total");
-      var form = document.getElementById("orderForm");
+    function formatPrice(num) {
+      return Number(num).toLocaleString("en-US") + " ل.س قديمة";
+    }
 
-      function fmt(n) {
-        return Number(n || 0).toLocaleString("en-US") + " ل.س قديمة";
-      }
+    function renderCart() {
+      let totalQty = 0;
+      let totalPrice = 0;
 
-      function showToast(msg) {
-        var t = document.getElementById("toast");
-        if (!t) return;
-        t.textContent = msg;
-        t.classList.add("show");
-        clearTimeout(showToast._t);
-        showToast._t = setTimeout(function () { t.classList.remove("show"); }, 1600);
-      }
-
-      function renderMenu() {
-        if (!menuEl) return;
-        menuEl.innerHTML = "";
-        ITEMS.forEach(function (item) {
-          var card = document.createElement("div");
-          card.className = "item-card";
-          card.innerHTML =
-            '<img src="' + item.img + '?v=' + VER + '" alt="' + item.name + '" onerror="this.style.display=\'none\';" />' +
-            '<div class="item-content">' +
-              '<h3>' + item.name + '</h3>' +
-              '<p class="price">' + fmt(item.price) + '</p>' +
-              '<button type="button" class="btn btn-brand" data-add="' + item.id + '">أضف للسلة</button>' +
-            '</div>';
-          menuEl.appendChild(card);
-        });
-      }
-
-      function renderCart() {
-        var keys = Object.keys(cart);
-        var total = 0;
-
-        if (!keys.length) {
-          if (cartEl) cartEl.textContent = "السلة فارغة حالياً.";
-          if (totalEl) totalEl.textContent = "المجموع: " + fmt(0);
-          return;
-        }
-
-        if (cartEl) cartEl.innerHTML = "";
-        keys.forEach(function (id) {
-          var entry = cart[id];
-          var sub = entry.price * entry.qty;
-          total += sub;
-
-          if (cartEl) {
-            var row = document.createElement("div");
-            row.className = "cart-row";
-            row.innerHTML =
-              '<span>' + entry.name + ' × ' + entry.qty + ' — ' + fmt(sub) + '</span>' +
-              '<span class="cart-actions">' +
-                '<button type="button" class="btn" data-dec="' + id + '">-</button>' +
-                '<button type="button" class="btn btn-brand" data-inc="' + id + '">+</button>' +
-              '</span>';
-            cartEl.appendChild(row);
-          }
-        });
-
-        if (totalEl) totalEl.textContent = "المجموع: " + fmt(total);
-      }
-
-      document.addEventListener("click", function (e) {
-        var btn = e.target.closest("button");
-        if (!btn) return;
-
-        var addId = btn.getAttribute("data-add");
-        var incId = btn.getAttribute("data-inc");
-        var decId = btn.getAttribute("data-dec");
-
-        if (addId) {
-          var found = ITEMS.find(function (x) { return x.id === addId; });
-          if (!found) return;
-          if (!cart[addId]) cart[addId] = { name: found.name, price: found.price, qty: 0 };
-          cart[addId].qty += 1;
-          renderCart();
-          showToast("تمت إضافة " + found.name);
-        } else if (incId && cart[incId]) {
-          cart[incId].qty += 1;
-          renderCart();
-        } else if (decId && cart[decId]) {
-          cart[decId].qty -= 1;
-          if (cart[decId].qty <= 0) delete cart[decId];
-          renderCart();
-        }
+      cart.forEach((item) => {
+        totalQty += item.qty;
+        totalPrice += item.qty * item.price;
       });
 
-      if (form) {
-        form.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var keys = Object.keys(cart);
-          if (!keys.length) {
-            showToast("أضف صنفاً واحداً على الأقل إلى السلة");
-            return;
-          }
-
-          var name = (document.getElementById("customerName").value || "").trim();
-          var phone = (document.getElementById("customerPhone").value || "").trim();
-          var address = (document.getElementById("customerAddress").value || "").trim();
-          var payment = document.getElementById("paymentMethod").value || "الدفع نقداً عند الاستلام";
-
-          var lines = [
-            "طلب جديد — شاورما العرّاب",
-            "الاسم: " + name,
-            "الهاتف: " + phone,
-            "العنوان: " + address,
-            "الدفع: " + payment,
-            "--- الأصناف ---"
-          ];
-
-          var total = 0;
-          keys.forEach(function (id) {
-            var it = cart[id];
-            var sub = it.price * it.qty;
-            total += sub;
-            lines.push("• " + it.name + " × " + it.qty + " = " + fmt(sub));
-          });
-          lines.push("المجموع: " + fmt(total));
-
-          var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
-          window.location.href = url;
-        });
+      if (totalQty === 0) {
+        summaryEl.textContent = "السلة فارغة — اختر أصنافك";
+        return;
       }
 
-      renderMenu();
+      summaryEl.innerHTML = `الأصناف: ${totalQty} <br />المجموع: ${formatPrice(totalPrice)}`;
+    }
+
+    document.querySelectorAll(".add-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.name;
+        const price = Number(btn.dataset.price || 0);
+        const current = cart.get(name) || { name, price, qty: 0 };
+        current.qty += 1;
+        cart.set(name, current);
+        renderCart();
+      });
+    });
+
+    clearBtn.addEventListener("click", () => {
+      cart.clear();
       renderCart();
-    })();
+    });
+
+    sendBtn.addEventListener("click", () => {
+      if (cart.size === 0) {
+        alert("أضف صنفاً واحداً على الأقل إلى السلة قبل الإرسال.");
+        return;
+      }
+
+      const lines = ["مرحباً شاورما العرّاب، أود طلب:", ""];
+      let totalPrice = 0;
+
+      cart.forEach((item) => {
+        const sub = item.qty * item.price;
+        totalPrice += sub;
+        lines.push(`• ${item.name} × ${item.qty} (${formatPrice(sub)})`);
+      });
+
+      lines.push("", `المجموع التقريبي: ${formatPrice(totalPrice)}`);
+      const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    renderCart();
   </script>
 </body>
 </html>
-.container,
-.wrap,
-main {
-  max-width: 540px !important;
-  margin-inline: auto !important;
-  padding-inline: 14px !important;
-  box-sizing: border-box;
-}
-
-.section-hero__img,
-.vendor-cover,
-.menu-card img,
-.item-card img {
-  width: 100%;
-  max-height: 220px;
-  object-fit: cover;
-  border-radius: 14px;
-  display: block;
-}
-
-.menu-grid,
-.items-grid,
-.products-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 12px !important;
-}
-
-.menu-card,
-.item-card,
-.product-card {
-  padding: 10px !important;
-  border-radius: 14px !important;
-  font-size: 0.9rem;
-}
-
-.menu-card h3,
-.item-card h3,
-.product-card h3 {
-  font-size: 0.98rem !important;
-  line-height: 1.35;
-}
