@@ -84,7 +84,7 @@ jobs:
               versionName "1.0"
             }
             compileOptions {
-              sourceCompatibility JavaVersion.VERSION.VERSION_17
+              sourceCompatibility JavaVersion.VERSION_17
               targetCompatibility JavaVersion.VERSION_17
             }
             kotlinOptions {
@@ -202,3 +202,17 @@ jobs:
 
       - name: Build Debug APK
         working-directory: android-app
+        run: |
+          if ! command -v gradle >/dev/null 2>&1; then
+            curl -sSL https://services.gradle.org/distributions/gradle-8.7-bin.zip -o /tmp/gradle.zip
+            unzip -q /tmp/gradle.zip -d /tmp/gradle
+            export PATH="/tmp/gradle/gradle-8.7/bin:$PATH"
+          fi
+          gradle wrapper --gradle-version 8.7 --distribution-type bin --no-daemon
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dalil-albalad-webview-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
