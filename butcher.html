@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=131" />
+  <link rel="stylesheet" href="theme.css?v=132" />
   <style>
     :root {
       --bg: #f4f6f5;
@@ -86,25 +86,29 @@
     .vendor-cover-ov h3 { font-size: 1.25rem; font-weight: 800; }
     .vendor-cover-ov p { font-size: 0.92rem; line-height: 1.45; }
     .vendor-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-    .vendor-line { margin: 0; font-size: 0.96rem; color: #374151; }
+    .vendor-line { margin: 0; font-size: 0.98rem; color: #374151; }
+    .vendor-muted { margin: 0; font-size: 0.88rem; color: #6b7280; line-height: 1.6; }
     .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; }
     .vendor-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 4px;
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 10px !important;
+      margin-top: 6px;
+      width: 100%;
     }
     .vendor-actions .btn {
-      width: 100%;
-      min-height: 46px;
-      padding: 11px 14px;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: 48px;
+      padding: 12px 14px;
       border-radius: 12px;
-      display: inline-flex;
+      display: inline-flex !important;
       align-items: center;
       justify-content: center;
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.98rem;
       text-decoration: none;
+      text-align: center;
     }
     .order-card {
       background: var(--surface);
@@ -143,7 +147,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=131">
+      <a class="brand-mark" href="index.html?v=132">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -152,11 +156,11 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=131">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=132">← الرئيسية</a>
     </div>
 
     <section class="section-hero" data-section="butcher" aria-label="اللحومات">
-      <img class="section-hero__img" src="logo-butcher.png?v=131" alt="اللحومات" onerror="this.style.display='none'" />
+      <img class="section-hero__img" src="logo-butcher.png?v=132" alt="اللحومات" onerror="this.style.display='none'" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge">طازج</span>
         <h1 class="section-hero__title">اللحومات</h1>
@@ -180,10 +184,10 @@
     </section>
   </main>
 
-  <script src="app.js?v=131"></script>
+  <script src="app.js?v=132"></script>
   <script>
     (function () {
-      var VER = "131";
+      var VER = "132";
       var FALLBACK_PROVIDERS = [
         {
           id: "kurdi-butcher",
@@ -246,6 +250,7 @@
               coverHtml +
               '<div class="vendor-body">' +
                 '<p class="vendor-line">للطلب والاستفسار: <span class="phone-ltr">' + escapeAttr(phone) + '</span></p>' +
+                '<p class="vendor-muted">التوصيل أو التجهيز حسب الطلب.</p>' +
                 '<div class="vendor-actions">' +
                   '<a class="btn btn-brand" href="tel:' + escapeAttr(phone) + '">اتصال مباشر</a>' +
                   '<a class="btn btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' +
