@@ -69,9 +69,9 @@
       box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
-    .vendor-cover-wrap {
-      position: relative;
-      cursor: pointer;
+    .vendor-cover-link {
+      display: block;
+      text-decoration: none;
       background: #0f172a;
     }
     .vendor-cover {
@@ -81,7 +81,11 @@
       display: block;
     }
     .vendor-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-    .vendor-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand); cursor: pointer; }
+    .vendor-title-link {
+      text-decoration: none;
+      color: var(--brand);
+    }
+    .vendor-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand); }
     .vendor-desc { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
     .vendor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .v-btn {
@@ -97,6 +101,7 @@
       cursor: pointer;
       font-family: inherit;
     }
+    .v-btn-menu { background: #c25900; color: #fff; border-color: #c25900; }
     .v-btn-wa { background: var(--accent); color: #fff; border-color: var(--accent); }
     .v-btn-call { background: var(--brand); color: #fff; border-color: var(--brand); }
     .v-btn-pick { background: #f8fafc; color: var(--ink); }
@@ -173,6 +178,7 @@
     </section>
   </main>
 
+  <script src="app.js?v=127"></script>
   <script>
     (function () {
       var VER = "127";
@@ -196,9 +202,13 @@
       var currentProviders = FALLBACK_PROVIDERS.slice();
 
       function resolveVendorUrl(p) {
-        if (p.url) return p.url.indexOf("v=") === -1 ? (p.url + "?v=" + VER) : p.url;
-        if (p.id === "kurdi-butcher") return "kurdi.html?v=" + VER;
-        return "#";
+        if (p && p.url) return p.url.indexOf("v=") === -1 ? (p.url + "?v=" + VER) : p.url;
+        if (p && p.id === "kurdi-butcher") return "kurdi.html?v=" + VER;
+        return "";
+      }
+
+      function escapeAttr(v) {
+        return String(v || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
       }
 
       function renderProviders(list) {
@@ -206,19 +216,32 @@
 
         vendorsEl.innerHTML = currentProviders.map(function (p, idx) {
           var targetUrl = resolveVendorUrl(p);
-          var wa = p.wa || "963994693968";
+          var wa = (p.wa || "963994693968").replace(/\D+/g, "");
           var phone = p.phone || "0994693968";
+          var imgSrc = (p.img || "kurdi-chicken.jpg") + "?v=" + VER;
+
+          var coverHtml = targetUrl
+            ? '<a class="vendor-cover-link" href="' + escapeAttr(targetUrl) + '"><img class="vendor-cover" src="' + escapeAttr(imgSrc) + '" alt="' + escapeAttr(p.name) + '" onerror="this.src=\'kurdi-chicken.jpg?v=' + VER + '\'"></a>'
+            : '<div class="vendor-cover-link"><img class="vendor-cover" src="' + escapeAttr(imgSrc) + '" alt="' + escapeAttr(p.name) + '" onerror="this.src=\'kurdi-chicken.jpg?v=' + VER + '\'"></div>';
+
+          var titleHtml = targetUrl
+            ? '<a class="vendor-title-link" href="' + escapeAttr(targetUrl) + '"><h3 class="vendor-title">' + escapeAttr(p.name) + '</h3></a>'
+            : '<h3 class="vendor-title">' + escapeAttr(p.name) + '</h3>';
+
+          var menuBtnHtml = targetUrl
+            ? '<a class="v-btn v-btn-menu" href="' + escapeAttr(targetUrl) + '">عرض الأصناف</a>'
+            : "";
+
           return (
-            '<article class="vendor-card" data-provider-id="' + p.id + '">' +
-              '<div class="vendor-cover-wrap" onclick="window.location.href=\'' + targetUrl + '\'">' +
-                '<img class="vendor-cover" src="' + (p.img || "kurdi-chicken.jpg") + '?v=' + VER + '" alt="' + p.name + '" onerror="this.src=\'kurdi-chicken.jpg?v=' + VER + '\'">' +
-              '</div>' +
+            '<article class="vendor-card" data-provider-id="' + escapeAttr(p.id) + '">' +
+              coverHtml +
               '<div class="vendor-body">' +
-                '<h3 class="vendor-title" onclick="window.location.href=\'' + targetUrl + '\'">' + p.name + '</h3>' +
-                '<p class="vendor-desc">' + (p.summary || "") + '</p>' +
+                titleHtml +
+                '<p class="vendor-desc">' + escapeAttr(p.summary || "") + '</p>' +
                 '<div class="vendor-actions">' +
+                  menuBtnHtml +
                   '<a class="v-btn v-btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">واتساب مباشر</a>' +
-                  '<a class="v-btn v-btn-call" href="tel:' + phone + '">اتصال مباشر</a>' +
+                  '<a class="v-btn v-btn-call" href="tel:' + escapeAttr(phone) + '">اتصال مباشر</a>' +
                   '<button type="button" class="v-btn v-btn-pick" data-pick-index="' + idx + '">اختيار للحجز</button>' +
                 '</div>' +
               '</div>' +
@@ -227,7 +250,7 @@
         }).join("");
 
         selectEl.innerHTML = currentProviders.map(function (p) {
-          return '<option value="' + p.id + '">' + p.name + '</option>';
+          return '<option value="' + escapeAttr(p.id) + '">' + escapeAttr(p.name) + '</option>';
         }).join("");
       }
 
@@ -246,7 +269,7 @@
         e.preventDefault();
         var selectedId = selectEl.value;
         var provider = currentProviders.find(function (p) { return p.id === selectedId; }) || currentProviders[0];
-        var wa = (provider && provider.wa) || "963994693968";
+        var wa = ((provider && provider.wa) || "963994693968").replace(/\D+/g, "");
         var name = document.getElementById("customerName").value.trim();
         var phone = document.getElementById("customerPhone").value.trim();
         var addr = document.getElementById("customerAddress").value.trim();
@@ -261,6 +284,14 @@
         ];
         window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
       });
+
+      if (window.DalilApp && typeof window.DalilApp.initCustomerFields === "function") {
+        window.DalilApp.initCustomerFields({
+          nameId: "customerName",
+          phoneId: "customerPhone",
+          addressId: "customerAddress"
+        });
+      }
 
       renderProviders(FALLBACK_PROVIDERS);
 
