@@ -110,6 +110,31 @@
     }
   })();
 </script>
+<script>
+  (function () {
+    const KURDI_URL = "kurdi.html?v=127";
+
+    document.querySelectorAll(".vendor-card, .provider-card, [data-provider='kurdi-butcher']").forEach(function (card) {
+      const cover = card.querySelector("img, .vendor-cover, .provider-cover, .card-img");
+      if (cover) {
+        cover.style.cursor = "pointer";
+        cover.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.location.href = KURDI_URL;
+        });
+      }
+
+      if (!card.dataset.kurdiBound) {
+        card.dataset.kurdiBound = "1";
+        card.addEventListener("click", function (e) {
+          if (e.target.closest("a, button, select, input, textarea")) return;
+          window.location.href = KURDI_URL;
+        });
+      }
+    });
+  })();
+</script>
 
 
 </body>
