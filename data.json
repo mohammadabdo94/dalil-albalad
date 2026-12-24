@@ -1,5 +1,5 @@
 {
-  "version": "127",
+  "version": "133",
   "currency": "ل.س قديمة",
   "sections": [
     {
@@ -41,7 +41,7 @@
       "phone": "0994693968",
       "wa": "963994693968",
       "img": "al-arrab-cover.jpg",
-      "url": "al-arrab.html?v=127"
+      "url": "al-arrab.html?v=133"
     },
     {
       "id": "panozzo",
@@ -52,7 +52,7 @@
       "phone": "0984671220",
       "wa": "963984671220",
       "img": "panozzo.jpg",
-      "url": "panozzo.html?v=127"
+      "url": "panozzo.html?v=133"
     },
     {
       "id": "kurdi-butcher",
@@ -63,7 +63,7 @@
       "phone": "0994693968",
       "wa": "963994693968",
       "img": "kurdi-chicken.jpg",
-      "url": "kurdi.html?v=127"
+      "url": "kurdi.html?v=133"
     },
     {
       "id": "lafi-taxi",
