@@ -24,22 +24,84 @@
       overflow: hidden;
       box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.1));
     }
-    .provider-cover-link { display: block; text-decoration: none; }
-    .provider-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-    .provider-list { margin: 0; padding-right: 18px; color: #374151; font-size: 0.95rem; line-height: 1.7; }
-    .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; }
-    .provider-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .order-card { padding: 18px; margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .order-card h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand, #1b4332); }
-    .form-grid { display: flex; flex-direction: column; gap: 12px; }
-    .form-grid input, .form-grid textarea, .form-grid select {
-      width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 14px;
-      font-family: inherit; font-size: 0.96rem; background: #fff;
+    .provider-cover-link {
+      display: block;
+      text-decoration: none;
     }
-    .form-grid textarea { min-height: 92px; resize: vertical; }
+    .provider-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .provider-line {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #374151;
+    }
+    .provider-list {
+      margin: 0;
+      padding-right: 18px;
+      color: #374151;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+    .phone-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-weight: 800;
+    }
+    .provider-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+    .provider-actions > a {
+      width: 100%;
+      min-height: 48px;
+    }
+    .order-card {
+      padding: 18px;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .order-card h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--brand, #1b4332);
+    }
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-grid input,
+    .form-grid textarea,
+    .form-grid select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      background: #fff;
+    }
+    .form-grid textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
     .empty-state {
-      background: var(--surface, #fff); border: 1px dashed var(--line, #d1d5db);
-      border-radius: var(--radius-card, 20px); padding: 20px; text-align: center; color: var(--muted, #4b5563);
+      background: var(--surface, #fff);
+      border: 1px dashed var(--line, #d1d5db);
+      border-radius: var(--radius-card, 20px);
+      padding: 20px;
+      text-align: center;
+      color: var(--muted, #4b5563);
     }
   </style>
 </head>
@@ -87,42 +149,125 @@
     <div class="container">دليل البلد — إنخل</div>
   </footer>
 
+  <script src="app.js?v=133"></script>
   <script>
     (function () {
       var VER = "133";
       var params = new URLSearchParams(window.location.search);
       var sectionId = (params.get("id") || "").trim();
 
-      var DEFAULTS = {
-        restaurants: { title: "المطاعم", badge: "إنخل", desc: "اطلب من أي مطعم تريده", img: "logo-restaurants.png" },
-        butcher:     { title: "اللحومات", badge: "طازج", desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.", img: "logo-butcher.png" },
-        taxi:        { title: "تكسي طلب", badge: "24/7", desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.", img: "logo-taxi.png" },
-        services:    { title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" }
+      var FALLBACK_SECTIONS = {
+        restaurants: {
+          id: "restaurants",
+          title: "المطاعم",
+          badge: "إنخل",
+          desc: "اطلب من أي مطعم تريده",
+          img: "logo-restaurants.png"
+        },
+        butcher: {
+          id: "butcher",
+          title: "اللحومات",
+          badge: "طازج",
+          desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.",
+          img: "logo-butcher.png"
+        },
+        taxi: {
+          id: "taxi",
+          title: "تكسي طلب",
+          badge: "24/7",
+          desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.",
+          img: "logo-taxi.png"
+        },
+        services: {
+          id: "services",
+          title: "الخدمات",
+          badge: "إنخل",
+          desc: "ابحث عن أي خدمة تريدها",
+          img: "logo-services.png"
+        }
       };
+
+      var FALLBACK_PROVIDERS = [
+        {
+          id: "al-arrab",
+          sectionId: "restaurants",
+          name: "شاورما العرّاب",
+          badge: "إنخل",
+          summary: "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي",
+          phone: "0994693968",
+          wa: "963994693968",
+          img: "al-arrab-cover.jpg",
+          url: "al-arrab.html?v=" + VER
+        },
+        {
+          id: "panozzo",
+          sectionId: "restaurants",
+          name: "بانوزو",
+          badge: "إنخل",
+          summary: "ساندويش، وجبات سريعة، ومقبلات",
+          phone: "0984671220",
+          wa: "963984671220",
+          img: "panozzo.jpg",
+          url: "panozzo.html?v=" + VER
+        },
+        {
+          id: "kurdi-butcher",
+          sectionId: "butcher",
+          name: "ملحمة الكردي",
+          badge: "إنخل • طازج",
+          summary: "فروج، أسماك طازجة، ومواد غذائية وتموينية",
+          phone: "0994693968",
+          wa: "963994693968",
+          img: "kurdi-chicken.jpg",
+          url: "kurdi.html?v=" + VER
+        },
+        {
+          id: "lafi-taxi",
+          sectionId: "taxi",
+          name: "لافي الحناوي (أبو محمد)",
+          badge: "24/7 • محافظات وحدود",
+          summary: "خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية",
+          phone: "0992002430",
+          wa: "963992002430",
+          img: "lafi-taxi.jpg",
+          features: ["كامل المحافظات السورية", "معابر وحدود", "طلبات داخلية"]
+        },
+        {
+          id: "porter-ink001",
+          sectionId: "taxi",
+          name: "بورتر للنقل — أبو محمّد",
+          badge: "24 ساعة • نقل ركاب وعفش",
+          summary: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة، نقل معدات وعفش — درعا - إنخل",
+          phone: "0985941334",
+          wa: "963985941334",
+          img: "porter-ink001.jpg",
+          features: ["نقل 6 ركاب", "صندوق كشف وغرفة مكيفة", "نقل معدات وعفش"]
+        },
+        {
+          id: "ammar-alkhatib",
+          sectionId: "services",
+          name: "عمار هايل الخطيب",
+          badge: "عزاقة وحراثة",
+          summary: "حرث حواكير وأشجار زيتون",
+          phone: "0936165903",
+          wa: "963936165903",
+          img: "ammar-service.jpg",
+          features: ["حرث حواكير", "حرث أشجار زيتون", "سرعة في الأداء والتزام في المواعيد", "أسعار منافسة لجميع مناطق العمل"]
+        }
+      ];
 
       var heroEl = document.getElementById("sectionHero");
       var heroImg = document.getElementById("heroImg");
       var heroBadge = document.getElementById("heroBadge");
       var heroTitle = document.getElementById("heroTitle");
       var heroDesc = document.getElementById("heroDesc");
+      var listEl = document.getElementById("providersList");
+      var selectEl = document.getElementById("providerSelect");
+      var formEl = document.getElementById("dynamicOrderForm");
 
-      function applyHero(id, cfg) {
-        if (!cfg) return;
-        document.title = cfg.title + " | دليل البلد — إنخل";
-        heroEl.setAttribute("data-section", id);
-        heroBadge.textContent = cfg.badge || "إنخل";
-        heroTitle.textContent = cfg.title || "";
-        heroDesc.textContent = cfg.desc || "";
-        if (cfg.img) {
-          heroImg.style.display = "";
-          heroImg.src = cfg.img + "?v=" + VER;
-          heroImg.alt = cfg.title || "";
-        }
-      }
-
-      if (DEFAULTS[sectionId]) {
-        applyHero(sectionId, DEFAULTS[sectionId]);
-      }
+      var activeSection = null;
+      var activeProviders = [];
+      var formBound = false;
 
       function esc(str) {
         return String(str || "")
@@ -132,12 +277,133 @@
           .replace(/"/g, "&quot;");
       }
 
+      function normalizeWa(raw, fallbackPhone) {
+        var digits = String(raw || fallbackPhone || "").replace(/\D+/g, "");
+        if (digits.startsWith("09")) digits = "963" + digits.slice(1);
+        return digits;
+      }
+
       function resolveUrl(p, ver) {
         var raw = (p && p.url) ? String(p.url).trim() : (p && p.id === "kurdi-butcher" ? "kurdi.html" : "");
         if (!raw) return "";
-        return raw.replace(/([?&]v=)[^&]+/, "$1" + ver) ||
-          (raw.indexOf("v=") === -1 ? (raw + (raw.indexOf("?") === -1 ? "?" : "&") + "v=" + ver) : raw);
+        if (/([?&]v=)[^&]+/.test(raw)) {
+          return raw.replace(/([?&]v=)[^&]+/, "$1" + ver);
+        }
+        return raw + (raw.indexOf("?") === -1 ? "?" : "&") + "v=" + ver;
       }
+
+      function applyHero(id, cfg, ver) {
+        if (!cfg) return;
+        var v = ver || VER;
+        document.title = (cfg.title || "القسم") + " | دليل البلد — إنخل";
+        heroEl.setAttribute("data-section", id);
+        heroBadge.textContent = cfg.badge || "إنخل";
+        heroTitle.textContent = cfg.title || "";
+        heroDesc.textContent = cfg.desc || "";
+        if (cfg.img) {
+          heroImg.style.display = "";
+          heroImg.src = cfg.img + "?v=" + v;
+          heroImg.alt = cfg.title || "";
+        }
+      }
+
+      function renderSectionView(id, sectionCfg, providers, ver) {
+        var v = ver || VER;
+        activeSection = sectionCfg;
+        activeProviders = Array.isArray(providers) ? providers : [];
+        applyHero(id, sectionCfg, v);
+
+        if (!activeProviders.length) {
+          listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مضافون في هذا القسم حالياً.</div>';
+          selectEl.innerHTML = '<option value="">لا يوجد مزوّد متاح</option>';
+          return;
+        }
+
+        listEl.innerHTML = activeProviders.map(function (p) {
+          var features = Array.isArray(p.features) ? p.features : [];
+          var listHtml = features.length
+            ? '<ul class="provider-list">' + features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>"
+            : "";
+          var imgSrc = p.img ? (esc(p.img) + "?v=" + v) : "";
+          var waNum = normalizeWa(p.wa, p.phone);
+          var telNum = String(p.phone || "").trim();
+          var targetUrl = resolveUrl(p, v);
+
+          var heroInner =
+            (imgSrc ? '<img src="' + imgSrc + '" alt="' + esc(p.name) + '" onerror="this.style.display=\'none\';" />' : "") +
+            '<div class="provider-hero__overlay">' +
+              '<div class="provider-hero__top"><span></span><span class="badge">' + esc(p.badge || (sectionCfg && sectionCfg.title) || "") + "</span></div>" +
+              '<h3 class="provider-hero__title">' + esc(p.name) + "</h3>" +
+              '<p class="provider-hero__sub">' + esc(p.summary || "") + "</p>" +
+            "</div>";
+
+          var heroHtml = targetUrl
+            ? '<a class="provider-hero provider-cover-link" href="' + esc(targetUrl) + '">' + heroInner + "</a>"
+            : '<div class="provider-hero">' + heroInner + "</div>";
+
+          return (
+            '<article class="provider-card" data-section="' + esc(p.sectionId || id) + '">' +
+              heroHtml +
+              '<div class="provider-body">' +
+                (telNum ? '<p class="provider-line">للطلب والاستفسار: <span class="phone-ltr">' + esc(telNum) + "</span></p>" : "") +
+                listHtml +
+                '<div class="provider-actions">' +
+                  (telNum ? '<a class="btn btn-brand" href="tel:' + esc(telNum) + '">اتصال مباشر</a>' : "") +
+                  (waNum ? '<a class="btn btn-wa" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : "") +
+                "</div>" +
+              "</div>" +
+            "</article>"
+          );
+        }).join("");
+
+        selectEl.innerHTML = activeProviders.map(function (p) {
+          return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.badge ? " — " + esc(p.badge) : "") + "</option>";
+        }).join("");
+
+        if (!formBound) {
+          formBound = true;
+          formEl.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var chosen = activeProviders.find(function (p) { return p.id === selectEl.value; }) || activeProviders[0];
+            if (!chosen) return;
+            var targetWa = normalizeWa(chosen.wa, chosen.phone);
+            var clientName = document.getElementById("clientName").value.trim();
+            var clientPhone = document.getElementById("clientPhone").value.trim();
+            var clientAddress = document.getElementById("clientAddress").value.trim();
+            var clientNotes = document.getElementById("clientNotes").value.trim();
+
+            if (window.DalilApp && typeof window.DalilApp.saveCustomer === "function") {
+              window.DalilApp.saveCustomer({ name: clientName, phone: clientPhone, address: clientAddress });
+            }
+
+            var lines = [
+              "طلب من دليل البلد — " + (activeSection ? activeSection.title : id),
+              "المزوّد: " + chosen.name,
+              "الاسم: " + clientName,
+              "الهاتف: " + clientPhone,
+              "العنوان: " + (clientAddress || "غير محدد"),
+              "التفاصيل: " + (clientNotes || "لا يوجد")
+            ];
+            window.open("https://wa.me/" + targetWa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
+          });
+        }
+      }
+
+      if (window.DalilApp && typeof window.DalilApp.initCustomerFields === "function") {
+        window.DalilApp.initCustomerFields({
+          nameId: "clientName",
+          phoneId: "clientPhone",
+          addressId: "clientAddress"
+        });
+      }
+
+      var initialSectionId = FALLBACK_SECTIONS[sectionId] ? sectionId : "services";
+      renderSectionView(
+        initialSectionId,
+        FALLBACK_SECTIONS[initialSectionId],
+        FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === initialSectionId; }),
+        VER
+      );
 
       fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
         .then(function (res) {
@@ -148,93 +414,15 @@
           var ver = encodeURIComponent(data.version || VER);
           var sections = Array.isArray(data.sections) ? data.sections : [];
           var providers = Array.isArray(data.providers) ? data.providers : [];
-
-          var section = sections.find(function (s) { return s.id === sectionId; });
-          if (section) {
-            applyHero(section.id, {
-              title: section.title,
-              badge: section.badge,
-              desc: section.desc,
-              img: section.img
-            });
-          } else if (!sectionId && sections[0]) {
-            sectionId = sections[0].id;
-            applyHero(sectionId, sections[0]);
-          }
-
-          var filtered = providers.filter(function (p) { return p.sectionId === sectionId; });
-          var listEl = document.getElementById("providersList");
-          var selectEl = document.getElementById("providerSelect");
-
+          var resolvedId = FALLBACK_SECTIONS[sectionId] ? sectionId : "services";
+          var section = sections.find(function (s) { return s.id === resolvedId; }) || FALLBACK_SECTIONS[resolvedId];
+          var filtered = providers.filter(function (p) { return p.sectionId === resolvedId; });
           if (!filtered.length) {
-            listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مضافون في هذا القسم حالياً.</div>';
-            selectEl.innerHTML = '<option value="">لا يوجد مزوّد متاح</option>';
-            return;
+            filtered = FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === resolvedId; });
           }
-
-          listEl.innerHTML = filtered.map(function (p) {
-            var features = Array.isArray(p.features) ? p.features : [];
-            var listHtml = features.length
-              ? '<ul class="provider-list">' + features.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>"
-              : "";
-            var imgSrc = p.img ? (esc(p.img) + "?v=" + ver) : "";
-            var waNum = String(p.wa || "").replace(/\D/g, "");
-            var telNum = String(p.phone || "").replace(/\s+/g, "");
-            var targetUrl = resolveUrl(p, ver);
-
-            var heroInner =
-              (imgSrc ? '<img src="' + imgSrc + '" alt="' + esc(p.name) + '" onerror="this.style.display=\'none\';" />' : "") +
-              '<div class="provider-hero__overlay">' +
-                '<div class="provider-hero__top"><span></span><span class="badge">' + esc(p.badge || (section && section.title) || "") + "</span></div>" +
-                '<h3 class="provider-hero__title">' + esc(p.name) + "</h3>" +
-                '<p class="provider-hero__sub">' + esc(p.summary || "") + (telNum ? ' • <span class="phone-ltr">' + esc(telNum) + "</span>" : "") + "</p>" +
-              "</div>";
-
-            var heroHtml = targetUrl
-              ? '<a class="provider-hero provider-cover-link" href="' + esc(targetUrl) + '">' + heroInner + "</a>"
-              : '<div class="provider-hero">' + heroInner + "</div>";
-
-            return (
-              '<article class="provider-card" data-section="' + esc(p.sectionId || sectionId) + '">' +
-                heroHtml +
-                '<div class="provider-body">' +
-                  listHtml +
-                  '<div class="provider-actions">' +
-                    (telNum ? '<a class="btn btn-brand" href="tel:' + esc(telNum) + '">اتصال مباشر</a>' : "") +
-                    (waNum ? '<a class="btn btn-wa" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : "") +
-                  "</div>" +
-                "</div>" +
-              "</article>"
-            );
-          }).join("");
-
-          selectEl.innerHTML = filtered.map(function (p) {
-            return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.badge ? " — " + esc(p.badge) : "") + "</option>";
-          }).join("");
-
-          var form = document.getElementById("dynamicOrderForm");
-          form.addEventListener("submit", function (e) {
-            e.preventDefault();
-            var chosen = filtered.find(function (p) { return p.id === selectEl.value; }) || filtered[0];
-            if (!chosen) return;
-            var targetWa = String(chosen.wa || chosen.phone || "").replace(/\D/g, "");
-            if (targetWa.startsWith("09")) targetWa = "963" + targetWa.slice(1);
-
-            var lines = [
-              "طلب من دليل البلد — " + (section ? section.title : sectionId),
-              "المزوّد: " + chosen.name,
-              "الاسم: " + document.getElementById("clientName").value.trim(),
-              "الهاتف: " + document.getElementById("clientPhone").value.trim(),
-              "العنوان: " + (document.getElementById("clientAddress").value.trim() || "غير محدد"),
-              "التفاصيل: " + (document.getElementById("clientNotes").value.trim() || "لا يوجد")
-            ];
-            window.open("https://wa.me/" + targetWa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
-          });
+          renderSectionView(resolvedId, section, filtered, ver);
         })
-        .catch(function () {
-          document.getElementById("providersList").innerHTML =
-            '<div class="empty-state">تعذّر قراءة data.json — تأكد من وجوده في جذر المستودع.</div>';
-        });
+        .catch(function () {});
     })();
   </script>
 </body>
