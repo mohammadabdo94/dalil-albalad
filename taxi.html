@@ -168,10 +168,21 @@
   <script>
     (function () {
       var VER = "130";
+      var FALLBACK_DRIVERS = [
+        {
+          id: "taxi-inkhil-1",
+          sectionId: "taxi",
+          name: "تكسي إنخل — خدمة 24/7",
+          summary: "توصيل داخلي وخارجي في إنخل والمناطق المجاورة",
+          phone: "0994693968",
+          wa: "963994693968"
+        }
+      ];
+
       var driversEl = document.getElementById("drivers");
       var selectEl = document.getElementById("driverSelect");
       var formEl = document.getElementById("taxiOrderForm");
-      var list = [];
+      var list = FALLBACK_DRIVERS.slice();
 
       function esc(v) {
         return String(v || "")
@@ -181,14 +192,10 @@
       }
 
       function renderDrivers(items) {
-        list = Array.isArray(items) ? items : [];
-        if (!list.length) {
-          driversEl.innerHTML = '<article class="vendor-card"><p class="vendor-desc">لا يوجد سائقون مضافون حالياً.</p></article>';
-          selectEl.innerHTML = '<option value="">لا يوجد سائق متاح</option>';
-          return;
-        }
+        list = (Array.isArray(items) && items.length) ? items : FALLBACK_DRIVERS.slice();
+
         driversEl.innerHTML = list.map(function (d, idx) {
-          var wa = String(d.wa || d.phone || "").replace(/\D+/g, "");
+          var wa = String(d.wa || d.whatsapp || d.phone || "").replace(/\D+/g, "");
           if (wa.startsWith("09")) wa = "963" + wa.slice(1);
           var phone = String(d.phone || "").trim();
           return (
@@ -209,6 +216,12 @@
         }).join("");
       }
 
+      function isTaxiProvider(p) {
+        if (!p || typeof p !== "object") return false;
+        var tag = String(p.sectionId || p.section || p.category || "").trim().toLowerCase();
+        return tag === "taxi" || tag === "taxis" || tag === "تكسي" || tag === "تكسي طلب";
+      }
+
       driversEl.addEventListener("click", function (e) {
         var btn = e.target.closest("[data-pick]");
         if (!btn) return;
@@ -222,7 +235,7 @@
       formEl.addEventListener("submit", function (e) {
         e.preventDefault();
         var chosen = list.find(function (d) { return (d.id || d.name) === selectEl.value; }) || list[0];
-        var wa = String((chosen && (chosen.wa || chosen.phone)) || "").replace(/\D+/g, "");
+        var wa = String((chosen && (chosen.wa || chosen.whatsapp || chosen.phone)) || "").replace(/\D+/g, "");
         if (wa.startsWith("09")) wa = "963" + wa.slice(1);
         var lines = [
           "طلب تكسي — دليل البلد (إنخل)",
@@ -245,13 +258,20 @@
         });
       }
 
+      // عرض فوري للبيانات الاحتياطية حتى لا تظهر الصفحة فارغة أثناء التحميل
+      renderDrivers(FALLBACK_DRIVERS);
+
       fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
-          if (!data || !Array.isArray(data.providers)) return renderDrivers([]);
-          renderDrivers(data.providers.filter(function (p) { return p.sectionId === "taxi"; }));
+          if (!data) return;
+          var sourceList = Array.isArray(data.providers)
+            ? data.providers
+            : (Array.isArray(data.taxi) ? data.taxi : []);
+          var taxiList = sourceList.filter(isTaxiProvider);
+          if (taxiList.length) renderDrivers(taxiList);
         })
-        .catch(function () { renderDrivers([]); });
+        .catch(function () {});
     })();
   </script>
 </body>
