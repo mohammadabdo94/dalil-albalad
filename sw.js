@@ -1,4 +1,4 @@
-const CACHE_NAME = "dalil-albalad-v133-fix";
+const CACHE_NAME = "dalil-albalad-v134-fix";
 
 const ASSETS_TO_CACHE = [
   "./",
