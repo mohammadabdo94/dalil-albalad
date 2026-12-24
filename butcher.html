@@ -7,135 +7,272 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=92" />
+  <link rel="stylesheet" href="theme.css?v=127" />
   <style>
-    .bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .sec { display: flex; align-items: center; gap: 8px; margin: 16px 0 12px; font-size: 1.25rem; font-weight: 800; color: var(--brand); }
-    .sec::before { content: ""; width: 4px; height: 22px; border-radius: 4px; background: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .card { background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); display: flex; flex-direction: column; transition: transform 0.15s ease; }
-    .card:active { transform: scale(0.99); }
-    .thumb { height: 165px; background: #eaf4ee; display: block; }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .title-link { text-decoration: none; color: var(--ink); }
-    .title-link h3 { margin: 0; font-size: 1.08rem; font-weight: 800; color: var(--brand); }
-    .muted { color: var(--muted); font-size: 0.88rem; margin: 0; line-height: 1.45; }
-    @media (max-width: 540px) { .grid { grid-template-columns: 1fr; } }
+    :root {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --ink: #111827;
+      --muted: #64748b;
+      --brand: #1b4332;
+      --accent: #16a34a;
+      --line: #e2e8f0;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
+      font-family: "Cairo", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      direction: rtl;
+      text-align: right;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    .container, main {
+      width: 100% !important;
+      max-width: 560px !important;
+      margin-inline: auto !important;
+      padding-inline: 14px !important;
+    }
+    .page-bar { display: flex; gap: 10px; margin: 14px 0; justify-content: flex-end; }
+    .hero-card {
+      position: relative;
+      border-radius: 20px !important;
+      overflow: hidden !important;
+      background: #0f172a;
+      color: #fff;
+      min-height: 205px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .hero-card img { width: 100%; height: 205px; object-fit: cover; display: block; opacity: 0.72; }
+    .hero-ov {
+      position: absolute;
+      inset: 0;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      gap: 6px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.2));
+    }
+    .sec-title { margin: 16px 0 10px; font-size: 1.15rem; font-weight: 800; color: var(--brand); }
+    .vendor-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .vendor-cover-wrap {
+      position: relative;
+      cursor: pointer;
+      background: #0f172a;
+    }
+    .vendor-cover {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+    .vendor-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .vendor-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand); cursor: pointer; }
+    .vendor-desc { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+    .vendor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .v-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .v-btn-wa { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .v-btn-call { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .v-btn-pick { background: #f8fafc; color: var(--ink); }
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .order-card h2 { margin: 0 0 12px; font-size: 1.12rem; color: var(--brand); }
+    .form-grid { display: flex; flex-direction: column; gap: 10px; }
+    .form-grid input, .form-grid textarea, .form-grid select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=92"><span class="brand-dot"></span><span>دليل البلد</span></a>
+      <a class="brand-mark" href="index.html?v=127">
+        <span class="brand-dot"></span>
+        <span>دليل البلد — إنخل</span>
+      </a>
     </div>
   </header>
 
   <main class="container">
-    <div class="bar">
-      <a class="btn btn-brand" href="index.html?v=92">← الرئيسية</a>
+    <div class="page-bar">
+      <a class="btn btn-brand" href="index.html?v=127">← الرئيسية</a>
     </div>
 
-    <section class="section-hero" data-section="butcher" aria-label="اللحومات والفروج">
-      <img class="section-hero__img" src="logo-butcher.png?v=92" alt="اللحومات والفروج — دليل البلد" onerror="this.style.display='none'" />
-      <div class="section-hero__overlay">
-        <span class="section-hero__badge">إنخل</span>
-        <h1 class="section-hero__title">اللحومات والفروج</h1>
-        <p class="section-hero__sub">ملاحم وفروج وأسماك طازجة في إنخل — اضغط على المحل لفتح القائمة</p>
+    <section class="hero-card">
+      <img src="logo-butcher.png?v=127" alt="اللحومات" onerror="this.style.display='none'" />
+      <div class="hero-ov">
+        <span class="badge">طازج</span>
+        <h1 style="margin:0;">اللحومات</h1>
+        <p style="margin:0;">تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.</p>
       </div>
     </section>
 
-    <h2 class="sec">الملاحم المتوفرة</h2>
-    <div class="grid" id="shops"></div>
+    <h2 class="sec-title">المزوّدون المتوفرون</h2>
+    <div id="vendors"></div>
 
-    <footer class="site-footer">دليل البلد — إنخل • اللحومات</footer>
+    <section class="order-card">
+      <h2>إرسال طلب عبر واتساب</h2>
+      <form class="form-grid" id="butcherOrderForm">
+        <select id="vendorSelect" required></select>
+        <input id="customerName" type="text" required placeholder="الاسم الكامل" />
+        <input id="customerPhone" type="tel" required placeholder="رقم الهاتف" />
+        <textarea id="customerAddress" rows="3" required placeholder="العنوان / الموقع في إنخل أو المنطقة"></textarea>
+        <textarea id="customerNotes" rows="2" placeholder="تفاصيل الطلب (الوزن، التقطيع، ملاحظات)"></textarea>
+        <button class="btn-submit" type="submit">إرسال الطلب عبر واتساب</button>
+      </form>
+    </section>
   </main>
 
   <script>
-    const VER = "92";
-    const shops = [
-      {
-        name: "فروج الكردي",
-        desc: "فروج، أسماك طازجة، ومواد غذائية وتموينية — 0994693968",
-        img: "kurdi-chicken.jpg",
-        href: "kurdi.html?v=" + VER
-      }
-    ];
+    (function () {
+      var VER = "127";
+      var FALLBACK_PROVIDERS = [
+        {
+          id: "kurdi-butcher",
+          sectionId: "butcher",
+          name: "ملحمة الكردي",
+          badge: "إنخل • طازج",
+          summary: "فروج، أسماك طازجة، ومواد غذائية وتموينية",
+          phone: "0994693968",
+          wa: "963994693968",
+          img: "kurdi-chicken.jpg",
+          url: "kurdi.html?v=" + VER
+        }
+      ];
 
-    document.getElementById("shops").innerHTML = shops.map(function (s) {
-      return (
-        '<article class="card">' +
-          '<a class="thumb" href="' + s.href + '">' +
-            '<img src="' + s.img + '?v=' + VER + '" alt="' + s.name + '" onerror="this.style.display=\'none\'">' +
-          '</a>' +
-          '<div class="body">' +
-            '<a class="title-link" href="' + s.href + '"><h3>' + s.name + '</h3></a>' +
-            '<p class="muted">' + s.desc + '</p>' +
-          '</div>' +
-        '</article>'
-      );
-    }).join("");
-<script>
-  (function () {
-    var fallbackVendors = [
-      {
-        id: "kurdi",
-        name: "ملحمة الكردي",
-        url: "kurdi.html?v=127",
-        phone: "0994693968",
-        desc: "فروج، أسماك طازجة، ومواد غذائية وتموينية"
-      }
-    ];
+      var vendorsEl = document.getElementById("vendors");
+      var selectEl = document.getElementById("vendorSelect");
+      var formEl = document.getElementById("butcherOrderForm");
+      var currentProviders = FALLBACK_PROVIDERS.slice();
 
-    var listContainer = document.querySelector("#vendors, .vendors-list, .providers-list");
-    var selectEl = document.querySelector("select#vendorSelect, select[name='vendor'], .order-card select");
-
-    var isListEmpty = !listContainer || /لا يوجد مزوّدون/.test(listContainer.textContent || "");
-    if (isListEmpty && listContainer) {
-      listContainer.innerHTML = fallbackVendors.map(function (v) {
-        return (
-          '<a class="vendor-card" href="' + v.url + '" style="display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:10px;">' +
-            '<strong style="color:#1b4332;font-size:1.05rem;">' + v.name + '</strong>' +
-            '<div style="color:#64748b;font-size:0.9rem;margin-top:4px;">' + v.desc + '</div>' +
-            '<div style="color:#111827;font-size:0.85rem;margin-top:4px;direction:ltr;text-align:right;">' + v.phone + '</div>' +
-          '</a>'
-        );
-      }).join("");
-    }
-
-    if (selectEl && (!selectEl.options.length || /لا يوجد مزوّد متاح/.test(selectEl.textContent || ""))) {
-      selectEl.innerHTML = fallbackVendors.map(function (v) {
-        return '<option value="' + v.id + '">' + v.name + '</option>';
-      }).join("");
-    }
-  })();
-</script>
-<script>
-  (function () {
-    const KURDI_URL = "kurdi.html?v=127";
-
-    document.querySelectorAll(".vendor-card, .provider-card, [data-provider='kurdi-butcher']").forEach(function (card) {
-      const cover = card.querySelector("img, .vendor-cover, .provider-cover, .card-img");
-      if (cover) {
-        cover.style.cursor = "pointer";
-        cover.addEventListener("click", function (e) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.location.href = KURDI_URL;
-        });
+      function resolveVendorUrl(p) {
+        if (p.url) return p.url.indexOf("v=") === -1 ? (p.url + "?v=" + VER) : p.url;
+        if (p.id === "kurdi-butcher") return "kurdi.html?v=" + VER;
+        return "#";
       }
 
-      if (!card.dataset.kurdiBound) {
-        card.dataset.kurdiBound = "1";
-        card.addEventListener("click", function (e) {
-          if (e.target.closest("a, button, select, input, textarea")) return;
-          window.location.href = KURDI_URL;
-        });
+      function renderProviders(list) {
+        currentProviders = (list && list.length) ? list : FALLBACK_PROVIDERS.slice();
+
+        vendorsEl.innerHTML = currentProviders.map(function (p, idx) {
+          var targetUrl = resolveVendorUrl(p);
+          var wa = p.wa || "963994693968";
+          var phone = p.phone || "0994693968";
+          return (
+            '<article class="vendor-card" data-provider-id="' + p.id + '">' +
+              '<div class="vendor-cover-wrap" onclick="window.location.href=\'' + targetUrl + '\'">' +
+                '<img class="vendor-cover" src="' + (p.img || "kurdi-chicken.jpg") + '?v=' + VER + '" alt="' + p.name + '" onerror="this.src=\'kurdi-chicken.jpg?v=' + VER + '\'">' +
+              '</div>' +
+              '<div class="vendor-body">' +
+                '<h3 class="vendor-title" onclick="window.location.href=\'' + targetUrl + '\'">' + p.name + '</h3>' +
+                '<p class="vendor-desc">' + (p.summary || "") + '</p>' +
+                '<div class="vendor-actions">' +
+                  '<a class="v-btn v-btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">واتساب مباشر</a>' +
+                  '<a class="v-btn v-btn-call" href="tel:' + phone + '">اتصال مباشر</a>' +
+                  '<button type="button" class="v-btn v-btn-pick" data-pick-index="' + idx + '">اختيار للحجز</button>' +
+                '</div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join("");
+
+        selectEl.innerHTML = currentProviders.map(function (p) {
+          return '<option value="' + p.id + '">' + p.name + '</option>';
+        }).join("");
       }
-    });
-  })();
-</script>
 
+      vendorsEl.addEventListener("click", function (e) {
+        var pickBtn = e.target.closest("[data-pick-index]");
+        if (!pickBtn) return;
+        var idx = Number(pickBtn.getAttribute("data-pick-index"));
+        var chosen = currentProviders[idx];
+        if (chosen) {
+          selectEl.value = chosen.id;
+          formEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
 
+      formEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var selectedId = selectEl.value;
+        var provider = currentProviders.find(function (p) { return p.id === selectedId; }) || currentProviders[0];
+        var wa = (provider && provider.wa) || "963994693968";
+        var name = document.getElementById("customerName").value.trim();
+        var phone = document.getElementById("customerPhone").value.trim();
+        var addr = document.getElementById("customerAddress").value.trim();
+        var notes = document.getElementById("customerNotes").value.trim();
+
+        var lines = [
+          "طلب جديد — " + (provider ? provider.name : "اللحومات"),
+          "الاسم: " + name,
+          "الهاتف: " + phone,
+          "العنوان: " + addr,
+          "ملاحظات: " + (notes || "لا يوجد")
+        ];
+        window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+      });
+
+      renderProviders(FALLBACK_PROVIDERS);
+
+      fetch("data.json?v=" + VER, { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.providers)) return;
+          var butcherList = data.providers.filter(function (p) { return p.sectionId === "butcher"; });
+          if (butcherList.length) renderProviders(butcherList);
+        })
+        .catch(function () {});
+    })();
+  </script>
 </body>
 </html>
