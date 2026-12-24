@@ -1,5 +1,5 @@
 (() => {
-  const APP_VERSION = "71";
+  const APP_VERSION = "127";
   const CUSTOMER_KEY = "dalil_albalad_customer_v1";
   const BASKET_PREFIX = "dalil_albalad_basket_";
 
@@ -29,7 +29,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function escapeJs(str = "") {
@@ -38,6 +39,11 @@
 
   function normalizePhone(phone = "") {
     return String(phone).replace(/\D+/g, "");
+  }
+
+  function withVersion(url = "", ver = APP_VERSION) {
+    if (!url) return "";
+    return url.includes("v=") ? url : `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(ver)}`;
   }
 
   function loadCustomer() {
@@ -120,14 +126,14 @@
     const grid = document.getElementById(gridId);
     if (!grid) return;
 
-    const fbSrc = fallbackImg ? `${fallbackImg}?v=${encodeURIComponent(ver)}` : "";
+    const fbSrc = fallbackImg ? withVersion(fallbackImg, ver) : "";
     const onErrAttr = fbSrc
       ? `data-fb="0" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${escapeHtml(fbSrc)}';}else{this.remove();}"`
       : `onerror="this.remove();"`;
 
     grid.innerHTML = products
       .map((p, idx) => {
-        const imgSrc = p.image ? `${p.image}?v=${encodeURIComponent(ver)}` : "";
+        const imgSrc = p.image ? withVersion(p.image, ver) : "";
         const loadingAttr = idx < 2 ? "eager" : "lazy";
         const imgHtml = imgSrc
           ? `<img class="item-img" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.name)}" loading="${loadingAttr}" ${onErrAttr}>`
@@ -184,7 +190,7 @@
 
   function sendWhatsAppOrder(event, {
     storeTitle = "دليل البلد — إنخل",
-    defaultPhone = "963983556590",
+    defaultPhone = "963994693968",
     lineSelectId = "lineSelect",
     nameId = "customerName",
     phoneId = "customerPhone",
@@ -222,6 +228,7 @@
 
   window.DalilApp = {
     version: APP_VERSION,
+    withVersion,
     showToast,
     copyPhone,
     normalizePhone,
