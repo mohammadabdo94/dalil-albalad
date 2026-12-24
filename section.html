@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=133" />
+  <link rel="stylesheet" href="theme.css?v=134" />
   <style>
     .providers-stack {
       display: grid;
@@ -96,7 +96,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=133">
+      <a class="brand-mark" href="index.html?v=134">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -105,7 +105,7 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=133">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=134">← الرئيسية</a>
     </div>
 
     <section class="section-hero" id="sectionHero" data-section="" aria-label="القسم">
@@ -139,7 +139,7 @@
 
   <script>
     (function () {
-      var VER = "133";
+      var VER = "134";
       var params = new URLSearchParams(window.location.search);
       var rawId = (params.get("id") || params.get("section") || "services").trim().toLowerCase();
       var sectionId = rawId === "service" ? "services" : (rawId === "taxis" ? "taxi" : rawId);
@@ -197,6 +197,7 @@
       var listEl = document.getElementById("providersList");
       var selectEl = document.getElementById("providerSelect");
       var formEl = document.getElementById("dynamicOrderForm");
+      var orderBoxEl = document.getElementById("orderBox");
 
       var activeSection = null;
       var activeProviders = [];
@@ -238,6 +239,13 @@
         }
       }
 
+      function toggleOrderForm(id) {
+        var hideForm = (id === "services" || id === "taxi");
+        if (orderBoxEl) {
+          orderBoxEl.style.display = hideForm ? "none" : "";
+        }
+      }
+
       function mergeProviders(id, remoteProviders) {
         var defaults = FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === id; });
         var map = {};
@@ -253,6 +261,7 @@
         activeSection = sectionCfg;
         activeProviders = Array.isArray(providers) ? providers : [];
         applyHero(id, sectionCfg, v);
+        toggleOrderForm(id);
 
         if (!activeProviders.length) {
           listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مضافون في هذا القسم حالياً.</div>';
