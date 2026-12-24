@@ -1,5 +1,5 @@
 (() => {
-  const APP_VERSION = "127";
+  const APP_VERSION = "133";
   const CUSTOMER_KEY = "dalil_albalad_customer_v1";
   const BASKET_PREFIX = "dalil_albalad_basket_";
 
