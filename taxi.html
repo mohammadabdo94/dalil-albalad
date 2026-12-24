@@ -3,124 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تكسي طلب | دليل البلد — إنخل</title>
+  <title>التكسي والنقل | دليل البلد — إنخل</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="theme.css?v=130" />
   <style>
-    :root {
-      --bg: #f4f6f5;
-      --surface: #ffffff;
-      --ink: #111827;
-      --muted: #64748b;
-      --brand: #1b4332;
-      --accent: #16a34a;
-      --line: #e2e8f0;
-      --shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+    .providers-stack {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 16px !important;
+      margin-top: 12px;
     }
-    html, body {
-      margin: 0;
-      padding: 0;
+    .provider-card,
+    .order-card {
+      width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
-      font-family: "Cairo", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      direction: rtl;
-      text-align: right;
+      background: var(--surface, #ffffff);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow, 0 6px 20px rgba(15, 23, 42, 0.07));
+      border: 1px solid var(--line, #e5e7eb);
+      display: flex;
+      flex-direction: column;
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    .container, main {
-      width: 100% !important;
-      max-width: 560px !important;
-      margin-inline: auto !important;
-      padding-inline: 14px !important;
+    .provider-card.is-selected {
+      border-color: var(--brand, #1b4332);
+      box-shadow: 0 0 0 2px rgba(27, 67, 50, 0.18), var(--shadow);
     }
-    .page-bar { display: flex; gap: 10px; margin: 14px 0; justify-content: flex-end; }
-    .hero-card {
+    .provider-cover-wrap {
       position: relative;
-      border-radius: 20px !important;
-      overflow: hidden !important;
-      background: #0f172a;
-      color: #fff;
-      min-height: 205px;
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
+      height: 235px;
+      background: #0b1320;
+      overflow: hidden;
     }
-    .hero-card img { width: 100%; height: 205px; object-fit: cover; display: block; opacity: 0.72; }
-    .hero-ov {
+    .provider-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .provider-cover-ov {
       position: absolute;
       inset: 0;
-      padding: 18px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: flex-start;
       gap: 6px;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.2));
+      background: linear-gradient(
+        to top,
+        rgba(5, 12, 24, 0.92) 0%,
+        rgba(5, 12, 24, 0.45) 55%,
+        rgba(5, 12, 24, 0.08) 100%
+      );
+      color: #ffffff;
     }
-    .sec-title { margin: 16px 0 10px; font-size: 1.15rem; font-weight: 800; color: var(--brand); }
-    .vendor-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
+    .provider-cover-ov h2,
+    .provider-cover-ov p {
+      margin: 0;
+      color: #ffffff;
+    }
+    .provider-cover-ov h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .provider-cover-ov p {
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .provider-body {
+      padding: 16px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
+    }
+    .provider-phone {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--ink, #111827);
+    }
+    .phone-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-weight: 800;
+    }
+    .provider-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
-    .vendor-title { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--brand); }
-    .vendor-desc { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
-    .vendor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .v-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 9px 14px;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.9rem;
-      border: 1px solid var(--line);
-      cursor: pointer;
-      font-family: inherit;
+    .provider-actions .btn-full {
+      grid-column: 1 / -1;
     }
-    .v-btn-wa { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .v-btn-call { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .v-btn-pick { background: #f8fafc; color: var(--ink); }
     .order-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 24px;
+      padding: 18px;
+      margin-top: 20px;
+      gap: 12px;
     }
-    .order-card h2 { margin: 0 0 12px; font-size: 1.12rem; color: var(--brand); }
-    .form-grid { display: flex; flex-direction: column; gap: 10px; }
-    .form-grid input, .form-grid textarea, .form-grid select {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid #cbd5e1;
-      font-family: inherit;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-    .btn-submit {
-      width: 100%;
-      padding: 12px;
-      border: 0;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-family: inherit;
-      font-size: 1rem;
+    .order-card h2 {
+      margin: 0;
+      font-size: 1.2rem;
       font-weight: 800;
-      cursor: pointer;
+      color: var(--brand, #1b4332);
+    }
+    .selected-provider-banner {
+      background: var(--brand-soft, #eaf4ee);
+      color: var(--brand, #1b4332);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .form-grid input,
+    .form-grid textarea,
+    .form-grid select {
+      width: 100% !important;
+      max-width: 100% !important;
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: #111827;
+      background: #fff;
+      outline: none;
+    }
+    .form-grid textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+    .location-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .location-status {
+      font-size: 0.88rem;
+      color: var(--muted, #6b7280);
+    }
+    .note {
+      background: var(--accent-soft, #fff7ed);
+      color: var(--accent-2, #9a3412);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    @media (max-width: 480px) {
+      .provider-actions {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -139,139 +202,215 @@
       <a class="btn btn-brand" href="index.html?v=130">← الرئيسية</a>
     </div>
 
-    <section class="hero-card">
-      <img src="logo-taxi.png?v=130" alt="تكسي طلب" onerror="this.style.display='none'" />
-      <div class="hero-ov">
-        <span class="badge">24/7</span>
-        <h1 style="margin:0;">تكسي طلب</h1>
-        <p style="margin:0;">مقدّمو الخدمة مباشرة: اتصال، واتساب، وحجز فوري.</p>
+    <section class="hero-card" data-section="taxi" aria-label="قسم التكسي والنقل">
+      <img class="hero-img" src="logo-taxi.png?v=130" alt="قسم التكسي والنقل — دليل البلد" onerror="this.style.display='none';" />
+      <div class="hero-overlay">
+        <span class="badge">إنخل</span>
+        <h1>قسم التكسي والنقل</h1>
+        <p>اختر المزود المناسب للتواصل المباشر أو إرسال طلب حجز عبر واتساب</p>
       </div>
     </section>
 
-    <h2 class="sec-title">السائقون المتوفرون</h2>
-    <div id="drivers"></div>
+    <h2 class="sec-title">المزودون المعتمدون</h2>
+    <section class="providers-stack" id="providersGrid" aria-label="مزودو التكسي والنقل"></section>
 
-    <section class="order-card">
-      <h2>حجز رحلة عبر واتساب</h2>
+    <section class="order-card" id="orderSection">
+      <h2>حجز طلب تكسي أو نقل عبر واتساب</h2>
+      <div class="selected-provider-banner" id="selectedProviderBanner">
+        المزود المختار: لافي الحناوي (أبو محمد) — 0992002430
+      </div>
       <form class="form-grid" id="taxiOrderForm">
-        <select id="driverSelect" required></select>
-        <input id="customerName" type="text" required placeholder="الاسم الكامل" />
-        <input id="customerPhone" type="tel" required placeholder="رقم الهاتف" />
-        <textarea id="customerAddress" rows="3" required placeholder="نقطة الانطلاق والوجهة في إنخل أو المنطقة"></textarea>
-        <textarea id="customerNotes" rows="2" placeholder="ملاحظات (الموعد، عدد الركاب)"></textarea>
-        <button class="btn-submit" type="submit">إرسال الطلب عبر واتساب</button>
+        <select id="providerSelect" aria-label="اختر المزود">
+          <option value="lafi">لافي الحناوي (أبو محمد) — 0992002430</option>
+          <option value="porter">بورتر للنقل — أبو محمّد — 0985941334</option>
+        </select>
+        <input required id="customerName" type="text" placeholder="اسم الزبون" />
+        <input required id="customerPhone" type="tel" placeholder="رقم الهاتف" />
+        <input required id="tripDestination" type="text" placeholder="الوجهة (مثلاً: دمشق / معبر نصيب / جديدة يابوس / داخل البلد)" />
+        <textarea required id="customerAddress" rows="3" placeholder="نقطة الانطلاق والعنوان بالتفصيل"></textarea>
+        <div class="location-row">
+          <button class="btn" type="button" id="getLocationBtn">تحديد موقعي الحالي (GPS)</button>
+          <span class="location-status" id="locationStatus"></span>
+        </div>
+        <input id="customerLocationUrl" type="url" placeholder="رابط الموقع على الخرائط (اختياري)" />
+        <select id="tripType">
+          <option value="طلب داخلي">طلب داخلي</option>
+          <option value="سفر بين المحافظات">سفر بين المحافظات</option>
+          <option value="معابر وحدود">معابر وحدود</option>
+          <option value="نقل معدات وعفش">نقل معدات وعفش</option>
+          <option value="خدمة إسعافية طارئة">خدمة إسعافية طارئة</option>
+        </select>
+        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
       </form>
     </section>
+
+    <p class="note" id="orderNote">
+      الطلبات تُرسل مباشرة إلى واتساب لافي الحناوي (أبو محمد) على الرقم 0992002430.
+    </p>
   </main>
 
-  <script src="app.js?v=130"></script>
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل • التكسي والنقل</div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     (function () {
       var VER = "130";
-      var FALLBACK_DRIVERS = [
-        {
-          id: "taxi-inkhil-1",
-          sectionId: "taxi",
-          name: "تكسي إنخل — خدمة 24/7",
-          summary: "توصيل داخلي وخارجي في إنخل والمناطق المجاورة",
-          phone: "0994693968",
-          wa: "963994693968"
+      var providers = {
+        lafi: {
+          id: "lafi",
+          name: "لافي الحناوي (أبو محمد)",
+          badge: "24/7 • محافظات وحدود",
+          desc: "خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية",
+          phone: "0992002430",
+          wa: "963992002430",
+          img: "lafi-taxi.jpg?v=125"
+        },
+        porter: {
+          id: "porter",
+          name: "بورتر للنقل — أبو محمّد",
+          badge: "24 ساعة • نقل ركاب وعفش",
+          desc: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة، نقل معدات وعفش — درعا - إنخل",
+          phone: "0985941334",
+          wa: "963985941334",
+          img: "porter-ink001.jpg?v=" + VER
         }
-      ];
+      };
 
-      var driversEl = document.getElementById("drivers");
-      var selectEl = document.getElementById("driverSelect");
-      var formEl = document.getElementById("taxiOrderForm");
-      var list = FALLBACK_DRIVERS.slice();
+      var activeId = "lafi";
+      var grid = document.getElementById("providersGrid");
+      var select = document.getElementById("providerSelect");
+      var banner = document.getElementById("selectedProviderBanner");
+      var note = document.getElementById("orderNote");
+      var form = document.getElementById("taxiOrderForm");
+      var locBtn = document.getElementById("getLocationBtn");
+      var locInput = document.getElementById("customerLocationUrl");
+      var locStatus = document.getElementById("locationStatus");
+      var gpsText = "";
 
-      function esc(v) {
-        return String(v || "")
-          .replace(/&/g, "&amp;")
-          .replace(/"/g, "&quot;")
-          .replace(/</g, "&lt;");
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () { t.classList.remove("show"); }, 1800);
       }
 
-      function renderDrivers(items) {
-        list = (Array.isArray(items) && items.length) ? items : FALLBACK_DRIVERS.slice();
-
-        driversEl.innerHTML = list.map(function (d, idx) {
-          var wa = String(d.wa || d.whatsapp || d.phone || "").replace(/\D+/g, "");
-          if (wa.startsWith("09")) wa = "963" + wa.slice(1);
-          var phone = String(d.phone || "").trim();
+      function renderProviders() {
+        var list = [providers.lafi, providers.porter];
+        grid.innerHTML = list.map(function (p) {
+          var selectedClass = p.id === activeId ? " is-selected" : "";
           return (
-            '<article class="vendor-card">' +
-              '<h3 class="vendor-title">' + esc(d.name) + '</h3>' +
-              (d.summary ? '<p class="vendor-desc">' + esc(d.summary) + '</p>' : '') +
-              '<div class="vendor-actions">' +
-                (wa ? '<a class="v-btn v-btn-wa" href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener">واتساب مباشر</a>' : '') +
-                (phone ? '<a class="v-btn v-btn-call" href="tel:' + esc(phone) + '">اتصال مباشر</a>' : '') +
-                '<button type="button" class="v-btn v-btn-pick" data-pick="' + idx + '">اختيار للحجز</button>' +
+            '<article class="provider-card' + selectedClass + '" data-provider="' + p.id + '">' +
+              '<div class="provider-cover-wrap">' +
+                '<img class="provider-cover" src="' + p.img + '" alt="' + p.name + '" onerror="this.style.display=\'none\'">' +
+                '<div class="provider-cover-ov">' +
+                  '<span class="badge">' + p.badge + '</span>' +
+                  '<h2>' + p.name + '</h2>' +
+                  '<p>' + p.desc + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="provider-body">' +
+                '<p class="provider-phone">الهاتف / واتساب: <span class="phone-ltr">' + p.phone + '</span></p>' +
+                '<div class="provider-actions">' +
+                  '<a class="btn btn-brand" href="tel:' + p.phone + '">اتصال مباشر</a>' +
+                  '<a class="btn btn-wa" href="https://wa.me/' + p.wa + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' +
+                  '<button class="btn btn-full" type="button" data-select-provider="' + p.id + '">' +
+                    (p.id === activeId ? "تم اختياره للحجز ✓" : "اختيار للحجز") +
+                  '</button>' +
+                '</div>' +
               '</div>' +
             '</article>'
           );
         }).join("");
-
-        selectEl.innerHTML = list.map(function (d) {
-          return '<option value="' + esc(d.id || d.name) + '">' + esc(d.name) + '</option>';
-        }).join("");
       }
 
-      function isTaxiProvider(p) {
-        if (!p || typeof p !== "object") return false;
-        var tag = String(p.sectionId || p.section || p.category || "").trim().toLowerCase();
-        return tag === "taxi" || tag === "taxis" || tag === "تكسي" || tag === "تكسي طلب";
+      function setActiveProvider(id, scrollToForm) {
+        if (!providers[id]) return;
+        activeId = id;
+        var p = providers[id];
+        if (select) select.value = id;
+        if (banner) banner.textContent = "المزود المختار: " + p.name + " — " + p.phone;
+        if (note) note.textContent = "الطلبات تُرسل مباشرة إلى واتساب " + p.name + " على الرقم " + p.phone + ".";
+        renderProviders();
+        if (scrollToForm) {
+          document.getElementById("orderSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
 
-      driversEl.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-pick]");
+      grid.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-select-provider]");
         if (!btn) return;
-        var d = list[Number(btn.getAttribute("data-pick"))];
-        if (d) {
-          selectEl.value = d.id || d.name;
-          formEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        setActiveProvider(btn.getAttribute("data-select-provider"), true);
+        showToast("تم تحديد المزود للحجز");
       });
 
-      formEl.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var chosen = list.find(function (d) { return (d.id || d.name) === selectEl.value; }) || list[0];
-        var wa = String((chosen && (chosen.wa || chosen.whatsapp || chosen.phone)) || "").replace(/\D+/g, "");
-        if (wa.startsWith("09")) wa = "963" + wa.slice(1);
-        var lines = [
-          "طلب تكسي — دليل البلد (إنخل)",
-          chosen ? "السائق: " + chosen.name : "",
-          "الاسم: " + document.getElementById("customerName").value.trim(),
-          "الهاتف: " + document.getElementById("customerPhone").value.trim(),
-          "المسار: " + document.getElementById("customerAddress").value.trim(),
-          "ملاحظات: " + (document.getElementById("customerNotes").value.trim() || "لا يوجد")
-        ].filter(Boolean);
-        if (wa) {
-          window.open("https://wa.me/" + wa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
-        }
-      });
-
-      if (window.DalilApp && typeof window.DalilApp.initCustomerFields === "function") {
-        window.DalilApp.initCustomerFields({
-          nameId: "customerName",
-          phoneId: "customerPhone",
-          addressId: "customerAddress"
+      if (select) {
+        select.addEventListener("change", function () {
+          setActiveProvider(select.value, false);
         });
       }
 
-      // عرض فوري للبيانات الاحتياطية حتى لا تظهر الصفحة فارغة أثناء التحميل
-      renderDrivers(FALLBACK_DRIVERS);
+      if (locBtn) {
+        locBtn.addEventListener("click", function () {
+          if (!navigator.geolocation) {
+            if (locStatus) locStatus.textContent = "المتصفح لا يدعم GPS";
+            showToast("المتصفح لا يدعم GPS");
+            return;
+          }
+          if (locStatus) locStatus.textContent = "جاري تحديد الموقع...";
+          navigator.geolocation.getCurrentPosition(
+            function (pos) {
+              var lat = pos.coords.latitude.toFixed(6);
+              var lng = pos.coords.longitude.toFixed(6);
+              var mapUrl = "https://maps.google.com/?q=" + lat + "," + lng;
+              gpsText = mapUrl;
+              if (locInput && !locInput.value.trim()) locInput.value = mapUrl;
+              if (locStatus) locStatus.textContent = "تم تحديد الموقع";
+              showToast("تم التقاط الموقع");
+            },
+            function () {
+              if (locStatus) locStatus.textContent = "تعذر أخذ الموقع، يمكنك لصق الرابط يدوياً";
+              showToast("تعذر أخذ الموقع");
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        });
+      }
 
-      fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (data) {
-          if (!data) return;
-          var sourceList = Array.isArray(data.providers)
-            ? data.providers
-            : (Array.isArray(data.taxi) ? data.taxi : []);
-          var taxiList = sourceList.filter(isTaxiProvider);
-          if (taxiList.length) renderDrivers(taxiList);
-        })
-        .catch(function () {});
+      if (form) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var p = providers[activeId] || providers.lafi;
+          var name = (document.getElementById("customerName").value || "").trim();
+          var phone = (document.getElementById("customerPhone").value || "").trim();
+          var destination = (document.getElementById("tripDestination").value || "").trim();
+          var address = (document.getElementById("customerAddress").value || "").trim();
+          var locationUrl = ((locInput && locInput.value.trim()) || gpsText || "غير مرفق");
+          var tripType = document.getElementById("tripType").value || "طلب داخلي";
+
+          var lines = [
+            "طلب تكسي/نقل جديد — " + p.name,
+            "الاسم: " + name,
+            "الهاتف: " + phone,
+            "نوع الطلب: " + tripType,
+            "الوجهة: " + destination,
+            "نقطة الانطلاق / العنوان: " + address,
+            "اللوكيشن: " + locationUrl
+          ];
+
+          var url = "https://wa.me/" + p.wa + "?text=" + encodeURIComponent(lines.join("\n"));
+          var win = window.open(url, "_blank", "noopener,noreferrer");
+          if (!win) {
+            window.location.assign(url);
+          }
+        });
+      }
+
+      renderProviders();
     })();
   </script>
 </body>
