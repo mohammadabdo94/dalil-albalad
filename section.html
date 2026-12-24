@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=127" />
+  <link rel="stylesheet" href="theme.css?v=128" />
   <style>
     .providers-stack {
       display: grid;
@@ -27,15 +27,6 @@
     .provider-cover-link {
       display: block;
       text-decoration: none;
-    }
-    .provider-title-link {
-      text-decoration: none;
-      color: inherit;
-    }
-    .btn-menu {
-      background: #c25900;
-      color: #fff;
-      border-color: #c25900;
     }
     .provider-body {
       padding: 16px;
@@ -107,7 +98,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=127">
+      <a class="brand-mark" href="index.html?v=128">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -116,11 +107,11 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=127">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=128">← الرئيسية</a>
     </div>
 
     <section class="section-hero" id="sectionHero" data-section="services" aria-label="القسم">
-      <img class="section-hero__img" id="heroImg" src="logo-services.png?v=127" alt="" onerror="this.style.display='none';" />
+      <img class="section-hero__img" id="heroImg" src="logo-services.png?v=128" alt="" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge" id="heroBadge">إنخل</span>
         <h1 class="section-hero__title" id="heroTitle">جاري التحميل...</h1>
@@ -167,13 +158,13 @@
         return raw.indexOf("v=") === -1 ? (raw + (raw.indexOf("?") === -1 ? "?" : "&") + "v=" + ver) : raw;
       }
 
-      fetch("data.json?v=127&t=" + Date.now(), { cache: "no-store" })
+      fetch("data.json?v=128&t=" + Date.now(), { cache: "no-store" })
         .then(function (res) {
           if (!res.ok) throw new Error("فشل تحميل data.json");
           return res.json();
         })
         .then(function (data) {
-          var ver = encodeURIComponent(data.version || "127");
+          var ver = encodeURIComponent(data.version || "128");
           var sections = Array.isArray(data.sections) ? data.sections : [];
           var providers = Array.isArray(data.providers) ? data.providers : [];
 
@@ -234,10 +225,8 @@
                 '<div class="provider-body">' +
                   listHtml +
                   '<div class="provider-actions">' +
-                    (targetUrl ? '<a class="btn btn-menu" href="' + esc(targetUrl) + '">عرض الأصناف</a>' : "") +
                     (telNum ? '<a class="btn btn-brand" href="tel:' + esc(telNum) + '">اتصال مباشر</a>' : "") +
                     (waNum ? '<a class="btn btn-wa" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : "") +
-                    '<button type="button" class="btn btn-soft" data-pick-provider="' + esc(p.id) + '">اختيار للحجز</button>' +
                   "</div>" +
                 "</div>" +
               "</article>"
@@ -247,13 +236,6 @@
           selectEl.innerHTML = filtered.map(function (p) {
             return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.badge ? " — " + esc(p.badge) : "") + "</option>";
           }).join("");
-
-          listEl.addEventListener("click", function (e) {
-            var btn = e.target.closest("[data-pick-provider]");
-            if (!btn) return;
-            selectEl.value = btn.getAttribute("data-pick-provider");
-            document.getElementById("orderBox").scrollIntoView({ behavior: "smooth", block: "start" });
-          });
 
           var form = document.getElementById("dynamicOrderForm");
           form.addEventListener("submit", function (e) {
