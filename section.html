@@ -9,6 +9,44 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="theme.css?v=134" />
   <style>
+    .top-search-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0 14px;
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--line, #e5e7eb);
+      border-radius: 16px;
+      padding: 6px 8px;
+      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.08));
+    }
+    .top-search-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #111827;
+      padding: 8px 10px;
+      outline: none;
+    }
+    .top-search-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+    .top-search-clear {
+      background: #f3f4f6;
+      color: #374151;
+    }
     .providers-stack {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -108,6 +146,18 @@
       <a class="btn btn-brand" href="index.html?v=134">← الرئيسية</a>
     </div>
 
+    <form class="top-search-bar" id="topSearchForm" role="search" aria-label="بحث في المزوّدين">
+      <input
+        class="top-search-input"
+        id="sectionSearchInput"
+        type="search"
+        placeholder="ابحث باسم المزوّد، الخدمة، أو الرقم..."
+        autocomplete="off"
+      />
+      <button class="top-search-btn top-search-clear" id="clearSearchBtn" type="button" style="display:none;">مسح</button>
+      <button class="top-search-btn btn-brand" type="submit">بحث</button>
+    </form>
+
     <section class="section-hero" id="sectionHero" data-section="" aria-label="القسم">
       <img class="section-hero__img" id="heroImg" src="" alt="" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
@@ -120,7 +170,7 @@
     <h2 class="sec-title" id="providersTitle">المزوّدون المتوفرون</h2>
     <section class="providers-stack" id="providersList"></section>
 
-    <section class="order-card" id="orderBox">
+    <section class="order-card" id="orderBox" style="display:none;">
       <h2>إرسال طلب عبر واتساب</h2>
       <form class="form-grid" id="dynamicOrderForm">
         <select id="providerSelect" required></select>
@@ -198,9 +248,14 @@
       var selectEl = document.getElementById("providerSelect");
       var formEl = document.getElementById("dynamicOrderForm");
       var orderBoxEl = document.getElementById("orderBox");
+      var searchFormEl = document.getElementById("topSearchForm");
+      var searchInputEl = document.getElementById("sectionSearchInput");
+      var clearSearchBtn = document.getElementById("clearSearchBtn");
 
       var activeSection = null;
       var activeProviders = [];
+      var activeVer = VER;
+      var searchQuery = "";
       var formBound = false;
 
       function esc(str) {
@@ -239,10 +294,9 @@
         }
       }
 
-      function toggleOrderForm(id) {
-        var hideForm = (id === "services" || id === "taxi" || id === "butcher");
+      function toggleOrderForm() {
         if (orderBoxEl) {
-          orderBoxEl.style.display = hideForm ? "none" : "";
+          orderBoxEl.style.display = "none";
         }
       }
 
@@ -256,29 +310,43 @@
         return Object.keys(map).map(function (k) { return map[k]; });
       }
 
-      function renderSectionView(id, sectionCfg, providers, ver) {
-        var v = ver || VER;
-        activeSection = sectionCfg;
-        activeProviders = Array.isArray(providers) ? providers : [];
-        applyHero(id, sectionCfg, v);
-        toggleOrderForm(id);
+      function filterProviders(providers, query) {
+        var q = String(query || "").trim().toLowerCase();
+        if (!q) return providers;
+        return providers.filter(function (p) {
+          var haystack = [
+            p.name,
+            p.badge,
+            p.summary,
+            p.phone,
+            Array.isArray(p.features) ? p.features.join(" ") : ""
+          ].join(" ").toLowerCase();
+          return haystack.indexOf(q) !== -1;
+        });
+      }
 
-        if (!activeProviders.length) {
-          listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مضافون في هذا القسم حالياً.</div>';
-          selectEl.innerHTML = '<option value="">لا يوجد مزوّد متاح</option>';
+      function renderProvidersList(id) {
+        var filtered = filterProviders(activeProviders, searchQuery);
+        if (!filtered.length) {
+          listEl.innerHTML = searchQuery
+            ? '<div class="empty-state">لا توجد نتائج مطابقة لـ «' + esc(searchQuery) + '».</div>'
+            : '<div class="empty-state">لا يوجد مزوّدون مضافون في هذا القسم حالياً.</div>';
           return;
         }
 
-        listEl.innerHTML = activeProviders.map(function (p) {
-          var imgSrc = p.img ? (esc(p.img) + "?v=" + v) : "";
+        listEl.innerHTML = filtered.map(function (p) {
+          var imgSrc = p.img ? (esc(p.img) + "?v=" + activeVer) : "";
           var waNum = normalizeWa(p.wa, p.phone);
+          var defaultMsg = "مرحباً، شفت رقمك في دليل البلد — إنخل وبدي أستفسر عن " + (p.name || "الخدمة") + ".";
+          var waMsg = encodeURIComponent(p.waText || defaultMsg);
+          var waHref = waNum ? ("https://wa.me/" + esc(waNum) + "?text=" + waMsg) : "";
           var telNum = String(p.phone || "").trim();
-          var targetUrl = resolveUrl(p, v);
+          var targetUrl = resolveUrl(p, activeVer);
 
           var heroInner =
             (imgSrc ? '<img src="' + imgSrc + '" alt="' + esc(p.name) + '" onerror="this.style.display=\'none\';" />' : "") +
             '<div class="provider-hero__overlay">' +
-              '<div class="provider-hero__top"><span></span><span class="badge">' + esc(p.badge || (sectionCfg && sectionCfg.title) || "") + "</span></div>" +
+              '<div class="provider-hero__top"><span></span><span class="badge">' + esc(p.badge || (activeSection && activeSection.title) || "") + "</span></div>" +
               '<h3 class="provider-hero__title">' + esc(p.name) + "</h3>" +
               '<p class="provider-hero__sub">' + esc(p.summary || "") + "</p>" +
             "</div>";
@@ -294,12 +362,22 @@
                 (telNum ? '<p class="provider-line">للطلب والاستفسار: <span class="phone-ltr">' + esc(telNum) + "</span></p>" : "") +
                 '<div class="provider-actions">' +
                   (telNum ? '<a class="btn btn-brand" href="tel:' + esc(telNum) + '">اتصال مباشر</a>' : "") +
-                  (waNum ? '<a class="btn btn-wa" href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : "") +
+                  (waHref ? '<a class="btn btn-wa" href="' + waHref + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : "") +
                 "</div>" +
               "</div>" +
             "</article>"
           );
         }).join("");
+      }
+
+      function renderSectionView(id, sectionCfg, providers, ver) {
+        var v = ver || VER;
+        activeVer = v;
+        activeSection = sectionCfg;
+        activeProviders = Array.isArray(providers) ? providers : [];
+        applyHero(id, sectionCfg, v);
+        toggleOrderForm();
+        renderProvidersList(id);
 
         selectEl.innerHTML = activeProviders.map(function (p) {
           return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.badge ? " — " + esc(p.badge) : "") + "</option>";
@@ -328,6 +406,27 @@
           });
         }
       }
+
+      searchFormEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        searchQuery = searchInputEl.value;
+        clearSearchBtn.style.display = searchQuery.trim() ? "" : "none";
+        renderProvidersList(initialSectionId);
+      });
+
+      searchInputEl.addEventListener("input", function () {
+        searchQuery = searchInputEl.value;
+        clearSearchBtn.style.display = searchQuery.trim() ? "" : "none";
+        renderProvidersList(initialSectionId);
+      });
+
+      clearSearchBtn.addEventListener("click", function () {
+        searchInputEl.value = "";
+        searchQuery = "";
+        clearSearchBtn.style.display = "none";
+        renderProvidersList(initialSectionId);
+        searchInputEl.focus();
+      });
 
       var initialSectionId = FALLBACK_SECTIONS[sectionId] ? sectionId : "services";
       renderSectionView(
