@@ -7,36 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=132" />
+  <link rel="stylesheet" href="theme.css?v=133" />
   <style>
-    :root {
-      --bg: #f4f6f5;
-      --surface: #ffffff;
-      --ink: #111827;
-      --muted: #64748b;
-      --brand: #1b4332;
-      --accent: #16a34a;
-      --line: #e2e8f0;
-      --shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
-    }
-    html, body {
-      margin: 0;
-      padding: 0;
-      max-width: 100%;
-      overflow-x: hidden;
-      font-family: "Cairo", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      direction: rtl;
-      text-align: right;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    .container, main {
-      width: 100% !important;
-      max-width: 560px !important;
-      margin-inline: auto !important;
-      padding-inline: 14px !important;
-    }
     .page-bar { display: flex; gap: 10px; margin: 14px 0; justify-content: flex-end; }
     .sec-title { margin: 16px 0 10px; font-size: 1.15rem; font-weight: 800; color: var(--brand); }
     .vendor-card {
@@ -79,26 +51,27 @@
       color: #ffffff;
     }
     .vendor-cover-ov h3,
-    .vendor-cover-ov p {
-      margin: 0;
-      color: #ffffff;
-    }
+    .vendor-cover-ov p { margin: 0; color: #ffffff; }
     .vendor-cover-ov h3 { font-size: 1.25rem; font-weight: 800; }
     .vendor-cover-ov p { font-size: 0.92rem; line-height: 1.45; }
     .vendor-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .vendor-line { margin: 0; font-size: 0.98rem; color: #374151; }
     .vendor-muted { margin: 0; font-size: 0.88rem; color: #6b7280; line-height: 1.6; }
     .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; }
+
+    /* إجبار الأزرار على ملء العرض بالتساوي مثل المطاعم */
     .vendor-actions {
       display: grid !important;
       grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
       gap: 10px !important;
       margin-top: 6px;
-      width: 100%;
-    }
-    .vendor-actions .btn {
       width: 100% !important;
-      max-width: 100% !important;
+    }
+    .vendor-actions > a,
+    .vendor-actions > button {
+      width: 100% !important;
+      max-width: none !important;
+      flex: 1 1 0 !important;
       min-height: 48px;
       padding: 12px 14px;
       border-radius: 12px;
@@ -108,8 +81,8 @@
       font-weight: 800;
       font-size: 0.98rem;
       text-decoration: none;
-      text-align: center;
     }
+
     .order-card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -135,7 +108,7 @@
       padding: 12px;
       border: 0;
       border-radius: 12px;
-      background: var(--accent);
+      background: var(--wa);
       color: #fff;
       font-family: inherit;
       font-size: 1rem;
@@ -147,7 +120,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=132">
+      <a class="brand-mark" href="index.html?v=133">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -156,11 +129,11 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=132">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=133">← الرئيسية</a>
     </div>
 
     <section class="section-hero" data-section="butcher" aria-label="اللحومات">
-      <img class="section-hero__img" src="logo-butcher.png?v=132" alt="اللحومات" onerror="this.style.display='none'" />
+      <img class="section-hero__img" src="logo-butcher.png?v=133" alt="اللحومات" onerror="this.style.display='none'" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge">طازج</span>
         <h1 class="section-hero__title">اللحومات</h1>
@@ -184,10 +157,10 @@
     </section>
   </main>
 
-  <script src="app.js?v=132"></script>
+  <script src="app.js?v=133"></script>
   <script>
     (function () {
-      var VER = "132";
+      var VER = "133";
       var FALLBACK_PROVIDERS = [
         {
           id: "kurdi-butcher",
@@ -211,7 +184,7 @@
         if (p && p.url) {
           return p.url.indexOf("v=") === -1
             ? (p.url + (p.url.indexOf("?") === -1 ? "?" : "&") + "v=" + VER)
-            : p.url;
+            : p.url.replace(/([?&]v=)\d+/, "$1" + VER);
         }
         if (p && p.id === "kurdi-butcher") return "kurdi.html?v=" + VER;
         return "";
