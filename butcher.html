@@ -75,6 +75,42 @@
         '</article>'
       );
     }).join("");
-  </script>
+<script>
+  (function () {
+    var fallbackVendors = [
+      {
+        id: "kurdi",
+        name: "ملحمة الكردي",
+        url: "kurdi.html?v=127",
+        phone: "0994693968",
+        desc: "فروج، أسماك طازجة، ومواد غذائية وتموينية"
+      }
+    ];
+
+    var listContainer = document.querySelector("#vendors, .vendors-list, .providers-list");
+    var selectEl = document.querySelector("select#vendorSelect, select[name='vendor'], .order-card select");
+
+    var isListEmpty = !listContainer || /لا يوجد مزوّدون/.test(listContainer.textContent || "");
+    if (isListEmpty && listContainer) {
+      listContainer.innerHTML = fallbackVendors.map(function (v) {
+        return (
+          '<a class="vendor-card" href="' + v.url + '" style="display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:10px;">' +
+            '<strong style="color:#1b4332;font-size:1.05rem;">' + v.name + '</strong>' +
+            '<div style="color:#64748b;font-size:0.9rem;margin-top:4px;">' + v.desc + '</div>' +
+            '<div style="color:#111827;font-size:0.85rem;margin-top:4px;direction:ltr;text-align:right;">' + v.phone + '</div>' +
+          '</a>'
+        );
+      }).join("");
+    }
+
+    if (selectEl && (!selectEl.options.length || /لا يوجد مزوّد متاح/.test(selectEl.textContent || ""))) {
+      selectEl.innerHTML = fallbackVendors.map(function (v) {
+        return '<option value="' + v.id + '">' + v.name + '</option>';
+      }).join("");
+    }
+  })();
+</script>
+
+
 </body>
 </html>
