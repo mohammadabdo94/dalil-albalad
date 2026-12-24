@@ -4,70 +4,315 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>دليل البلد — إنخل</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#1b4332" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=133" />
+  <link rel="stylesheet" href="theme.css?v=134" />
+  <style>
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-search-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .header-search-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .home-search-panel {
+      display: none;
+      margin: 12px 0 6px;
+      padding: 10px;
+      border-radius: 16px;
+      background: var(--surface, #ffffff);
+      border: 1px solid var(--line, #e5e7eb);
+      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.1));
+    }
+    .home-search-panel.is-open {
+      display: block;
+    }
+    .home-search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .home-search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: #111827;
+      outline: none;
+    }
+    .home-search-results {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .home-search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      text-decoration: none;
+      color: #111827;
+    }
+    .home-search-item strong {
+      display: block;
+      font-size: 0.96rem;
+      color: var(--brand, #1b4332);
+    }
+    .home-search-item span {
+      display: block;
+      font-size: 0.84rem;
+      color: #4b5563;
+    }
+    .home-search-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #1b4332;
+      white-space: nowrap;
+    }
+    .sections-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+    .section-card-link {
+      display: block;
+      text-decoration: none;
+      border-radius: var(--radius-card, 20px);
+      overflow: hidden;
+      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.12));
+    }
+    .empty-sections {
+      background: var(--surface, #fff);
+      border: 1px dashed var(--line, #d1d5db);
+      border-radius: var(--radius-card, 20px);
+      padding: 20px;
+      text-align: center;
+      color: var(--muted, #4b5563);
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=133">
+      <a class="brand-mark" href="index.html?v=134">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
+      <button class="header-search-btn" id="openSearchBtn" type="button" aria-expanded="false" aria-controls="homeSearchPanel">
+        <span>🔍</span>
+        <span>بحث</span>
+      </button>
     </div>
   </header>
 
-  <main class="wrap cards-stack" id="homeSections">
-    <a class="card" href="restaurants.html?v=133" data-section="restaurants" data-mode="menu">
-      <img src="logo-restaurants.png?v=130" alt="المطاعم" onerror="this.style.display='none';" />
-      <div class="overlay">
-        <div class="top"><span></span><span class="badge">إنخل</span></div>
-        <h2>المطاعم</h2>
-        <p>قائمة المزوّدين وفتح صفحة الأصناف والطلب</p>
-      </div>
-    </a>
+  <main class="container">
+    <section class="home-search-panel" id="homeSearchPanel" aria-label="بحث سريع في الدليل">
+      <form class="home-search-row" id="homeSearchForm">
+        <input
+          class="home-search-input"
+          id="homeSearchInput"
+          type="search"
+          placeholder="ابحث عن قسم أو مزوّد أو رقم (مثلاً: سباك، عمار، ملحمة)..."
+          autocomplete="off"
+        />
+        <button class="btn btn-brand" type="submit">دخول</button>
+      </form>
+      <div class="home-search-results" id="homeSearchResults" style="display:none;"></div>
+    </section>
 
-    <a class="card" href="section.html?id=butcher&v=133" data-section="butcher" data-mode="menu">
-      <img src="logo-butcher.png?v=133" alt="اللحومات" onerror="this.style.display='none';" />
-      <div class="overlay">
-        <div class="top"><span></span><span class="badge">طازج</span></div>
-        <h2>اللحومات</h2>
-        <p>قائمة الملاحم وفتح الأصناف والتجهيز حسب الطلب</p>
-      </div>
-    </a>
-
-    <a class="card" href="taxi.html?v=133" data-section="taxi" data-mode="direct">
-      <img src="logo-taxi.png?v=133" alt="تكسي طلب" onerror="this.style.display='none';" />
-      <div class="overlay">
-        <div class="top"><span></span><span class="badge">24/7</span></div>
-        <h2>تكسي طلب</h2>
-        <p>مقدّمو الخدمة مباشرة: اتصال، واتساب، وحجز فوري</p>
-      </div>
-    </a>
-
-    <a class="card" href="section.html?id=services&v=133" data-section="services" data-mode="direct">
-      <img src="logo-services.png?v=133" alt="الخدمات" onerror="this.style.display='none';" />
-      <div class="overlay">
-        <div class="top"><span></span><span class="badge">إنخل</span></div>
-        <h2>الخدمات</h2>
-        <p>مقدّمو الخدمة مباشرة بدون صفحة أصناف إضافية</p>
-      </div>
-    </a>
+    <section class="sections-stack" id="sectionsList"></section>
   </main>
 
-  <footer class="site-footer">دليل البلد — إنخل</footer>
+  <footer class="site-footer">
+    <div class="container">دليل البلد — إنخل</div>
+  </footer>
 
   <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=133").catch(() => {});
+    (function () {
+      var VER = "134";
+
+      var DEFAULT_SECTIONS = [
+        { id: "restaurants", title: "المطاعم", badge: "إنخل", desc: "قائمة المزوّدين وفتح صفحة الأصناف والطلب", img: "logo-restaurants.png" },
+        { id: "butcher",     title: "اللحومات", badge: "طازج", desc: "قائمة الملاحم وفتح الأصناف والتجهيز حسب الطلب", img: "logo-butcher.png" },
+        { id: "taxi",        title: "تكسي طلب", badge: "24/7", desc: "مقدّمو الخدمة مباشرة، اتصال وواتساب وحجز فوري", img: "logo-taxi.png" },
+        { id: "services",    title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" }
+      ];
+
+      var DEFAULT_PROVIDERS = [
+        { id: "al-arrab", sectionId: "restaurants", name: "شاورما العرّاب", badge: "إنخل", summary: "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي", phone: "0994693968" },
+        { id: "panozzo", sectionId: "restaurants", name: "بانوزو", badge: "إنخل", summary: "ساندويش، وجبات سريعة، ومقبلات", phone: "0984671220" },
+        { id: "kurdi-butcher", sectionId: "butcher", name: "ملحمة الكردي", badge: "إنخل • طازج", summary: "فروج، أسماك طازجة، ومواد غذائية وتموينية", phone: "0994693968" },
+        { id: "lafi-taxi", sectionId: "taxi", name: "لافي الحناوي (أبو محمد)", badge: "24/7 • محافظات وحدود", summary: "خدمة تكسي إلى كامل المحافظات السورية", phone: "0992002430" },
+        { id: "porter-ink001", sectionId: "taxi", name: "بورتر للنقل — أبو محمّد", badge: "24 ساعة • نقل ركاب وعفش", summary: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة", phone: "0985941334" },
+        { id: "ammar-alkhatib", sectionId: "services", name: "عمار هايل الخطيب", badge: "عزاقة وحراثة", summary: "حرث حواكير وأشجار زيتون", phone: "0936165903" },
+        { id: "plumber-sanitary", sectionId: "services", name: "سباك صحي", badge: "24/7 • ضمان", summary: "تركيب شبكات المياه، تسليك المجاري، كشف التسربات والأدوات الصحية", phone: "0957937116" }
+      ];
+
+      var sectionsEl = document.getElementById("sectionsList");
+      var openBtn = document.getElementById("openSearchBtn");
+      var panelEl = document.getElementById("homeSearchPanel");
+      var formEl = document.getElementById("homeSearchForm");
+      var inputEl = document.getElementById("homeSearchInput");
+      var resultsEl = document.getElementById("homeSearchResults");
+
+      var activeSections = DEFAULT_SECTIONS.slice();
+      var activeProviders = DEFAULT_PROVIDERS.slice();
+      var activeVer = VER;
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderSections(sections, ver) {
+        var v = ver || VER;
+        activeSections = sections && sections.length ? sections : DEFAULT_SECTIONS;
+        sectionsEl.innerHTML = activeSections.map(function (s) {
+          var href = "section.html?id=" + encodeURIComponent(s.id) + "&v=" + v;
+          var imgSrc = s.img ? (esc(s.img) + "?v=" + v) : "";
+          return (
+            '<a class="section-card-link" href="' + href + '">' +
+              '<div class="section-hero" data-section="' + esc(s.id) + '">' +
+                (imgSrc ? '<img class="section-hero__img" src="' + imgSrc + '" alt="' + esc(s.title) + '" onerror="this.style.display=\'none\';" />' : "") +
+                '<div class="section-hero__overlay">' +
+                  '<span class="section-hero__badge">' + esc(s.badge || "إنخل") + "</span>" +
+                  '<h2 class="section-hero__title">' + esc(s.title) + "</h2>" +
+                  '<p class="section-hero__sub">' + esc(s.desc || "") + "</p>" +
+                "</div>" +
+              "</div>" +
+            "</a>"
+          );
+        }).join("");
+      }
+
+      function getSectionTitle(sectionId) {
+        var found = activeSections.find(function (s) { return s.id === sectionId; });
+        return found ? found.title : sectionId;
+      }
+
+      function renderSearchResults(q) {
+        var query = String(q || "").trim().toLowerCase();
+        if (!query) {
+          resultsEl.style.display = "none";
+          resultsEl.innerHTML = "";
+          return;
+        }
+
+        var matchedSections = activeSections.filter(function (s) {
+          return [s.title, s.badge, s.desc].join(" ").toLowerCase().indexOf(query) !== -1;
+        });
+
+        var matchedProviders = activeProviders.filter(function (p) {
+          return [p.name, p.badge, p.summary, p.phone].join(" ").toLowerCase().indexOf(query) !== -1;
+        });
+
+        var items = [];
+        matchedSections.forEach(function (s) {
+          items.push(
+            '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(s.id) + "&v=" + activeVer + '">' +
+              "<div><strong>" + esc(s.title) + "</strong><span>" + esc(s.desc || "") + "</span></div>" +
+              '<span class="home-search-tag">قسم</span>' +
+            "</a>"
+          );
+        });
+
+        matchedProviders.forEach(function (p) {
+          items.push(
+            '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(p.sectionId) + "&v=" + activeVer + '">' +
+              "<div><strong>" + esc(p.name) + "</strong><span>" + esc(p.phone || p.summary || "") + "</span></div>" +
+              '<span class="home-search-tag">' + esc(getSectionTitle(p.sectionId)) + "</span>" +
+            "</a>"
+          );
+        });
+
+        resultsEl.style.display = "";
+        resultsEl.innerHTML = items.length
+          ? items.join("")
+          : '<div class="empty-sections">لا توجد نتائج مطابقة لـ «' + esc(q) + '».</div>';
+      }
+
+      openBtn.addEventListener("click", function () {
+        var isOpen = panelEl.classList.toggle("is-open");
+        openBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen) {
+          setTimeout(function () { inputEl.focus(); }, 30);
+        }
       });
-    }
+
+      inputEl.addEventListener("input", function () {
+        renderSearchResults(inputEl.value);
+      });
+
+      formEl.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var q = inputEl.value.trim().toLowerCase();
+        if (!q) return;
+        var providerMatch = activeProviders.find(function (p) {
+          return [p.name, p.badge, p.summary, p.phone].join(" ").toLowerCase().indexOf(q) !== -1;
+        });
+        if (providerMatch) {
+          window.location.href = "section.html?id=" + encodeURIComponent(providerMatch.sectionId) + "&v=" + activeVer;
+          return;
+        }
+        var sectionMatch = activeSections.find(function (s) {
+          return [s.title, s.badge, s.desc].join(" ").toLowerCase().indexOf(q) !== -1;
+        });
+        if (sectionMatch) {
+          window.location.href = "section.html?id=" + encodeURIComponent(sectionMatch.id) + "&v=" + activeVer;
+        }
+      });
+
+      renderSections(DEFAULT_SECTIONS, VER);
+
+      fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
+        .then(function (res) {
+          if (!res.ok) throw new Error("fetch failed");
+          return res.json();
+        })
+        .then(function (data) {
+          activeVer = encodeURIComponent(data.version || VER);
+          if (Array.isArray(data.sections) && data.sections.length) {
+            renderSections(data.sections, activeVer);
+          }
+          if (Array.isArray(data.providers) && data.providers.length) {
+            activeProviders = data.providers;
+          }
+        })
+        .catch(function () {});
+    })();
   </script>
 </body>
 </html>
