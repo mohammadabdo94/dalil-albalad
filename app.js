@@ -226,6 +226,18 @@
     showToast("تم تجهيز الطلب لواتساب");
   }
 
+  async function loadProvidersBySection(sectionId, ver = APP_VERSION) {
+    try {
+      const res = await fetch(withVersion("data.json", ver), { cache: "no-store" });
+      if (!res.ok) return [];
+      const data = await res.json();
+      if (!Array.isArray(data.providers)) return [];
+      return data.providers.filter((p) => p.sectionId === sectionId);
+    } catch {
+      return [];
+    }
+  }
+
   window.DalilApp = {
     version: APP_VERSION,
     withVersion,
@@ -240,6 +252,7 @@
     renderCatalog,
     addProduct,
     initCustomerFields,
-    sendWhatsAppOrder
+    sendWhatsAppOrder,
+    loadProvidersBySection
   };
 })();
