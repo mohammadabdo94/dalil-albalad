@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=129" />
+  <link rel="stylesheet" href="theme.css?v=133" />
   <style>
     .providers-stack {
       display: grid;
@@ -24,81 +24,29 @@
       overflow: hidden;
       box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.1));
     }
-    .provider-cover-link {
-      display: block;
-      text-decoration: none;
+    .provider-cover-link { display: block; text-decoration: none; }
+    .provider-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .provider-list { margin: 0; padding-right: 18px; color: #374151; font-size: 0.95rem; line-height: 1.7; }
+    .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; }
+    .provider-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .order-card { padding: 18px; margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .order-card h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand, #1b4332); }
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+    .form-grid input, .form-grid textarea, .form-grid select {
+      width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 14px;
+      font-family: inherit; font-size: 0.96rem; background: #fff;
     }
-    .provider-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .provider-list {
-      margin: 0;
-      padding-right: 18px;
-      color: #374151;
-      font-size: 0.95rem;
-      line-height: 1.7;
-    }
-    .phone-ltr {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-      font-weight: 800;
-    }
-    .provider-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .order-card {
-      padding: 18px;
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .order-card h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--brand, #1b4332);
-    }
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .form-grid input,
-    .form-grid textarea,
-    .form-grid select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 14px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      background: #fff;
-    }
-    .form-grid textarea {
-      min-height: 92px;
-      resize: vertical;
-    }
+    .form-grid textarea { min-height: 92px; resize: vertical; }
     .empty-state {
-      background: var(--surface, #fff);
-      border: 1px dashed var(--line, #d1d5db);
-      border-radius: var(--radius-card, 20px);
-      padding: 20px;
-      text-align: center;
-      color: var(--muted, #4b5563);
+      background: var(--surface, #fff); border: 1px dashed var(--line, #d1d5db);
+      border-radius: var(--radius-card, 20px); padding: 20px; text-align: center; color: var(--muted, #4b5563);
     }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=129">
+      <a class="brand-mark" href="index.html?v=133">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -107,14 +55,14 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=129">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=133">← الرئيسية</a>
     </div>
 
-    <section class="section-hero" id="sectionHero" data-section="services" aria-label="القسم">
-      <img class="section-hero__img" id="heroImg" src="logo-services.png?v=129" alt="" onerror="this.style.display='none';" />
+    <section class="section-hero" id="sectionHero" data-section="" aria-label="القسم">
+      <img class="section-hero__img" id="heroImg" src="" alt="" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge" id="heroBadge">إنخل</span>
-        <h1 class="section-hero__title" id="heroTitle">جاري التحميل...</h1>
+        <h1 class="section-hero__title" id="heroTitle"></h1>
         <p class="section-hero__sub" id="heroDesc"></p>
       </div>
     </section>
@@ -141,8 +89,40 @@
 
   <script>
     (function () {
+      var VER = "133";
       var params = new URLSearchParams(window.location.search);
-      var sectionId = (params.get("id") || "services").trim();
+      var sectionId = (params.get("id") || "").trim();
+
+      var DEFAULTS = {
+        restaurants: { title: "المطاعم", badge: "إنخل", desc: "اطلب من أي مطعم تريده", img: "logo-restaurants.png" },
+        butcher:     { title: "اللحومات", badge: "طازج", desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.", img: "logo-butcher.png" },
+        taxi:        { title: "تكسي طلب", badge: "24/7", desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.", img: "logo-taxi.png" },
+        services:    { title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" }
+      };
+
+      var heroEl = document.getElementById("sectionHero");
+      var heroImg = document.getElementById("heroImg");
+      var heroBadge = document.getElementById("heroBadge");
+      var heroTitle = document.getElementById("heroTitle");
+      var heroDesc = document.getElementById("heroDesc");
+
+      function applyHero(id, cfg) {
+        if (!cfg) return;
+        document.title = cfg.title + " | دليل البلد — إنخل";
+        heroEl.setAttribute("data-section", id);
+        heroBadge.textContent = cfg.badge || "إنخل";
+        heroTitle.textContent = cfg.title || "";
+        heroDesc.textContent = cfg.desc || "";
+        if (cfg.img) {
+          heroImg.style.display = "";
+          heroImg.src = cfg.img + "?v=" + VER;
+          heroImg.alt = cfg.title || "";
+        }
+      }
+
+      if (DEFAULTS[sectionId]) {
+        applyHero(sectionId, DEFAULTS[sectionId]);
+      }
 
       function esc(str) {
         return String(str || "")
@@ -155,36 +135,31 @@
       function resolveUrl(p, ver) {
         var raw = (p && p.url) ? String(p.url).trim() : (p && p.id === "kurdi-butcher" ? "kurdi.html" : "");
         if (!raw) return "";
-        return raw.indexOf("v=") === -1 ? (raw + (raw.indexOf("?") === -1 ? "?" : "&") + "v=" + ver) : raw;
+        return raw.replace(/([?&]v=)[^&]+/, "$1" + ver) ||
+          (raw.indexOf("v=") === -1 ? (raw + (raw.indexOf("?") === -1 ? "?" : "&") + "v=" + ver) : raw);
       }
 
-      fetch("data.json?v=128&t=" + Date.now(), { cache: "no-store" })
+      fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
         .then(function (res) {
-          if (!res.ok) throw new Error("فشل تحميل data.json");
+          if (!res.ok) throw new Error("fetch failed");
           return res.json();
         })
         .then(function (data) {
-          var ver = encodeURIComponent(data.version || "128");
+          var ver = encodeURIComponent(data.version || VER);
           var sections = Array.isArray(data.sections) ? data.sections : [];
           var providers = Array.isArray(data.providers) ? data.providers : [];
 
-          var section = sections.find(function (s) { return s.id === sectionId; }) || sections[0];
-          var heroEl = document.getElementById("sectionHero");
-          var heroImg = document.getElementById("heroImg");
-          var heroBadge = document.getElementById("heroBadge");
-          var heroTitle = document.getElementById("heroTitle");
-          var heroDesc = document.getElementById("heroDesc");
-
+          var section = sections.find(function (s) { return s.id === sectionId; });
           if (section) {
-            document.title = section.title + " | دليل البلد — إنخل";
-            heroEl.setAttribute("data-section", section.id);
-            heroBadge.textContent = section.badge || "إنخل";
-            heroTitle.textContent = section.title || "";
-            heroDesc.textContent = section.desc || "";
-            if (section.img) {
-              heroImg.src = section.img + "?v=" + ver;
-              heroImg.alt = section.title || "";
-            }
+            applyHero(section.id, {
+              title: section.title,
+              badge: section.badge,
+              desc: section.desc,
+              img: section.img
+            });
+          } else if (!sectionId && sections[0]) {
+            sectionId = sections[0].id;
+            applyHero(sectionId, sections[0]);
           }
 
           var filtered = providers.filter(function (p) { return p.sectionId === sectionId; });
@@ -253,13 +228,12 @@
               "العنوان: " + (document.getElementById("clientAddress").value.trim() || "غير محدد"),
               "التفاصيل: " + (document.getElementById("clientNotes").value.trim() || "لا يوجد")
             ];
-            var url = "https://wa.me/" + targetWa + "?text=" + encodeURIComponent(lines.join("\n"));
-            window.open(url, "_blank", "noopener,noreferrer");
+            window.open("https://wa.me/" + targetWa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
           });
         })
         .catch(function () {
           document.getElementById("providersList").innerHTML =
-            '<div class="empty-state">تعذّر قراءة data.json — تأكد من وجوده في جذر المستودع وصحة صياغة JSON.</div>';
+            '<div class="empty-state">تعذّر قراءة data.json — تأكد من وجوده في جذر المستودع.</div>';
         });
     })();
   </script>
