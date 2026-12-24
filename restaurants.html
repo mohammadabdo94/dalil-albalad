@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=131" />
+  <link rel="stylesheet" href="theme.css?v=133" />
   <style>
     .page-bar { display: flex; gap: 10px; margin-bottom: 14px; }
     .restaurants-stack {
@@ -36,12 +36,7 @@
       background: #0b1320;
       overflow: hidden;
     }
-    .vendor-cover {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .vendor-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
     .vendor-cover-ov {
       position: absolute;
       inset: 0;
@@ -51,43 +46,23 @@
       justify-content: flex-end;
       align-items: flex-start;
       gap: 6px;
-      background: linear-gradient(
-        to top,
-        rgba(5, 12, 24, 0.92) 0%,
-        rgba(5, 12, 24, 0.45) 55%,
-        rgba(5, 12, 24, 0.08) 100%
-      );
+      background: linear-gradient(to top, rgba(5, 12, 24, 0.92) 0%, rgba(5, 12, 24, 0.45) 55%, rgba(5, 12, 24, 0.08) 100%);
       color: #ffffff;
     }
-    .vendor-cover-ov h2,
-    .vendor-cover-ov p {
-      margin: 0;
-      color: #ffffff;
-    }
-    .vendor-cover-ov h2 {
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-    .vendor-cover-ov p {
-      font-size: 0.92rem;
-      line-height: 1.45;
-    }
+    .vendor-cover-ov h2, .vendor-cover-ov p { margin: 0; color: #ffffff; }
+    .vendor-cover-ov h2 { font-size: 1.25rem; font-weight: 800; }
+    .vendor-cover-ov p { font-size: 0.92rem; line-height: 1.45; }
     .vendor-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
     .vendor-line { margin: 0; font-size: 0.96rem; color: #374151; }
     .vendor-muted { margin: 0; font-size: 0.88rem; color: #6b7280; line-height: 1.6; }
-    .vendor-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 4px;
-    }
+    .vendor-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
     .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=131">
+      <a class="brand-mark" href="index.html?v=133">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -96,11 +71,11 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=131">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=133">← الرئيسية</a>
     </div>
 
     <section class="section-hero" data-section="restaurants" aria-label="المطاعم">
-      <img class="section-hero__img" src="logo-restaurants.png?v=131" alt="المطاعم — دليل البلد" onerror="this.style.display='none';" />
+      <img class="section-hero__img" src="logo-restaurants.png?v=133" alt="المطاعم — دليل البلد" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge">إنخل</span>
         <h1 class="section-hero__title">المطاعم</h1>
@@ -112,8 +87,8 @@
 
     <section class="restaurants-stack" id="restaurantsGrid" aria-label="المطاعم">
       <article class="vendor-card">
-        <a class="vendor-cover-link" href="al-arrab.html?v=131" aria-label="فتح قائمة شاورما العرّاب">
-          <img class="vendor-cover" src="al-arrab-cover.jpg?v=131" alt="شاورما العرّاب" onerror="this.style.display='none';" />
+        <a class="vendor-cover-link" href="al-arrab.html?v=133" aria-label="فتح قائمة شاورما العرّاب">
+          <img class="vendor-cover" src="al-arrab-cover.jpg?v=133" alt="شاورما العرّاب" onerror="this.style.display='none';" />
           <div class="vendor-cover-ov">
             <span class="badge">معتمد</span>
             <h2>شاورما العرّاب</h2>
@@ -131,8 +106,8 @@
       </article>
 
       <article class="vendor-card">
-        <a class="vendor-cover-link" href="panozzo.html?v=131" aria-label="فتح قائمة مطعم بانوزو">
-          <img class="vendor-cover" src="panozzo.jpg?v=131" alt="مطعم بانوزو" onerror="this.style.display='none';" />
+        <a class="vendor-cover-link" href="panozzo.html?v=133" aria-label="فتح قائمة مطعم بانوزو">
+          <img class="vendor-cover" src="panozzo.jpg?v=133" alt="مطعم بانوزو" onerror="this.style.display='none';" />
           <div class="vendor-cover-ov">
             <span class="badge">معتمد</span>
             <h2>مطعم بانوزو</h2>
