@@ -244,75 +244,175 @@
           items.push(
             '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(s.id) + "&v=" + activeVer + '">' +
               "<div><strong>" + esc(s.title) + "</strong><span>" + esc(s.desc || "") + "</span></div>" +
-              '<span class="home-search-tag">قسم</span>' +
-            "</a>"
-          );
-        });
+<script>
+(function () {
+  var VER = "134";
 
-        matchedProviders.forEach(function (p) {
-          items.push(
-            '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(p.sectionId) + "&v=" + activeVer + '">' +
-              "<div><strong>" + esc(p.name) + "</strong><span>" + esc(p.phone || p.summary || "") + "</span></div>" +
-              '<span class="home-search-tag">' + esc(getSectionTitle(p.sectionId)) + "</span>" +
-            "</a>"
-          );
-        });
+  var DEFAULT_SECTIONS = [
+    { id: "restaurants", title: "المطاعم", badge: "إنخل", desc: "قائمة المزودين وفتح صفحة الأصناف والطلب", img: "logo-restaurants.png" },
+    { id: "butcher", title: "اللحومات", badge: "طازج", desc: "قائمة الملاحم وفتح الأصناف والتجهيز حسب الطلب", img: "logo-butcher.png" },
+    { id: "taxi", title: "تكسي طلب", badge: "24/7", desc: "مقدمو الخدمة مباشرة، اتصال وواتساب وحجز فوري", img: "logo-taxi.png" },
+    { id: "services", title: "الخدمات", badge: "إنخل", desc: "البحث عن أي خدمة تريدها", img: "logo-services.png" }
+  ];
 
-        resultsEl.style.display = "";
-        resultsEl.innerHTML = items.length
-          ? items.join("")
-          : '<div class="empty-sections">لا توجد نتائج مطابقة لـ «' + esc(q) + '».</div>';
+  var DEFAULT_PROVIDERS = [
+    { id: "al-arrab", sectionId: "restaurants", name: "شاورما العراب", badge: "إنخل", summary: "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي" },
+    { id: "panozzo", sectionId: "restaurants", name: "بانوزو", badge: "إنخل", summary: "ساندويش، وجبات سريعة، ومقبلات", phone: "09846712" },
+    { id: "kurdi-butcher", sectionId: "butcher", name: "ملحمة الكردي", badge: "إنخل • طازج", summary: "لحوم، أسماك طازجة، ومواد غذائية وتموينية" },
+    { id: "lafi-taxi", sectionId: "taxi", name: "لافي الحناوي (أبو محمد)", badge: "24/7 • محافظات وحدود", summary: "خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية", phone: "0992002430", wa: "963992002430", img: "lafi-taxi.jpg" },
+    { id: "porter-ink001", sectionId: "taxi", name: "بورتر للنقل — أبو محمّد", badge: "24 ساعة • نقل ركاب وعفش", summary: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة، نقل معدات وعفش — درعا - إنخل", phone: "0985941334", wa: "963985941334", img: "porter-ink001.jpg" },
+    { id: "ammar-alkhatib", sectionId: "services", name: "عمار هايل الخطيب", badge: "عزاقة وحراثة", summary: "حرث حواكير وأشجار زيتون", phone: "0936165903", wa: "963936165903", img: "ammar-service.jpg" },
+    { id: "plumber-sanitary", sectionId: "services", name: "سباك صحي", badge: "24/7 • ضمان", summary: "تركيب شبكات المياه البارد والساخن، تسليك المجاري والبيارات، كشف وإصلاح تسربات المياه، وتركيب وصيانة الأدوات الصحية", phone: "0957937116", wa: "963957937116", img: "IMG-20261224-WA0000.jpg" },
+    { id: "car-rental-ink002", sectionId: "taxi", name: "تأجير سيارات — إنخل", badge: "يومي • أسبوعي • شهري", summary: "سيارات حديثة ومريحة، حجز سريع وسهل، وخدمة مضمونة بأسعار منافسة", phone: "0992672544", wa: "963992672544", img: "IMG-20261223-WA0029.jpg" }
+  ];
+
+  var sectionsEl = document.getElementById("sectionsList");
+  var openBtn = document.getElementById("openSearchBtn");
+  var panelEl = document.getElementById("homeSearchPanel");
+  var formEl = document.getElementById("homeSearchForm");
+  var inputEl = document.getElementById("homeSearchInput");
+  var resultsEl = document.getElementById("homeSearchResults");
+
+  var activeSections = DEFAULT_SECTIONS.slice();
+  var activeProviders = DEFAULT_PROVIDERS.slice();
+  var activeVer = VER;
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function providerMatches(p, query) {
+    var hay = [p.name, p.badge, p.summary, p.phone, p.wa].join(" ").toLowerCase();
+    return hay.indexOf(query) !== -1;
+  }
+
+  function renderSections(sections, ver) {
+    var v = ver || VER;
+    activeSections = sections && sections.length ? sections : DEFAULT_SECTIONS;
+    if (!sectionsEl) return;
+    sectionsEl.innerHTML = activeSections.map(function (s) {
+      var href = "section.html?id=" + encodeURIComponent(s.id) + "&v=" + v;
+      var imgSrc = s.img ? (esc(s.img) + "?v=" + v) : "";
+      return (
+        '<a class="section-card-link" href="' + href + '">' +
+          '<div class="section-hero" data-section="' + esc(s.id) + '">' +
+            (imgSrc ? '<img class="section-hero_img" src="' + imgSrc + '" alt="' + esc(s.title) + '" onerror="this.style.display=\'none\'">' : "") +
+            '<div class="section-hero_overlay">' +
+              '<span class="section-hero_badge">' + esc(s.badge || "إنخل") + '</span>' +
+              '<h2 class="section-hero_title">' + esc(s.title) + '</h2>' +
+              '<p class="section-hero_sub">' + esc(s.desc || "") + '</p>' +
+            '</div>' +
+          '</div>' +
+        '</a>'
+      );
+    }).join("");
+  }
+
+  function getSectionTitle(sectionId) {
+    var found = activeSections.find(function (s) { return s.id === sectionId; });
+    return found ? found.title : sectionId;
+  }
+
+  function renderSearchResults(q) {
+    var query = String(q || "").trim().toLowerCase();
+    if (!resultsEl) return;
+    if (!query) {
+      resultsEl.style.display = "none";
+      resultsEl.innerHTML = "";
+      return;
+    }
+
+    var matchedSections = activeSections.filter(function (s) {
+      return [s.title, s.badge, s.desc].join(" ").toLowerCase().indexOf(query) !== -1;
+    });
+
+    var matchedProviders = activeProviders.filter(function (p) {
+      return providerMatches(p, query);
+    });
+
+    var items = [];
+    matchedSections.forEach(function (s) {
+      items.push(
+        '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(s.id) + '&v=' + activeVer + '">' +
+          '<div><strong>' + esc(s.title) + '</strong><span>' + esc(s.desc || "") + '</span></div>' +
+          '<span class="home-search-tag">قسم</span>' +
+        '</a>'
+      );
+    });
+
+    matchedProviders.forEach(function (p) {
+      items.push(
+        '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(p.sectionId) + '&v=' + activeVer + '">' +
+          '<div><strong>' + esc(p.name) + '</strong><span>' + esc(p.phone || p.summary || "") + '</span></div>' +
+          '<span class="home-search-tag">' + esc(getSectionTitle(p.sectionId)) + '</span>' +
+        '</a>'
+      );
+    });
+
+    resultsEl.style.display = "";
+    resultsEl.innerHTML = items.length
+      ? items.join("")
+      : '<div class="empty-sections">لا توجد نتائج مطابقة لـ «' + esc(q) + '».</div>';
+  }
+
+  if (openBtn && panelEl && inputEl) {
+    openBtn.addEventListener("click", function () {
+      var isOpen = panelEl.classList.toggle("is-open");
+      openBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      if (isOpen) {
+        setTimeout(function () { inputEl.focus(); }, 30);
       }
+    });
 
-      openBtn.addEventListener("click", function () {
-        var isOpen = panelEl.classList.toggle("is-open");
-        openBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-        if (isOpen) {
-          setTimeout(function () { inputEl.focus(); }, 30);
-        }
+    inputEl.addEventListener("input", function () {
+      renderSearchResults(inputEl.value);
+    });
+  }
+
+  if (formEl && inputEl) {
+    formEl.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var q = inputEl.value.trim().toLowerCase();
+      if (!q) return;
+      var providerMatch = activeProviders.find(function (p) {
+        return providerMatches(p, q);
       });
-
-      inputEl.addEventListener("input", function () {
-        renderSearchResults(inputEl.value);
+      if (providerMatch) {
+        window.location.href = "section.html?id=" + encodeURIComponent(providerMatch.sectionId) + "&v=" + activeVer;
+        return;
+      }
+      var sectionMatch = activeSections.find(function (s) {
+        return [s.title, s.badge, s.desc].join(" ").toLowerCase().indexOf(q) !== -1;
       });
+      if (sectionMatch) {
+        window.location.href = "section.html?id=" + encodeURIComponent(sectionMatch.id) + "&v=" + activeVer;
+      }
+    });
+  }
 
-      formEl.addEventListener("submit", function (e) {
-        e.preventDefault();
-        var q = inputEl.value.trim().toLowerCase();
-        if (!q) return;
-        var providerMatch = activeProviders.find(function (p) {
-          return [p.name, p.badge, p.summary, p.phone].join(" ").toLowerCase().indexOf(q) !== -1;
-        });
-        if (providerMatch) {
-          window.location.href = "section.html?id=" + encodeURIComponent(providerMatch.sectionId) + "&v=" + activeVer;
-          return;
-        }
-        var sectionMatch = activeSections.find(function (s) {
-          return [s.title, s.badge, s.desc].join(" ").toLowerCase().indexOf(q) !== -1;
-        });
-        if (sectionMatch) {
-          window.location.href = "section.html?id=" + encodeURIComponent(sectionMatch.id) + "&v=" + activeVer;
-        }
-      });
+  renderSections(DEFAULT_SECTIONS, VER);
 
-      renderSections(DEFAULT_SECTIONS, VER);
+  fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("fetch failed");
+      return res.json();
+    })
+    .then(function (data) {
+      activeVer = encodeURIComponent(data.version || VER);
+      if (Array.isArray(data.sections) && data.sections.length) {
+        renderSections(data.sections, activeVer);
+      }
+      if (Array.isArray(data.providers) && data.providers.length) {
+        activeProviders = data.providers;
+      }
+    })
+    .catch(function () {});
+})();
+</script>
 
-      fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
-        .then(function (res) {
-          if (!res.ok) throw new Error("fetch failed");
-          return res.json();
-        })
-        .then(function (data) {
-          activeVer = encodeURIComponent(data.version || VER);
-          if (Array.isArray(data.sections) && data.sections.length) {
-            renderSections(data.sections, activeVer);
-          }
-          if (Array.isArray(data.providers) && data.providers.length) {
-            activeProviders = data.providers;
-          }
-        })
-        .catch(function () {});
-    })();
-  </script>
 </body>
 </html>
