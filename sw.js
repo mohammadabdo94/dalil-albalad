@@ -1,21 +1,25 @@
-const CACHE_NAME = "dalil-albalad-v126";
+const CACHE_NAME = "dalil-albalad-v127";
 
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
   "./restaurants.html",
+  "./butcher.html",
+  "./kurdi.html",
   "./taxi.html",
   "./section.html",
   "./al-arrab.html",
   "./panozzo.html",
   "./theme.css",
+  "./app.js",
   "./data.json",
   "./manifest.json",
   "./icon-192.png",
   "./logo-restaurants.png",
   "./logo-butcher.png",
   "./logo-taxi.png",
-  "./logo-services.png"
+  "./logo-services.png",
+  "./kurdi-chicken.jpg"
 ];
 
 self.addEventListener("install", (event) => {
