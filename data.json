@@ -1,5 +1,5 @@
 {
-  "version": "126",
+  "version": "127",
   "currency": "ل.س قديمة",
   "sections": [
     {
@@ -53,6 +53,17 @@
       "wa": "963984671220",
       "img": "panozzo.jpg",
       "url": "panozzo.html"
+    },
+    {
+      "id": "kurdi-butcher",
+      "sectionId": "butcher",
+      "name": "ملحمة الكردي",
+      "badge": "إنخل • طازج",
+      "summary": "فروج، أسماك طازجة، ومواد غذائية وتموينية",
+      "phone": "0994693968",
+      "wa": "963994693968",
+      "img": "kurdi-chicken.jpg",
+      "url": "kurdi.html?v=127"
     },
     {
       "id": "lafi-taxi",
