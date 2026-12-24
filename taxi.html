@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=130" />
+  <link rel="stylesheet" href="theme.css?v=131" />
   <style>
     .providers-stack {
       display: grid !important;
@@ -79,6 +79,13 @@
       flex-direction: column;
       gap: 12px;
     }
+    .provider-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
     .provider-phone {
       margin: 0;
       font-size: 0.98rem;
@@ -90,13 +97,26 @@
       display: inline-block;
       font-weight: 800;
     }
+    .btn-select-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--ink, #111827);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .provider-card.is-selected .btn-select-pill {
+      background: var(--brand-soft, #eaf4ee);
+      border-color: var(--brand, #1b4332);
+      color: var(--brand, #1b4332);
+    }
     .provider-actions {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-    }
-    .provider-actions .btn-full {
-      grid-column: 1 / -1;
     }
     .order-card {
       padding: 18px;
@@ -180,17 +200,12 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-    @media (max-width: 480px) {
-      .provider-actions {
-        grid-template-columns: 1fr;
-      }
-    }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=130">
+      <a class="brand-mark" href="index.html?v=131">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -199,11 +214,11 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=130">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=131">← الرئيسية</a>
     </div>
 
     <section class="section-hero" data-section="taxi" aria-label="قسم التكسي والنقل">
-      <img class="section-hero__img" src="logo-taxi.png?v=130" alt="قسم التكسي والنقل — دليل البلد" onerror="this.style.display='none';" />
+      <img class="section-hero__img" src="logo-taxi.png?v=131" alt="قسم التكسي والنقل — دليل البلد" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge">إنخل</span>
         <h1 class="section-hero__title">قسم التكسي والنقل</h1>
@@ -257,7 +272,7 @@
 
   <script>
     (function () {
-      var VER = "130";
+      var VER = "131";
       var providers = {
         lafi: {
           id: "lafi",
@@ -266,7 +281,7 @@
           desc: "خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية",
           phone: "0992002430",
           wa: "963992002430",
-          img: "lafi-taxi.jpg?v=125"
+          img: "lafi-taxi.jpg?v=" + VER
         },
         porter: {
           id: "porter",
@@ -314,13 +329,15 @@
                 '</div>' +
               '</div>' +
               '<div class="provider-body">' +
-                '<p class="provider-phone">الهاتف / واتساب: <span class="phone-ltr">' + p.phone + '</span></p>' +
+                '<div class="provider-meta-row">' +
+                  '<p class="provider-phone">الهاتف / واتساب: <span class="phone-ltr">' + p.phone + '</span></p>' +
+                  '<button class="btn-select-pill" type="button" data-select-provider="' + p.id + '">' +
+                    (p.id === activeId ? "مختار ✓" : "اختيار للحجز") +
+                  '</button>' +
+                '</div>' +
                 '<div class="provider-actions">' +
                   '<a class="btn btn-brand" href="tel:' + p.phone + '">اتصال مباشر</a>' +
                   '<a class="btn btn-wa" href="https://wa.me/' + p.wa + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' +
-                  '<button class="btn btn-full" type="button" data-select-provider="' + p.id + '">' +
-                    (p.id === activeId ? "تم اختياره للحجز ✓" : "اختيار للحجز") +
-                  '</button>' +
                 '</div>' +
               '</div>' +
             '</article>'
