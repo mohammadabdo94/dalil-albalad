@@ -24,84 +24,24 @@
       overflow: hidden;
       box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.1));
     }
-    .provider-cover-link {
-      display: block;
-      text-decoration: none;
+    .provider-cover-link { display: block; text-decoration: none; }
+    .provider-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .provider-line { margin: 0; font-size: 0.96rem; color: #374151; }
+    .provider-list { margin: 0; padding-right: 18px; color: #374151; font-size: 0.95rem; line-height: 1.7; }
+    .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; }
+    .provider-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    .provider-actions > a { width: 100%; min-height: 48px; }
+    .order-card { padding: 18px; margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .order-card h2 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand, #1b4332); }
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+    .form-grid input, .form-grid textarea, .form-grid select {
+      width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 14px;
+      font-family: inherit; font-size: 0.96rem; background: #fff;
     }
-    .provider-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .provider-line {
-      margin: 0;
-      font-size: 0.96rem;
-      color: #374151;
-    }
-    .provider-list {
-      margin: 0;
-      padding-right: 18px;
-      color: #374151;
-      font-size: 0.95rem;
-      line-height: 1.7;
-    }
-    .phone-ltr {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-      font-weight: 800;
-    }
-    .provider-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      width: 100%;
-    }
-    .provider-actions > a {
-      width: 100%;
-      min-height: 48px;
-    }
-    .order-card {
-      padding: 18px;
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .order-card h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--brand, #1b4332);
-    }
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .form-grid input,
-    .form-grid textarea,
-    .form-grid select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 14px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      background: #fff;
-    }
-    .form-grid textarea {
-      min-height: 92px;
-      resize: vertical;
-    }
+    .form-grid textarea { min-height: 92px; resize: vertical; }
     .empty-state {
-      background: var(--surface, #fff);
-      border: 1px dashed var(--line, #d1d5db);
-      border-radius: var(--radius-card, 20px);
-      padding: 20px;
-      text-align: center;
-      color: var(--muted, #4b5563);
+      background: var(--surface, #fff); border: 1px dashed var(--line, #d1d5db);
+      border-radius: var(--radius-card, 20px); padding: 20px; text-align: center; color: var(--muted, #4b5563);
     }
   </style>
 </head>
@@ -149,109 +89,52 @@
     <div class="container">دليل البلد — إنخل</div>
   </footer>
 
-  <script src="app.js?v=133"></script>
   <script>
     (function () {
       var VER = "133";
       var params = new URLSearchParams(window.location.search);
-      var sectionId = (params.get("id") || "").trim();
+      var rawId = (params.get("id") || params.get("section") || "services").trim().toLowerCase();
+      var sectionId = rawId === "service" ? "services" : (rawId === "taxis" ? "taxi" : rawId);
 
       var FALLBACK_SECTIONS = {
-        restaurants: {
-          id: "restaurants",
-          title: "المطاعم",
-          badge: "إنخل",
-          desc: "اطلب من أي مطعم تريده",
-          img: "logo-restaurants.png"
-        },
-        butcher: {
-          id: "butcher",
-          title: "اللحومات",
-          badge: "طازج",
-          desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.",
-          img: "logo-butcher.png"
-        },
-        taxi: {
-          id: "taxi",
-          title: "تكسي طلب",
-          badge: "24/7",
-          desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.",
-          img: "logo-taxi.png"
-        },
-        services: {
-          id: "services",
-          title: "الخدمات",
-          badge: "إنخل",
-          desc: "ابحث عن أي خدمة تريدها",
-          img: "logo-services.png"
-        }
+        restaurants: { id: "restaurants", title: "المطاعم", badge: "إنخل", desc: "اطلب من أي مطعم تريده", img: "logo-restaurants.png" },
+        butcher:     { id: "butcher",     title: "اللحومات", badge: "طازج", desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.", img: "logo-butcher.png" },
+        taxi:        { id: "taxi",        title: "تكسي طلب", badge: "24/7", desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.", img: "logo-taxi.png" },
+        services:    { id: "services",    title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" }
       };
 
       var FALLBACK_PROVIDERS = [
         {
-          id: "al-arrab",
-          sectionId: "restaurants",
-          name: "شاورما العرّاب",
-          badge: "إنخل",
+          id: "al-arrab", sectionId: "restaurants", name: "شاورما العرّاب", badge: "إنخل",
           summary: "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي",
-          phone: "0994693968",
-          wa: "963994693968",
-          img: "al-arrab-cover.jpg",
-          url: "al-arrab.html?v=" + VER
+          phone: "0994693968", wa: "963994693968", img: "al-arrab-cover.jpg", url: "al-arrab.html?v=" + VER
         },
         {
-          id: "panozzo",
-          sectionId: "restaurants",
-          name: "بانوزو",
-          badge: "إنخل",
+          id: "panozzo", sectionId: "restaurants", name: "بانوزو", badge: "إنخل",
           summary: "ساندويش، وجبات سريعة، ومقبلات",
-          phone: "0984671220",
-          wa: "963984671220",
-          img: "panozzo.jpg",
-          url: "panozzo.html?v=" + VER
+          phone: "0984671220", wa: "963984671220", img: "panozzo.jpg", url: "panozzo.html?v=" + VER
         },
         {
-          id: "kurdi-butcher",
-          sectionId: "butcher",
-          name: "ملحمة الكردي",
-          badge: "إنخل • طازج",
+          id: "kurdi-butcher", sectionId: "butcher", name: "ملحمة الكردي", badge: "إنخل • طازج",
           summary: "فروج، أسماك طازجة، ومواد غذائية وتموينية",
-          phone: "0994693968",
-          wa: "963994693968",
-          img: "kurdi-chicken.jpg",
-          url: "kurdi.html?v=" + VER
+          phone: "0994693968", wa: "963994693968", img: "kurdi-chicken.jpg", url: "kurdi.html?v=" + VER
         },
         {
-          id: "lafi-taxi",
-          sectionId: "taxi",
-          name: "لافي الحناوي (أبو محمد)",
-          badge: "24/7 • محافظات وحدود",
+          id: "lafi-taxi", sectionId: "taxi", name: "لافي الحناوي (أبو محمد)", badge: "24/7 • محافظات وحدود",
           summary: "خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية",
-          phone: "0992002430",
-          wa: "963992002430",
-          img: "lafi-taxi.jpg",
+          phone: "0992002430", wa: "963992002430", img: "lafi-taxi.jpg",
           features: ["كامل المحافظات السورية", "معابر وحدود", "طلبات داخلية"]
         },
         {
-          id: "porter-ink001",
-          sectionId: "taxi",
-          name: "بورتر للنقل — أبو محمّد",
-          badge: "24 ساعة • نقل ركاب وعفش",
+          id: "porter-ink001", sectionId: "taxi", name: "بورتر للنقل — أبو محمّد", badge: "24 ساعة • نقل ركاب وعفش",
           summary: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة، نقل معدات وعفش — درعا - إنخل",
-          phone: "0985941334",
-          wa: "963985941334",
-          img: "porter-ink001.jpg",
+          phone: "0985941334", wa: "963985941334", img: "porter-ink001.jpg",
           features: ["نقل 6 ركاب", "صندوق كشف وغرفة مكيفة", "نقل معدات وعفش"]
         },
         {
-          id: "ammar-alkhatib",
-          sectionId: "services",
-          name: "عمار هايل الخطيب",
-          badge: "عزاقة وحراثة",
+          id: "ammar-alkhatib", sectionId: "services", name: "عمار هايل الخطيب", badge: "عزاقة وحراثة",
           summary: "حرث حواكير وأشجار زيتون",
-          phone: "0936165903",
-          wa: "963936165903",
-          img: "ammar-service.jpg",
+          phone: "0936165903", wa: "963936165903", img: "ammar-service.jpg",
           features: ["حرث حواكير", "حرث أشجار زيتون", "سرعة في الأداء والتزام في المواعيد", "أسعار منافسة لجميع مناطق العمل"]
         }
       ];
@@ -286,9 +169,7 @@
       function resolveUrl(p, ver) {
         var raw = (p && p.url) ? String(p.url).trim() : (p && p.id === "kurdi-butcher" ? "kurdi.html" : "");
         if (!raw) return "";
-        if (/([?&]v=)[^&]+/.test(raw)) {
-          return raw.replace(/([?&]v=)[^&]+/, "$1" + ver);
-        }
+        if (/([?&]v=)[^&]+/.test(raw)) return raw.replace(/([?&]v=)[^&]+/, "$1" + ver);
         return raw + (raw.indexOf("?") === -1 ? "?" : "&") + "v=" + ver;
       }
 
@@ -371,11 +252,6 @@
             var clientPhone = document.getElementById("clientPhone").value.trim();
             var clientAddress = document.getElementById("clientAddress").value.trim();
             var clientNotes = document.getElementById("clientNotes").value.trim();
-
-            if (window.DalilApp && typeof window.DalilApp.saveCustomer === "function") {
-              window.DalilApp.saveCustomer({ name: clientName, phone: clientPhone, address: clientAddress });
-            }
-
             var lines = [
               "طلب من دليل البلد — " + (activeSection ? activeSection.title : id),
               "المزوّد: " + chosen.name,
@@ -387,14 +263,6 @@
             window.open("https://wa.me/" + targetWa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
           });
         }
-      }
-
-      if (window.DalilApp && typeof window.DalilApp.initCustomerFields === "function") {
-        window.DalilApp.initCustomerFields({
-          nameId: "clientName",
-          phoneId: "clientPhone",
-          addressId: "clientAddress"
-        });
       }
 
       var initialSectionId = FALLBACK_SECTIONS[sectionId] ? sectionId : "services";
@@ -414,13 +282,12 @@
           var ver = encodeURIComponent(data.version || VER);
           var sections = Array.isArray(data.sections) ? data.sections : [];
           var providers = Array.isArray(data.providers) ? data.providers : [];
-          var resolvedId = FALLBACK_SECTIONS[sectionId] ? sectionId : "services";
-          var section = sections.find(function (s) { return s.id === resolvedId; }) || FALLBACK_SECTIONS[resolvedId];
-          var filtered = providers.filter(function (p) { return p.sectionId === resolvedId; });
+          var section = sections.find(function (s) { return String(s.id).toLowerCase() === initialSectionId; }) || FALLBACK_SECTIONS[initialSectionId];
+          var filtered = providers.filter(function (p) { return String(p.sectionId).toLowerCase() === initialSectionId; });
           if (!filtered.length) {
-            filtered = FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === resolvedId; });
+            filtered = FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === initialSectionId; });
           }
-          renderSectionView(resolvedId, section, filtered, ver);
+          renderSectionView(initialSectionId, section, filtered, ver);
         })
         .catch(function () {});
     })();
