@@ -10,16 +10,15 @@ const ASSETS_TO_CACHE = [
   "./section.html",
   "./al-arrab.html",
   "./panozzo.html",
-  "./theme.css",
   "./app.js",
+  "./theme.css",
   "./data.json",
   "./manifest.json",
   "./icon-192.png",
   "./logo-restaurants.png",
   "./logo-butcher.png",
   "./logo-taxi.png",
-  "./logo-services.png",
-  "./kurdi-chicken.jpg"
+  "./logo-services.png"
 ];
 
 self.addEventListener("install", (event) => {
