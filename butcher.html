@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=127" />
+  <link rel="stylesheet" href="theme.css?v=130" />
   <style>
     :root {
       --bg: #f4f6f5;
@@ -101,10 +101,8 @@
       cursor: pointer;
       font-family: inherit;
     }
-    .v-btn-menu { background: #c25900; color: #fff; border-color: #c25900; }
     .v-btn-wa { background: var(--accent); color: #fff; border-color: var(--accent); }
     .v-btn-call { background: var(--brand); color: #fff; border-color: var(--brand); }
-    .v-btn-pick { background: #f8fafc; color: var(--ink); }
     .order-card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -141,7 +139,7 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=127">
+      <a class="brand-mark" href="index.html?v=130">
         <span class="brand-dot"></span>
         <span>دليل البلد — إنخل</span>
       </a>
@@ -150,11 +148,11 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=127">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=130">← الرئيسية</a>
     </div>
 
     <section class="hero-card">
-      <img src="logo-butcher.png?v=127" alt="اللحومات" onerror="this.style.display='none'" />
+      <img src="logo-butcher.png?v=130" alt="اللحومات" onerror="this.style.display='none'" />
       <div class="hero-ov">
         <span class="badge">طازج</span>
         <h1 style="margin:0;">اللحومات</h1>
@@ -178,10 +176,10 @@
     </section>
   </main>
 
-  <script src="app.js?v=127"></script>
+  <script src="app.js?v=130"></script>
   <script>
     (function () {
-      var VER = "127";
+      var VER = "130";
       var FALLBACK_PROVIDERS = [
         {
           id: "kurdi-butcher",
@@ -202,21 +200,29 @@
       var currentProviders = FALLBACK_PROVIDERS.slice();
 
       function resolveVendorUrl(p) {
-        if (p && p.url) return p.url.indexOf("v=") === -1 ? (p.url + "?v=" + VER) : p.url;
+        if (p && p.url) {
+          return p.url.indexOf("v=") === -1
+            ? (p.url + (p.url.indexOf("?") === -1 ? "?" : "&") + "v=" + VER)
+            : p.url;
+        }
         if (p && p.id === "kurdi-butcher") return "kurdi.html?v=" + VER;
         return "";
       }
 
       function escapeAttr(v) {
-        return String(v || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        return String(v || "")
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;");
       }
 
       function renderProviders(list) {
         currentProviders = (list && list.length) ? list : FALLBACK_PROVIDERS.slice();
 
-        vendorsEl.innerHTML = currentProviders.map(function (p, idx) {
+        vendorsEl.innerHTML = currentProviders.map(function (p) {
           var targetUrl = resolveVendorUrl(p);
-          var wa = (p.wa || "963994693968").replace(/\D+/g, "");
+          var wa = String(p.wa || "963994693968").replace(/\D+/g, "");
+          if (wa.startsWith("09")) wa = "963" + wa.slice(1);
           var phone = p.phone || "0994693968";
           var imgSrc = (p.img || "kurdi-chicken.jpg") + "?v=" + VER;
 
@@ -228,10 +234,6 @@
             ? '<a class="vendor-title-link" href="' + escapeAttr(targetUrl) + '"><h3 class="vendor-title">' + escapeAttr(p.name) + '</h3></a>'
             : '<h3 class="vendor-title">' + escapeAttr(p.name) + '</h3>';
 
-          var menuBtnHtml = targetUrl
-            ? '<a class="v-btn v-btn-menu" href="' + escapeAttr(targetUrl) + '">عرض الأصناف</a>'
-            : "";
-
           return (
             '<article class="vendor-card" data-provider-id="' + escapeAttr(p.id) + '">' +
               coverHtml +
@@ -239,10 +241,8 @@
                 titleHtml +
                 '<p class="vendor-desc">' + escapeAttr(p.summary || "") + '</p>' +
                 '<div class="vendor-actions">' +
-                  menuBtnHtml +
                   '<a class="v-btn v-btn-wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">واتساب مباشر</a>' +
                   '<a class="v-btn v-btn-call" href="tel:' + escapeAttr(phone) + '">اتصال مباشر</a>' +
-                  '<button type="button" class="v-btn v-btn-pick" data-pick-index="' + idx + '">اختيار للحجز</button>' +
                 '</div>' +
               '</div>' +
             '</article>'
@@ -254,22 +254,12 @@
         }).join("");
       }
 
-      vendorsEl.addEventListener("click", function (e) {
-        var pickBtn = e.target.closest("[data-pick-index]");
-        if (!pickBtn) return;
-        var idx = Number(pickBtn.getAttribute("data-pick-index"));
-        var chosen = currentProviders[idx];
-        if (chosen) {
-          selectEl.value = chosen.id;
-          formEl.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      });
-
       formEl.addEventListener("submit", function (e) {
         e.preventDefault();
         var selectedId = selectEl.value;
         var provider = currentProviders.find(function (p) { return p.id === selectedId; }) || currentProviders[0];
-        var wa = ((provider && provider.wa) || "963994693968").replace(/\D+/g, "");
+        var wa = String((provider && provider.wa) || "963994693968").replace(/\D+/g, "");
+        if (wa.startsWith("09")) wa = "963" + wa.slice(1);
         var name = document.getElementById("customerName").value.trim();
         var phone = document.getElementById("customerPhone").value.trim();
         var addr = document.getElementById("customerAddress").value.trim();
@@ -295,7 +285,7 @@
 
       renderProviders(FALLBACK_PROVIDERS);
 
-      fetch("data.json?v=" + VER, { cache: "no-store" })
+      fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (data) {
           if (!data || !Array.isArray(data.providers)) return;
