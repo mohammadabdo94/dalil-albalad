@@ -1,4 +1,4 @@
-const CACHE_NAME = "dalil-albalad-v133";
+const CACHE_NAME = "dalil-albalad-v133-fix";
 
 const ASSETS_TO_CACHE = [
   "./",
@@ -26,9 +26,9 @@ self.addEventListener("install", (event) => {
     caches.open(CACHE_NAME).then(async (cache) => {
       for (const asset of ASSETS_TO_CACHE) {
         try {
-          await cache.add(asset);
+          await cache.add(new Request(asset, { cache: "reload" }));
         } catch (err) {
-          // تجاهل أي ملف غير موجود حتى لا يفشل تثبيت الكاش بالكامل
+          // تجاهل أي ملف غير موجود حتى لا يفشل التثبيت
         }
       }
     })
@@ -49,10 +49,12 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-function isHtmlOrDataRequest(request, url) {
+function isNetworkFirstRequest(request, url) {
   return (
     request.mode === "navigate" ||
     url.pathname.endsWith(".html") ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js") ||
     url.pathname.endsWith("/data.json")
   );
 }
@@ -63,9 +65,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (isHtmlOrDataRequest(event.request, url)) {
+  if (isNetworkFirstRequest(event.request, url)) {
     event.respondWith(
-      fetch(event.request)
+      fetch(new Request(event.request.url, { cache: "no-store" }))
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
