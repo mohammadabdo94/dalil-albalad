@@ -7,158 +7,78 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=134" />
+  <link rel="stylesheet" href="theme.css?v=136" />
   <style>
     .top-search-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin: 10px 0 14px;
-      background: var(--surface, #ffffff);
-      border: 1px solid var(--line, #e5e7eb);
-      border-radius: 16px;
-      padding: 6px 8px;
-      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.08));
+      display: flex; gap: 8px; align-items: center; margin: 10px 0 14px;
+      background: var(--surface, #fff); border: 1px solid var(--line, #e5e7eb);
+      border-radius: 16px; padding: 6px 8px; box-shadow: var(--shadow);
     }
     .top-search-input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: #111827;
-      padding: 8px 10px;
-      outline: none;
+      flex: 1; min-width: 0; border: 0; background: transparent;
+      font-family: inherit; font-size: 0.96rem; font-weight: 600; color: #111827; padding: 8px 10px; outline: none;
     }
     .top-search-btn {
-      min-height: 40px;
-      padding: 0 14px;
-      border-radius: 12px;
-      border: 0;
-      cursor: pointer;
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 0.9rem;
-      white-space: nowrap;
+      min-height: 40px; padding: 0 14px; border-radius: 12px; border: 0; cursor: pointer;
+      font-family: inherit; font-weight: 800; font-size: 0.9rem; white-space: nowrap;
     }
-    .top-search-clear {
-      background: #f3f4f6;
-      color: #374151;
+    .top-search-clear { background: #f3f4f6; color: #374151; }
+    .providers-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 12px; }
+    .health-groups { display: grid; gap: 16px; margin-top: 12px; }
+    .health-group-card {
+      background: var(--surface, #fff); border: 1px solid var(--line, #e5e7eb);
+      border-radius: var(--radius-card, 20px); padding: 16px; box-shadow: var(--shadow);
     }
-    .providers-stack {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
-      margin-top: 12px;
+    .health-group-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #e5e7eb;
     }
-    .provider-card,
-    .order-card {
-      width: 100%;
-      background: var(--surface, #ffffff);
-      border: 1px solid var(--line, #e5e7eb);
-      border-radius: var(--radius-card, 20px);
-      overflow: hidden;
-      box-shadow: var(--shadow, 0 8px 22px rgba(15, 23, 42, 0.1));
+    .health-group-title { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--brand, #1b4332); }
+    .health-group-count {
+      font-size: 0.82rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      background: #ecfdf5; color: #1b4332;
+    }
+    .health-group-list { display: grid; gap: 12px; }
+    .provider-card, .order-card {
+      width: 100%; background: var(--surface, #fff); border: 1px solid var(--line, #e5e7eb);
+      border-radius: var(--radius-card, 20px); overflow: hidden; box-shadow: var(--shadow);
     }
     .provider-cover-link { display: block; text-decoration: none; }
-    .provider-body {
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .provider-line {
-      margin: 0;
-      font-size: 1rem;
-      color: #1f2937;
-      font-weight: 700;
-    }
-    .phone-ltr {
-      direction: ltr;
-      unicode-bidi: isolate;
-      display: inline-block;
-      font-weight: 800;
-      color: #111827;
-    }
-    .provider-actions {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      width: 100%;
-    }
-    .provider-actions > a {
-      width: 100%;
-      min-height: 50px;
-      border-radius: 14px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .order-card {
-      padding: 18px;
-      margin-top: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .order-card h2 {
-      margin: 0;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: var(--brand, #1b4332);
-    }
+    .provider-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .provider-line { margin: 0; font-size: 1rem; color: #1f2937; font-weight: 700; }
+    .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; color: #111827; }
+    .provider-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+    .provider-actions > a { width: 100%; min-height: 50px; border-radius: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .order-card { padding: 18px; margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
     .form-grid { display: flex; flex-direction: column; gap: 12px; }
     .form-grid input, .form-grid textarea, .form-grid select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 14px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      background: #fff;
+      width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 14px; font-family: inherit; font-size: 0.96rem; background: #fff;
     }
-    .form-grid textarea { min-height: 92px; resize: vertical; }
     .empty-state {
-      background: var(--surface, #fff);
-      border: 1px dashed var(--line, #d1d5db);
-      border-radius: var(--radius-card, 20px);
-      padding: 20px;
-      text-align: center;
-      color: var(--muted, #4b5563);
+      background: var(--surface, #fff); border: 1px dashed var(--line, #d1d5db);
+      border-radius: var(--radius-card, 20px); padding: 20px; text-align: center; color: var(--muted, #4b5563);
     }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=134">
-        <span class="brand-dot"></span>
-        <span>دليل البلد — إنخل</span>
-      </a>
+      <a class="brand-mark" href="index.html?v=136"><span class="brand-dot"></span><span>دليل البلد — إنخل</span></a>
     </div>
   </header>
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=134">← الرئيسية</a>
+      <a class="btn btn-brand" href="index.html?v=136">← الرئيسية</a>
     </div>
 
-    <form class="top-search-bar" id="topSearchForm" role="search" aria-label="بحث في المزوّدين">
-      <input
-        class="top-search-input"
-        id="sectionSearchInput"
-        type="search"
-        placeholder="ابحث باسم المزوّد، الخدمة، أو الرقم..."
-        autocomplete="off"
-      />
+    <form class="top-search-bar" id="topSearchForm" role="search">
+      <input class="top-search-input" id="sectionSearchInput" type="search" placeholder="ابحث باسم المزوّد، الخدمة، أو الرقم..." autocomplete="off" />
       <button class="top-search-btn top-search-clear" id="clearSearchBtn" type="button" style="display:none;">مسح</button>
       <button class="top-search-btn btn-brand" type="submit">بحث</button>
     </form>
 
-    <section class="section-hero" id="sectionHero" data-section="" aria-label="القسم">
+    <section class="section-hero" id="sectionHero" data-section="">
       <img class="section-hero__img" id="heroImg" src="" alt="" onerror="this.style.display='none';" />
       <div class="section-hero__overlay">
         <span class="section-hero__badge" id="heroBadge">إنخل</span>
@@ -176,20 +96,18 @@
         <select id="providerSelect" required></select>
         <input required id="clientName" type="text" placeholder="الاسم الكامل" />
         <input required id="clientPhone" type="tel" placeholder="رقم الهاتف" />
-        <input id="clientAddress" type="text" placeholder="العنوان / الموقع في إنخل أو المنطقة" />
-        <textarea id="clientNotes" placeholder="تفاصيل الطلب أو الموعد المناسب"></textarea>
+        <input id="clientAddress" type="text" placeholder="العنوان / الموقع" />
+        <textarea id="clientNotes" placeholder="تفاصيل الطلب أو الموعد"></textarea>
         <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
       </form>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل</div>
-  </footer>
+  <footer class="site-footer"><div class="container">دليل البلد — إنخل</div></footer>
 
   <script>
     (function () {
-      var VER = "134";
+      var VER = "136";
       var params = new URLSearchParams(window.location.search);
       var rawId = (params.get("id") || params.get("section") || "services").trim().toLowerCase();
       var sectionId = rawId === "service" ? "services" : (rawId === "taxis" ? "taxi" : rawId);
@@ -198,51 +116,20 @@
         restaurants: { id: "restaurants", title: "المطاعم", badge: "إنخل", desc: "اطلب من أي مطعم تريده", img: "logo-restaurants.png" },
         butcher:     { id: "butcher",     title: "اللحومات", badge: "طازج", desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.", img: "logo-butcher.png" },
         taxi:        { id: "taxi",        title: "تكسي طلب", badge: "24/7", desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.", img: "logo-taxi.png" },
-        services:    { id: "services",    title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" }
+        services:    { id: "services",    title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" },
+        health:      { id: "health",      title: "الخدمات الصحية", badge: "طبي", desc: "العيادات، الصيدليات، والمخابر الطبية في إنخل", img: "logo-health.png" }
       };
 
       var FALLBACK_PROVIDERS = [
-        {
-          id: "al-arrab", sectionId: "restaurants", name: "شاورما العرّاب", badge: "إنخل",
-          summary: "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي",
-          phone: "0994693968", wa: "963994693968", img: "al-arrab-cover.jpg", url: "al-arrab.html?v=" + VER
-        },
-        {
-          id: "panozzo", sectionId: "restaurants", name: "بانوزو", badge: "إنخل",
-          summary: "ساندويش، وجبات سريعة، ومقبلات",
-          phone: "0984671220", wa: "963984671220", img: "panozzo.jpg", url: "panozzo.html?v=" + VER
-        },
-        {
-          id: "kurdi-butcher", sectionId: "butcher", name: "ملحمة الكردي", badge: "إنخل • طازج",
-          summary: "فروج، أسماك طازجة، ومواد غذائية وتموينية",
-          phone: "0994693968", wa: "963994693968", img: "kurdi-chicken.jpg", url: "kurdi.html?v=" + VER
-        },
-        {
-          id: "lafi-taxi", sectionId: "taxi", name: "لافي الحناوي (أبو محمد)", badge: "24/7 • محافظات وحدود",
-          summary: "خدمة تكسي إلى كامل المحافظات السورية، المعابر والحدود، وطلبات داخلية",
-          phone: "0992002430", wa: "963992002430", img: "lafi-taxi.jpg"
-        },
-        {
-          id: "porter-ink001", sectionId: "taxi", name: "بورتر للنقل — أبو محمّد", badge: "24 ساعة • نقل ركاب وعفش",
-          summary: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة، نقل معدات وعفش — درعا - إنخل",
-          phone: "0985941334", wa: "963985941334", img: "porter-ink001.jpg"
-        },
-        {
-          id: "ammar-alkhatib", sectionId: "services", name: "عمار هايل الخطيب", badge: "عزاقة وحراثة",
-          summary: "حرث حواكير وأشجار زيتون",
-          phone: "0936165903", wa: "963936165903", img: "ammar-service.jpg"
-        },
-        {
-          id: "plumber-sanitary", sectionId: "services", name: "سباك صحي", badge: "24/7 • ضمان",
-          summary: "تركيب شبكات المياه البارد والساخن، تسليك المجاري والبيارات، كشف وإصلاح تسربات المياه، وتركيب وصيانة الأدوات الصحية",
-          phone: "0957937116", wa: "963957937116", img: "IMG-20261224-WA0000.jpg"
-        },
-      {
-  id: "car-rental-ink002", sectionId: "taxi", name: "تأجير سيارات — إنخل", badge: "يومي • أسبوعي • شهري",
-  summary: "سيارات حديثة ومريحة، حجز سريع وسهل، وخدمة مضمونة بأسعار منافسة",
-  phone: "0992672544", wa: "963992672544", img: "IMG-20261223-WA0029.jpg"
-      }];
-
+        { id: "al-arrab", sectionId: "restaurants", name: "شاورما العرّاب", badge: "إنخل", summary: "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي", phone: "0994693968", wa: "963994693968", img: "al-arrab-cover.jpg", url: "shawarma.html?v=" + VER },
+        { id: "panozzo", sectionId: "restaurants", name: "بانوزو", badge: "إنخل", summary: "ساندويش، وجبات سريعة، ومقبلات", phone: "0985008415", wa: "963985008415", img: "panozzo.jpg", url: "panozzo.html?v=" + VER },
+        { id: "kurdi-butcher", sectionId: "butcher", name: "ملحمة الكردي", badge: "إنخل • طازج", summary: "فروج، أسماك طازجة، ومواد غذائية وتموينية", phone: "0994693968", wa: "963994693968", img: "kurdi-chicken.jpg", url: "kurdi.html?v=" + VER },
+        { id: "lafi-taxi", sectionId: "taxi", name: "لافي الحناوي (أبو محمد)", badge: "24/7 • محافظات وحدود", summary: "خدمة تكسي إلى كامل المحافظات السورية", phone: "0992002430", wa: "963992002430", img: "lafi-taxi.jpg" },
+        { id: "porter-ink001", sectionId: "taxi", name: "بورتر للنقل — أبو محمّد", badge: "24 ساعة • نقل ركاب وعفش", summary: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة", phone: "0985941334", wa: "963985941334", img: "porter-ink001.jpg" },
+        { id: "car-rental-ink002", sectionId: "taxi", name: "تأجير سيارات — إنخل", badge: "يومي • أسبوعي • شهري", summary: "سيارات حديثة ومريحة، حجز سريع وسهل", phone: "0992672544", wa: "963992672544", img: "IMG-20261223-WA0029.jpg" },
+        { id: "ammar-alkhatib", sectionId: "services", name: "عمار هايل الخطيب", badge: "عزاقة وحراثة", summary: "حرث حواكير وأشجار زيتون", phone: "0936165903", wa: "963936165903", img: "ammar-service.jpg" },
+        { id: "plumber-sanitary", sectionId: "services", name: "سباك صحي", badge: "24/7 • ضمان", summary: "تركيب شبكات المياه، تسليك المجاري، كشف التسربات", phone: "0957937116", wa: "963957937116", img: "IMG-20261224-WA0000.jpg" }
+      ];
 
       var heroEl = document.getElementById("sectionHero");
       var heroImg = document.getElementById("heroImg");
@@ -250,9 +137,6 @@
       var heroTitle = document.getElementById("heroTitle");
       var heroDesc = document.getElementById("heroDesc");
       var listEl = document.getElementById("providersList");
-      var selectEl = document.getElementById("providerSelect");
-      var formEl = document.getElementById("dynamicOrderForm");
-      var orderBoxEl = document.getElementById("orderBox");
       var searchFormEl = document.getElementById("topSearchForm");
       var searchInputEl = document.getElementById("sectionSearchInput");
       var clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -261,198 +145,116 @@
       var activeProviders = [];
       var activeVer = VER;
       var searchQuery = "";
-      var formBound = false;
 
-      function esc(str) {
-        return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
+      function esc(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
       function normalizeWa(raw, fallbackPhone) {
         var digits = String(raw || fallbackPhone || "").replace(/\D+/g, "");
         if (digits.startsWith("09")) digits = "963" + digits.slice(1);
         return digits;
       }
-
       function resolveUrl(p, ver) {
-        var raw = (p && p.url) ? String(p.url).trim() : (p && p.id === "kurdi-butcher" ? "kurdi.html" : "");
+        var raw = (p && p.url) ? String(p.url).trim() : (p && p.id === "kurdi-butcher" ? "kurdi.html" : (p && p.id === "al-arrab" ? "shawarma.html" : ""));
         if (!raw) return "";
         if (/([?&]v=)[^&]+/.test(raw)) return raw.replace(/([?&]v=)[^&]+/, "$1" + ver);
         return raw + (raw.indexOf("?") === -1 ? "?" : "&") + "v=" + ver;
       }
-
       function applyHero(id, cfg, ver) {
-        if (!cfg) return;
-        var v = ver || VER;
         document.title = (cfg.title || "القسم") + " | دليل البلد — إنخل";
         heroEl.setAttribute("data-section", id);
         heroBadge.textContent = cfg.badge || "إنخل";
         heroTitle.textContent = cfg.title || "";
         heroDesc.textContent = cfg.desc || "";
-        if (cfg.img) {
-          heroImg.style.display = "";
-          heroImg.src = cfg.img + "?v=" + v;
-          heroImg.alt = cfg.title || "";
-        }
+        if (cfg.img) { heroImg.style.display = ""; heroImg.src = cfg.img + "?v=" + ver; heroImg.alt = cfg.title || ""; }
       }
-
-      function toggleOrderForm() {
-        if (orderBoxEl) {
-          orderBoxEl.style.display = "none";
-        }
+      function renderProviderCard(p, id) {
+        var imgSrc = p.img ? (esc(p.img) + "?v=" + activeVer) : "";
+        var waNum = normalizeWa(p.wa, p.phone);
+        var waHref = waNum ? ("https://wa.me/" + esc(waNum) + "?text=" + encodeURIComponent("مرحباً، شفت رقمك في دليل البلد — إنخل بخصوص " + (p.name || "الخدمة") + ".")) : "";
+        var telNum = String(p.phone || "").trim();
+        var targetUrl = resolveUrl(p, activeVer);
+        var heroInner =
+          (imgSrc ? '<img src="' + imgSrc + '" alt="' + esc(p.name) + '" onerror="this.style.display=\'none\';" />' : "") +
+          '<div class="provider-hero__overlay">' +
+            '<div class="provider-hero__top"><span></span><span class="badge">' + esc(p.badge || "") + '</span></div>' +
+            '<h3 class="provider-hero__title">' + esc(p.name) + '</h3>' +
+            '<p class="provider-hero__sub">' + esc(p.summary || "") + '</p>' +
+          '</div>';
+        var heroHtml = targetUrl ? '<a class="provider-hero provider-cover-link" href="' + esc(targetUrl) + '">' + heroInner + '</a>' : '<div class="provider-hero">' + heroInner + '</div>';
+        return (
+          '<article class="provider-card" data-section="' + esc(p.sectionId || id) + '">' +
+            heroHtml +
+            '<div class="provider-body">' +
+              (telNum ? '<p class="provider-line">للطلب والاستفسار: <span class="phone-ltr">' + esc(telNum) + '</span></p>' : '') +
+              '<div class="provider-actions">' +
+                (telNum ? '<a class="btn btn-brand" href="tel:' + esc(telNum) + '">اتصال مباشر</a>' : '') +
+                (waHref ? '<a class="btn btn-wa" href="' + waHref + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : '') +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
       }
-
-      function mergeProviders(id, remoteProviders) {
-        var defaults = FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === id; });
-        var map = {};
-        defaults.forEach(function (p) { map[p.id] = p; });
-        (remoteProviders || []).forEach(function (p) {
-          if (p && p.id) map[p.id] = Object.assign({}, map[p.id] || {}, p);
-        });
-        return Object.keys(map).map(function (k) { return map[k]; });
-      }
-
       function filterProviders(providers, query) {
         var q = String(query || "").trim().toLowerCase();
         if (!q) return providers;
         return providers.filter(function (p) {
-          var haystack = [
-            p.name,
-            p.badge,
-            p.summary,
-            p.phone,
-            Array.isArray(p.features) ? p.features.join(" ") : ""
-          ].join(" ").toLowerCase();
-          return haystack.indexOf(q) !== -1;
+          return [p.name, p.badge, p.summary, p.subCategory, p.phone].join(" ").toLowerCase().indexOf(q) !== -1;
         });
       }
-
       function renderProvidersList(id) {
         var filtered = filterProviders(activeProviders, searchQuery);
-        if (!filtered.length) {
-          listEl.innerHTML = searchQuery
-            ? '<div class="empty-state">لا توجد نتائج مطابقة لـ «' + esc(searchQuery) + '».</div>'
-            : '<div class="empty-state">لا يوجد مزوّدون مضافون في هذا القسم حالياً.</div>';
+        if (id === "health") {
+          var GROUPS = [
+            { key: "clinics", title: "العيادات" },
+            { key: "pharmacies", title: "الصيدليات" },
+            { key: "labs", title: "المخابر" }
+          ];
+          listEl.innerHTML = '<div class="health-groups">' + GROUPS.map(function (g) {
+            var subList = filtered.filter(function (p) { return (p.subCategory || "clinics") === g.key; });
+            var html = subList.length
+              ? subList.map(function (p) { return renderProviderCard(p, id); }).join("")
+              : '<div class="empty-state">لا يوجد مزوّدون مضافون في ' + g.title + ' حالياً.</div>';
+            return '<section class="health-group-card"><div class="health-group-head"><h3 class="health-group-title">' + g.title + '</h3><span class="health-group-count">' + subList.length + '</span></div><div class="health-group-list">' + html + '</div></section>';
+          }).join("") + '</div>';
           return;
         }
-
-        listEl.innerHTML = filtered.map(function (p) {
-          var imgSrc = p.img ? (esc(p.img) + "?v=" + activeVer) : "";
-          var waNum = normalizeWa(p.wa, p.phone);
-          var defaultMsg = "مرحباً، شفت رقمك في دليل البلد — إنخل وبدي أستفسر عن " + (p.name || "الخدمة") + ".";
-          var waMsg = encodeURIComponent(p.waText || defaultMsg);
-          var waHref = waNum ? ("https://wa.me/" + esc(waNum) + "?text=" + waMsg) : "";
-          var telNum = String(p.phone || "").trim();
-          var targetUrl = resolveUrl(p, activeVer);
-
-          var heroInner =
-            (imgSrc ? '<img src="' + imgSrc + '" alt="' + esc(p.name) + '" onerror="this.style.display=\'none\';" />' : "") +
-            '<div class="provider-hero__overlay">' +
-              '<div class="provider-hero__top"><span></span><span class="badge">' + esc(p.badge || (activeSection && activeSection.title) || "") + "</span></div>" +
-              '<h3 class="provider-hero__title">' + esc(p.name) + "</h3>" +
-              '<p class="provider-hero__sub">' + esc(p.summary || "") + "</p>" +
-            "</div>";
-
-          var heroHtml = targetUrl
-            ? '<a class="provider-hero provider-cover-link" href="' + esc(targetUrl) + '">' + heroInner + "</a>"
-            : '<div class="provider-hero">' + heroInner + "</div>";
-
-          return (
-            '<article class="provider-card" data-section="' + esc(p.sectionId || id) + '">' +
-              heroHtml +
-              '<div class="provider-body">' +
-                (telNum ? '<p class="provider-line">للطلب والاستفسار: <span class="phone-ltr">' + esc(telNum) + "</span></p>" : "") +
-                '<div class="provider-actions">' +
-                  (telNum ? '<a class="btn btn-brand" href="tel:' + esc(telNum) + '">اتصال مباشر</a>' : "") +
-                  (waHref ? '<a class="btn btn-wa" href="' + waHref + '" target="_blank" rel="noopener noreferrer">واتساب مباشر</a>' : "") +
-                "</div>" +
-              "</div>" +
-            "</article>"
-          );
-        }).join("");
-      }
-
-      function renderSectionView(id, sectionCfg, providers, ver) {
-        var v = ver || VER;
-        activeVer = v;
-        activeSection = sectionCfg;
-        activeProviders = Array.isArray(providers) ? providers : [];
-        applyHero(id, sectionCfg, v);
-        toggleOrderForm();
-        renderProvidersList(id);
-
-        selectEl.innerHTML = activeProviders.map(function (p) {
-          return '<option value="' + esc(p.id) + '">' + esc(p.name) + (p.badge ? " — " + esc(p.badge) : "") + "</option>";
-        }).join("");
-
-        if (!formBound) {
-          formBound = true;
-          formEl.addEventListener("submit", function (e) {
-            e.preventDefault();
-            var chosen = activeProviders.find(function (p) { return p.id === selectEl.value; }) || activeProviders[0];
-            if (!chosen) return;
-            var targetWa = normalizeWa(chosen.wa, chosen.phone);
-            var clientName = document.getElementById("clientName").value.trim();
-            var clientPhone = document.getElementById("clientPhone").value.trim();
-            var clientAddress = document.getElementById("clientAddress").value.trim();
-            var clientNotes = document.getElementById("clientNotes").value.trim();
-            var lines = [
-              "طلب من دليل البلد — " + (activeSection ? activeSection.title : id),
-              "المزوّد: " + chosen.name,
-              "الاسم: " + clientName,
-              "الهاتف: " + clientPhone,
-              "العنوان: " + (clientAddress || "غير محدد"),
-              "التفاصيل: " + (clientNotes || "لا يوجد")
-            ];
-            window.open("https://wa.me/" + targetWa + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener,noreferrer");
-          });
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مطابقون حالياً.</div>';
+          return;
         }
+        listEl.innerHTML = filtered.map(function (p) { return renderProviderCard(p, id); }).join("");
+      }
+      function mergeProviders(id, remote) {
+        var defaults = FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === id; });
+        var map = {};
+        defaults.forEach(function (p) { map[p.id] = p; });
+        (remote || []).forEach(function (p) { if (p && p.id) map[p.id] = Object.assign({}, map[p.id] || {}, p); });
+        return Object.keys(map).map(function (k) { return map[k]; });
+      }
+      function renderSectionView(id, cfg, providers, ver) {
+        activeVer = ver || VER;
+        activeSection = cfg;
+        activeProviders = providers || [];
+        applyHero(id, cfg, activeVer);
+        renderProvidersList(id);
       }
 
-      searchFormEl.addEventListener("submit", function (e) {
-        e.preventDefault();
-        searchQuery = searchInputEl.value;
-        clearSearchBtn.style.display = searchQuery.trim() ? "" : "none";
-        renderProvidersList(initialSectionId);
-      });
-
-      searchInputEl.addEventListener("input", function () {
-        searchQuery = searchInputEl.value;
-        clearSearchBtn.style.display = searchQuery.trim() ? "" : "none";
-        renderProvidersList(initialSectionId);
-      });
-
-      clearSearchBtn.addEventListener("click", function () {
-        searchInputEl.value = "";
-        searchQuery = "";
-        clearSearchBtn.style.display = "none";
-        renderProvidersList(initialSectionId);
-        searchInputEl.focus();
-      });
+      searchFormEl.addEventListener("submit", function (e) { e.preventDefault(); searchQuery = searchInputEl.value; clearSearchBtn.style.display = searchQuery.trim() ? "" : "none"; renderProvidersList(initialSectionId); });
+      searchInputEl.addEventListener("input", function () { searchQuery = searchInputEl.value; clearSearchBtn.style.display = searchQuery.trim() ? "" : "none"; renderProvidersList(initialSectionId); });
+      clearSearchBtn.addEventListener("click", function () { searchInputEl.value = ""; searchQuery = ""; clearSearchBtn.style.display = "none"; renderProvidersList(initialSectionId); searchInputEl.focus(); });
 
       var initialSectionId = FALLBACK_SECTIONS[sectionId] ? sectionId : "services";
-      renderSectionView(
-        initialSectionId,
-        FALLBACK_SECTIONS[initialSectionId],
-        mergeProviders(initialSectionId, []),
-        VER
-      );
+      renderSectionView(initialSectionId, FALLBACK_SECTIONS[initialSectionId], mergeProviders(initialSectionId, []), VER);
 
       fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
-        .then(function (res) {
-          if (!res.ok) throw new Error("fetch failed");
-          return res.json();
-        })
+        .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
+          if (!data) return;
           var ver = encodeURIComponent(data.version || VER);
           var sections = Array.isArray(data.sections) ? data.sections : [];
           var providers = Array.isArray(data.providers) ? data.providers : [];
-          var section = sections.find(function (s) { return String(s.id).toLowerCase() === initialSectionId; }) || FALLBACK_SECTIONS[initialSectionId];
-          var filtered = providers.filter(function (p) { return String(p.sectionId).toLowerCase() === initialSectionId; });
-          renderSectionView(initialSectionId, section, mergeProviders(initialSectionId, filtered), ver);
+          var sec = sections.find(function (s) { return String(s.id).toLowerCase() === initialSectionId; }) || FALLBACK_SECTIONS[initialSectionId];
+          var list = providers.filter(function (p) { return String(p.sectionId).toLowerCase() === initialSectionId; });
+          renderSectionView(initialSectionId, sec, mergeProviders(initialSectionId, list), ver);
         })
         .catch(function () {});
     })();
