@@ -42,7 +42,7 @@
       background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.35) 55%, rgba(15, 23, 42, 0.12));
     }
     .health-cover-card__top {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: flex-start; gap: 10px;
     }
     .health-cover-card__badge {
       display: inline-flex; align-items: center; gap: 6px;
@@ -83,7 +83,7 @@
 
   <main class="container">
     <div class="page-bar">
-      <a class="btn btn-brand" href="index.html?v=136">← الرئيسية</a>
+      <a class="btn btn-brand" id="topBackLink" href="index.html?v=136">← الرئيسية</a>
     </div>
 
     <form class="top-search-bar" id="topSearchForm" role="search">
@@ -147,6 +147,7 @@
       var heroDesc = document.getElementById("heroDesc");
       var providersTitle = document.getElementById("providersTitle");
       var listEl = document.getElementById("providersList");
+      var topBackLink = document.getElementById("topBackLink");
       var searchFormEl = document.getElementById("topSearchForm");
       var searchInputEl = document.getElementById("sectionSearchInput");
       var clearSearchBtn = document.getElementById("clearSearchBtn");
@@ -156,6 +157,7 @@
       var activeVer = VER;
       var searchQuery = "";
       var selectedHealthSub = HEALTH_GROUPS.some(function (g) { return g.key === initialSubcat; }) ? initialSubcat : "";
+      var pushedHealthSubState = false;
 
       function esc(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
       function normalizeWa(raw, fallbackPhone) {
@@ -211,15 +213,32 @@
           return [p.name, p.badge, p.summary, p.subCategory, p.phone].join(" ").toLowerCase().indexOf(q) !== -1;
         });
       }
-      function setSubParam(key) {
+      function syncHealthUrl(key, usePush) {
         try {
           var url = new URL(window.location.href);
           if (key) url.searchParams.set("sub", key); else url.searchParams.delete("sub");
-          history.replaceState(null, "", url.toString());
+          var state = { healthSub: key || "" };
+          if (usePush && key) {
+            history.pushState(state, "", url.toString());
+            pushedHealthSubState = true;
+          } else {
+            history.replaceState(state, "", url.toString());
+          }
         } catch (_) {}
+      }
+      function updateTopBackLink(id) {
+        if (!topBackLink) return;
+        if (id === "health" && selectedHealthSub && !searchQuery.trim()) {
+          topBackLink.textContent = "← الخدمات الصحية";
+          topBackLink.href = "section.html?id=health&v=" + activeVer;
+        } else {
+          topBackLink.textContent = "← الرئيسية";
+          topBackLink.href = "index.html?v=" + activeVer;
+        }
       }
       function renderProvidersList(id) {
         var filtered = filterProviders(activeProviders, searchQuery);
+        updateTopBackLink(id);
 
         if (id === "health" && !searchQuery.trim()) {
           if (!selectedHealthSub) {
@@ -233,7 +252,6 @@
                   '<div class="health-cover-card__overlay">' +
                     '<div class="health-cover-card__top">' +
                       '<span class="health-cover-card__badge">' + count + ' مزوّد</span>' +
-                      '<span class="health-cover-card__badge">فتح ←</span>' +
                     '</div>' +
                     '<h3 class="health-cover-card__title">' + esc(g.title) + '</h3>' +
                     '<p class="health-cover-card__sub">' + esc(g.sub) + '</p>' +
@@ -268,18 +286,57 @@
         listEl.innerHTML = filtered.map(function (p) { return renderProviderCard(p, id); }).join("");
       }
 
+      function returnToHealthRoot() {
+        selectedHealthSub = "";
+        syncHealthUrl("", false);
+        renderProvidersList(initialSectionId);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      if (topBackLink) {
+        topBackLink.addEventListener("click", function (e) {
+          if (initialSectionId === "health" && selectedHealthSub && !searchQuery.trim()) {
+            e.preventDefault();
+            if (pushedHealthSubState) {
+              pushedHealthSubState = false;
+              history.back();
+            } else {
+              returnToHealthRoot();
+            }
+          }
+        });
+      }
+
+      window.addEventListener("popstate", function (e) {
+        if (initialSectionId !== "health") return;
+        var stateSub = (e.state && typeof e.state.healthSub === "string") ? e.state.healthSub : "";
+        var urlSub = (new URLSearchParams(window.location.search).get("sub") || "").trim().toLowerCase();
+        var nextSub = stateSub || urlSub;
+        if (HEALTH_GROUPS.some(function (g) { return g.key === nextSub; })) {
+          selectedHealthSub = nextSub;
+        } else {
+          selectedHealthSub = "";
+          pushedHealthSubState = false;
+        }
+        renderProvidersList(initialSectionId);
+      });
+
       listEl.addEventListener("click", function (e) {
         var tile = e.target.closest("[data-open-sub]");
         if (tile) {
           selectedHealthSub = tile.getAttribute("data-open-sub");
-          setSubParam(selectedHealthSub);
+          syncHealthUrl(selectedHealthSub, true);
           renderProvidersList(initialSectionId);
+          window.scrollTo({ top: 0, behavior: "smooth" });
           return;
         }
         if (e.target.closest("#backToHealthMenuBtn")) {
-          selectedHealthSub = "";
-          setSubParam("");
-          renderProvidersList(initialSectionId);
+          if (pushedHealthSubState) {
+            pushedHealthSubState = false;
+            history.back();
+          } else {
+            returnToHealthRoot();
+          }
         }
       });
 
