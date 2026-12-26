@@ -26,23 +26,31 @@
 
     .providers-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 12px; }
 
-    .health-menu-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; }
-    .health-tile {
-      width: 100%; text-align: right; cursor: pointer; font-family: inherit;
-      background: var(--surface, #fff); border: 1px solid var(--line, #e5e7eb);
-      border-radius: var(--radius-card, 20px); padding: 18px;
-      box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+    .health-cards-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 14px; }
+    .health-cover-card {
+      position: relative; width: 100%; border: 0; padding: 0; text-align: right; cursor: pointer;
+      font-family: inherit; border-radius: var(--radius-card, 20px); overflow: hidden;
+      background: linear-gradient(135deg, #0f766e, #1b4332);
+      color: #fff; min-height: 195px; box-shadow: var(--shadow); display: block;
     }
-    .health-tile:hover { transform: translateY(-1px); border-color: var(--brand, #1b4332); }
-    .health-tile__title { margin: 0 0 4px; font-size: 1.18rem; font-weight: 800; color: var(--brand, #1b4332); }
-    .health-tile__sub { margin: 0; font-size: 0.9rem; color: var(--muted, #4b5563); }
-    .health-tile__meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .health-group-count {
-      font-size: 0.85rem; font-weight: 800; padding: 5px 11px; border-radius: 999px;
-      background: #ecfdf5; color: #1b4332;
+    .health-cover-card__img {
+      width: 100%; height: 205px; object-fit: cover; display: block;
     }
-    .health-tile__arrow { font-size: 1.15rem; font-weight: 800; color: var(--brand, #1b4332); }
+    .health-cover-card__overlay {
+      position: absolute; inset: 0; padding: 18px;
+      display: flex; flex-direction: column; justify-content: flex-end; gap: 6px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.35) 55%, rgba(15, 23, 42, 0.12));
+    }
+    .health-cover-card__top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .health-cover-card__badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(4px);
+      color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800;
+    }
+    .health-cover-card__title { margin: 0; font-size: 1.38rem; font-weight: 800; color: #fff; }
+    .health-cover-card__sub { margin: 0; font-size: 0.94rem; color: #f3f4f6; }
 
     .health-sub-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -93,7 +101,7 @@
       </div>
     </section>
 
-    <h2 class="sec-title" id="providersTitle">المزوّدون المتوفرون</h2>
+    <h2 class="sec-title" id="providersTitle" style="display:none;">المزوّدون المتوفرون</h2>
     <section class="providers-stack" id="providersList"></section>
   </main>
 
@@ -108,9 +116,9 @@
       var initialSubcat = (params.get("sub") || "").trim().toLowerCase();
 
       var HEALTH_GROUPS = [
-        { key: "clinics",    title: "العيادات",                  sub: "عيادات الأطباء والاختصاصات في إنخل" },
-        { key: "pharmacies", title: "الصيدليات",                sub: "الصيدليات والمناوبات والإسعاف" },
-        { key: "labs",       title: "الأشعة والمخابر الطبية", sub: "التحاليل المخبرية والتصوير الشعاعي" }
+        { key: "clinics",    title: "العيادات",                  sub: "عيادات الأطباء والاختصاصات في إنخل", img: "sub-clinics.png" },
+        { key: "pharmacies", title: "الصيدليات",                sub: "الصيدليات والمناوبات والإسعاف", img: "sub-pharmacies.png" },
+        { key: "labs",       title: "الأشعة والمخابر الطبية", sub: "التحاليل المخبرية والتصوير الشعاعي", img: "sub-labs.png" }
       ];
 
       var FALLBACK_SECTIONS = {
@@ -215,13 +223,21 @@
 
         if (id === "health" && !searchQuery.trim()) {
           if (!selectedHealthSub) {
-            providersTitle.textContent = "اختر التصنيف الصحي";
-            listEl.innerHTML = '<div class="health-menu-grid">' + HEALTH_GROUPS.map(function (g) {
+            providersTitle.style.display = "none";
+            listEl.innerHTML = '<div class="health-cards-stack">' + HEALTH_GROUPS.map(function (g) {
               var count = activeProviders.filter(function (p) { return (p.subCategory || "clinics") === g.key; }).length;
+              var imgSrc = esc(g.img) + "?v=" + activeVer;
               return (
-                '<button class="health-tile" type="button" data-open-sub="' + g.key + '">' +
-                  '<div><h3 class="health-tile__title">' + esc(g.title) + '</h3><p class="health-tile__sub">' + esc(g.sub) + '</p></div>' +
-                  '<div class="health-tile__meta"><span class="health-group-count">' + count + '</span><span class="health-tile__arrow">←</span></div>' +
+                '<button class="health-cover-card" type="button" data-open-sub="' + g.key + '">' +
+                  '<img class="health-cover-card__img" src="' + imgSrc + '" alt="' + esc(g.title) + '" onerror="this.style.display=\'none\';" />' +
+                  '<div class="health-cover-card__overlay">' +
+                    '<div class="health-cover-card__top">' +
+                      '<span class="health-cover-card__badge">' + count + ' مزوّد</span>' +
+                      '<span class="health-cover-card__badge">فتح ←</span>' +
+                    '</div>' +
+                    '<h3 class="health-cover-card__title">' + esc(g.title) + '</h3>' +
+                    '<p class="health-cover-card__sub">' + esc(g.sub) + '</p>' +
+                  '</div>' +
                 '</button>'
               );
             }).join("") + '</div>';
@@ -230,7 +246,7 @@
 
           var currentGroup = HEALTH_GROUPS.find(function (g) { return g.key === selectedHealthSub; }) || HEALTH_GROUPS[0];
           var subProviders = filtered.filter(function (p) { return (p.subCategory || "clinics") === currentGroup.key; });
-          providersTitle.textContent = "المزوّدون المتوفرون";
+          providersTitle.style.display = "none";
           var bodyHtml = subProviders.length
             ? subProviders.map(function (p) { return renderProviderCard(p, id); }).join("")
             : '<div class="empty-state">لا يوجد مزوّدون مضافون في ' + esc(currentGroup.title) + ' حالياً.</div>';
@@ -243,6 +259,7 @@
           return;
         }
 
+        providersTitle.style.display = "";
         providersTitle.textContent = "المزوّدون المتوفرون";
         if (!filtered.length) {
           listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مطابقون حالياً.</div>';
