@@ -23,23 +23,34 @@
       font-family: inherit; font-weight: 800; font-size: 0.9rem; white-space: nowrap;
     }
     .top-search-clear { background: #f3f4f6; color: #374151; }
+
     .providers-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 12px; }
-    .health-groups { display: grid; gap: 16px; margin-top: 12px; }
-    .health-group-card {
+
+    .health-menu-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 12px; }
+    .health-tile {
+      width: 100%; text-align: right; cursor: pointer; font-family: inherit;
       background: var(--surface, #fff); border: 1px solid var(--line, #e5e7eb);
-      border-radius: var(--radius-card, 20px); padding: 16px; box-shadow: var(--shadow);
+      border-radius: var(--radius-card, 20px); padding: 18px;
+      box-shadow: var(--shadow); display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .health-group-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #e5e7eb;
-    }
-    .health-group-title { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--brand, #1b4332); }
+    .health-tile:hover { transform: translateY(-1px); border-color: var(--brand, #1b4332); }
+    .health-tile__title { margin: 0 0 4px; font-size: 1.18rem; font-weight: 800; color: var(--brand, #1b4332); }
+    .health-tile__sub { margin: 0; font-size: 0.9rem; color: var(--muted, #4b5563); }
+    .health-tile__meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .health-group-count {
-      font-size: 0.82rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.85rem; font-weight: 800; padding: 5px 11px; border-radius: 999px;
       background: #ecfdf5; color: #1b4332;
     }
-    .health-group-list { display: grid; gap: 12px; }
-    .provider-card, .order-card {
+    .health-tile__arrow { font-size: 1.15rem; font-weight: 800; color: var(--brand, #1b4332); }
+
+    .health-sub-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 12px; margin-bottom: 4px; flex-wrap: wrap;
+    }
+    .health-sub-title { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--brand, #1b4332); }
+
+    .provider-card {
       width: 100%; background: var(--surface, #fff); border: 1px solid var(--line, #e5e7eb);
       border-radius: var(--radius-card, 20px); overflow: hidden; box-shadow: var(--shadow);
     }
@@ -49,11 +60,6 @@
     .phone-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; font-weight: 800; color: #111827; }
     .provider-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
     .provider-actions > a { width: 100%; min-height: 50px; border-radius: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
-    .order-card { padding: 18px; margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
-    .form-grid { display: flex; flex-direction: column; gap: 12px; }
-    .form-grid input, .form-grid textarea, .form-grid select {
-      width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 14px; font-family: inherit; font-size: 0.96rem; background: #fff;
-    }
     .empty-state {
       background: var(--surface, #fff); border: 1px dashed var(--line, #d1d5db);
       border-radius: var(--radius-card, 20px); padding: 20px; text-align: center; color: var(--muted, #4b5563);
@@ -89,18 +95,6 @@
 
     <h2 class="sec-title" id="providersTitle">المزوّدون المتوفرون</h2>
     <section class="providers-stack" id="providersList"></section>
-
-    <section class="order-card" id="orderBox" style="display:none;">
-      <h2>إرسال طلب عبر واتساب</h2>
-      <form class="form-grid" id="dynamicOrderForm">
-        <select id="providerSelect" required></select>
-        <input required id="clientName" type="text" placeholder="الاسم الكامل" />
-        <input required id="clientPhone" type="tel" placeholder="رقم الهاتف" />
-        <input id="clientAddress" type="text" placeholder="العنوان / الموقع" />
-        <textarea id="clientNotes" placeholder="تفاصيل الطلب أو الموعد"></textarea>
-        <button class="btn btn-accent" type="submit">إرسال الطلب عبر واتساب</button>
-      </form>
-    </section>
   </main>
 
   <footer class="site-footer"><div class="container">دليل البلد — إنخل</div></footer>
@@ -111,13 +105,20 @@
       var params = new URLSearchParams(window.location.search);
       var rawId = (params.get("id") || params.get("section") || "services").trim().toLowerCase();
       var sectionId = rawId === "service" ? "services" : (rawId === "taxis" ? "taxi" : rawId);
+      var initialSubcat = (params.get("sub") || "").trim().toLowerCase();
+
+      var HEALTH_GROUPS = [
+        { key: "clinics",    title: "العيادات",                  sub: "عيادات الأطباء والاختصاصات في إنخل" },
+        { key: "pharmacies", title: "الصيدليات",                sub: "الصيدليات والمناوبات والإسعاف" },
+        { key: "labs",       title: "الأشعة والمخابر الطبية", sub: "التحاليل المخبرية والتصوير الشعاعي" }
+      ];
 
       var FALLBACK_SECTIONS = {
         restaurants: { id: "restaurants", title: "المطاعم", badge: "إنخل", desc: "اطلب من أي مطعم تريده", img: "logo-restaurants.png" },
         butcher:     { id: "butcher",     title: "اللحومات", badge: "طازج", desc: "تجهيز وتقطيع حسب الطلب وتنسيق سريع عبر واتساب.", img: "logo-butcher.png" },
         taxi:        { id: "taxi",        title: "تكسي طلب", badge: "24/7", desc: "بحث فوري عن السائقين، مشاوير داخلية، محافظات، ومعابر.", img: "logo-taxi.png" },
         services:    { id: "services",    title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" },
-        health:      { id: "health",      title: "الخدمات الصحية", badge: "طبي", desc: "العيادات، الصيدليات، والمخابر الطبية في إنخل", img: "logo-health.png" }
+        health:      { id: "health",      title: "الخدمات الصحية", badge: "طبي", desc: "العيادات، الصيدليات، والأشعة والمخابر الطبية في إنخل", img: "logo-health.png" }
       };
 
       var FALLBACK_PROVIDERS = [
@@ -136,6 +137,7 @@
       var heroBadge = document.getElementById("heroBadge");
       var heroTitle = document.getElementById("heroTitle");
       var heroDesc = document.getElementById("heroDesc");
+      var providersTitle = document.getElementById("providersTitle");
       var listEl = document.getElementById("providersList");
       var searchFormEl = document.getElementById("topSearchForm");
       var searchInputEl = document.getElementById("sectionSearchInput");
@@ -145,6 +147,7 @@
       var activeProviders = [];
       var activeVer = VER;
       var searchQuery = "";
+      var selectedHealthSub = HEALTH_GROUPS.some(function (g) { return g.key === initialSubcat; }) ? initialSubcat : "";
 
       function esc(str) { return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
       function normalizeWa(raw, fallbackPhone) {
@@ -200,29 +203,69 @@
           return [p.name, p.badge, p.summary, p.subCategory, p.phone].join(" ").toLowerCase().indexOf(q) !== -1;
         });
       }
+      function setSubParam(key) {
+        try {
+          var url = new URL(window.location.href);
+          if (key) url.searchParams.set("sub", key); else url.searchParams.delete("sub");
+          history.replaceState(null, "", url.toString());
+        } catch (_) {}
+      }
       function renderProvidersList(id) {
         var filtered = filterProviders(activeProviders, searchQuery);
-        if (id === "health") {
-          var GROUPS = [
-            { key: "clinics", title: "العيادات" },
-            { key: "pharmacies", title: "الصيدليات" },
-            { key: "labs", title: "المخابر" }
-          ];
-          listEl.innerHTML = '<div class="health-groups">' + GROUPS.map(function (g) {
-            var subList = filtered.filter(function (p) { return (p.subCategory || "clinics") === g.key; });
-            var html = subList.length
-              ? subList.map(function (p) { return renderProviderCard(p, id); }).join("")
-              : '<div class="empty-state">لا يوجد مزوّدون مضافون في ' + g.title + ' حالياً.</div>';
-            return '<section class="health-group-card"><div class="health-group-head"><h3 class="health-group-title">' + g.title + '</h3><span class="health-group-count">' + subList.length + '</span></div><div class="health-group-list">' + html + '</div></section>';
-          }).join("") + '</div>';
+
+        if (id === "health" && !searchQuery.trim()) {
+          if (!selectedHealthSub) {
+            providersTitle.textContent = "اختر التصنيف الصحي";
+            listEl.innerHTML = '<div class="health-menu-grid">' + HEALTH_GROUPS.map(function (g) {
+              var count = activeProviders.filter(function (p) { return (p.subCategory || "clinics") === g.key; }).length;
+              return (
+                '<button class="health-tile" type="button" data-open-sub="' + g.key + '">' +
+                  '<div><h3 class="health-tile__title">' + esc(g.title) + '</h3><p class="health-tile__sub">' + esc(g.sub) + '</p></div>' +
+                  '<div class="health-tile__meta"><span class="health-group-count">' + count + '</span><span class="health-tile__arrow">←</span></div>' +
+                '</button>'
+              );
+            }).join("") + '</div>';
+            return;
+          }
+
+          var currentGroup = HEALTH_GROUPS.find(function (g) { return g.key === selectedHealthSub; }) || HEALTH_GROUPS[0];
+          var subProviders = filtered.filter(function (p) { return (p.subCategory || "clinics") === currentGroup.key; });
+          providersTitle.textContent = "المزوّدون المتوفرون";
+          var bodyHtml = subProviders.length
+            ? subProviders.map(function (p) { return renderProviderCard(p, id); }).join("")
+            : '<div class="empty-state">لا يوجد مزوّدون مضافون في ' + esc(currentGroup.title) + ' حالياً.</div>';
+          listEl.innerHTML =
+            '<div class="health-sub-bar">' +
+              '<h3 class="health-sub-title">' + esc(currentGroup.title) + ' (' + subProviders.length + ')</h3>' +
+              '<button class="btn btn-soft" type="button" id="backToHealthMenuBtn">← الأقسام الصحية</button>' +
+            '</div>' +
+            bodyHtml;
           return;
         }
+
+        providersTitle.textContent = "المزوّدون المتوفرون";
         if (!filtered.length) {
           listEl.innerHTML = '<div class="empty-state">لا يوجد مزوّدون مطابقون حالياً.</div>';
           return;
         }
         listEl.innerHTML = filtered.map(function (p) { return renderProviderCard(p, id); }).join("");
       }
+
+      listEl.addEventListener("click", function (e) {
+        var tile = e.target.closest("[data-open-sub]");
+        if (tile) {
+          selectedHealthSub = tile.getAttribute("data-open-sub");
+          setSubParam(selectedHealthSub);
+          renderProvidersList(initialSectionId);
+          return;
+        }
+        if (e.target.closest("#backToHealthMenuBtn")) {
+          selectedHealthSub = "";
+          setSubParam("");
+          renderProvidersList(initialSectionId);
+        }
+      });
+
       function mergeProviders(id, remote) {
         var defaults = FALLBACK_PROVIDERS.filter(function (p) { return p.sectionId === id; });
         var map = {};
