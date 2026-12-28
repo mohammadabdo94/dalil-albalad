@@ -16,7 +16,7 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.67.1
 
       - name: Deploy create-trader
         run: supabase functions deploy create-trader --project-ref "$PROJECT_ID" --use-api --yes
