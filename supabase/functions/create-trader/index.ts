@@ -1,3 +1,4 @@
+
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -11,8 +12,12 @@ function getDefaultKey(envName: string, legacyName?: string): string {
   const raw = Deno.env.get(envName);
 
   if (raw) {
-    const keys = JSON.parse(raw);
-    if (keys.default) return keys.default;
+    try {
+      const keys = JSON.parse(raw);
+      if (keys.default) return keys.default;
+    } catch {
+      console.error(`Invalid JSON in ${envName}`);
+    }
   }
 
   if (legacyName) {
@@ -44,6 +49,7 @@ Deno.serve(async (req: Request) => {
 
   try {
     const url = Deno.env.get("SUPABASE_URL");
+
     if (!url) {
       return respond(500, { error: "Server configuration error" });
     }
@@ -53,10 +59,16 @@ Deno.serve(async (req: Request) => {
       "SUPABASE_ANON_KEY",
     );
 
-    const secretKey = getDefaultKey(
-      "SUPABASE_SECRET_KEYS",
-      "SUPABASE_SERVICE_ROLE_KEY",
-    );
+    // Use the legacy service_role key for administrative operations.
+    const secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    if (!secretKey) {
+      console.error("SUPABASE_SERVICE_ROLE_KEY is missing");
+
+      return respond(500, {
+        error: "Missing service role key",
+      });
+    }
 
     const authorization = req.headers.get("Authorization");
     const match = authorization?.match(/^Bearer\s+(.+)$/i);
@@ -67,7 +79,7 @@ Deno.serve(async (req: Request) => {
 
     const userToken = match[1];
 
-    // Verify the identity of the signed-in user.
+    // Verify the signed-in user.
     const authClient = createClient(url, publishableKey, {
       auth: {
         persistSession: false,
@@ -82,7 +94,7 @@ Deno.serve(async (req: Request) => {
       return respond(401, { error: "Invalid session" });
     }
 
-    // Server-only client for protected admin operations.
+    // Administrative client.
     const adminClient = createClient(url, secretKey, {
       auth: {
         persistSession: false,
@@ -90,7 +102,7 @@ Deno.serve(async (req: Request) => {
       },
     });
 
-    // Only the general administrator may create trader accounts.
+    // Verify administrator role.
     const { data: adminProfile, error: adminError } =
       await adminClient
         .from("profiles")
@@ -98,37 +110,35 @@ Deno.serve(async (req: Request) => {
         .eq("id", userData.user.id)
         .maybeSingle();
 
- if (adminError) {
-  console.error("Admin profile query failed:", adminError.message);
+    if (adminError) {
+      console.error(
+        "Admin profile query failed:",
+        adminError.message,
+      );
 
-  return respond(500, {
-    error: "Could not verify administrator profile",
-  });
-}
+      return respond(500, {
+        error: "Could not verify administrator profile",
+      });
+    }
 
-if (!adminProfile) {
-  console.error(
-    "Admin profile not found for user:",
-    userData.user.id,
-  );
+    if (!adminProfile) {
+      console.error(
+        "Administrator profile not found:",
+        userData.user.id,
+      );
 
-  return respond(403, {
-    error: "Administrator profile not found",
-  });
-}
+      return respond(403, {
+        error: "Administrator profile not found",
+      });
+    }
 
-if (adminProfile.role !== "admin") {
-  console.error(
-    "User role is not admin:",
-    adminProfile.role,
-  );
+    if (adminProfile.role !== "admin") {
+      return respond(403, {
+        error: "Admin access required",
+      });
+    }
 
-  return respond(403, {
-    error: "Admin access required",
-  });
-}
-  
-
+    // Read request body.
     let body: Record<string, unknown>;
 
     try {
@@ -177,7 +187,7 @@ if (adminProfile.role !== "admin") {
       });
     }
 
-    // The selected section must exist and be active.
+    // Verify selected section.
     const { data: section, error: sectionError } =
       await adminClient
         .from("sections")
@@ -187,12 +197,14 @@ if (adminProfile.role !== "admin") {
         .maybeSingle();
 
     if (sectionError || !section) {
+      console.error("Section check failed:", sectionError?.message);
+
       return respond(400, {
         error: "Invalid or inactive section",
       });
     }
 
-    // Check whether the username is already used.
+    // Check username availability.
     const { data: existing, error: usernameError } =
       await adminClient
         .from("profiles")
@@ -201,14 +213,21 @@ if (adminProfile.role !== "admin") {
         .maybeSingle();
 
     if (usernameError) {
-      return respond(500, { error: "Could not check username" });
+      console.error(
+        "Username check failed:",
+        usernameError.message,
+      );
+
+      return respond(500, {
+        error: "Could not check username",
+      });
     }
 
     if (existing) {
       return respond(409, { error: "Username already exists" });
     }
 
-    // Internal email used by the username-based login flow.
+    // Create authentication account.
     const email = `${username}@login.dalil-albalad.invalid`;
 
     const { data: created, error: createError } =
@@ -222,6 +241,11 @@ if (adminProfile.role !== "admin") {
       });
 
     if (createError || !created.user) {
+      console.error(
+        "Auth user creation failed:",
+        createError?.message,
+      );
+
       return respond(400, {
         error: "Could not create authentication account",
       });
@@ -229,7 +253,7 @@ if (adminProfile.role !== "admin") {
 
     const userId = created.user.id;
 
-    // Create the trader profile.
+    // Create trader profile.
     const { error: profileInsertError } =
       await adminClient
         .from("profiles")
@@ -242,6 +266,11 @@ if (adminProfile.role !== "admin") {
         });
 
     if (profileInsertError) {
+      console.error(
+        "Profile creation failed:",
+        profileInsertError.message,
+      );
+
       await adminClient.auth.admin.deleteUser(userId);
 
       return respond(500, {
@@ -249,7 +278,7 @@ if (adminProfile.role !== "admin") {
       });
     }
 
-    // Create the trader's store.
+    // Create trader store.
     const { error: storeInsertError } =
       await adminClient
         .from("stores")
@@ -264,6 +293,11 @@ if (adminProfile.role !== "admin") {
         });
 
     if (storeInsertError) {
+      console.error(
+        "Store creation failed:",
+        storeInsertError.message,
+      );
+
       await adminClient
         .from("profiles")
         .delete()
