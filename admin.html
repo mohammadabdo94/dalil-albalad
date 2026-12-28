@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>إدارة دليل البلد</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f3f5f8;color:#18243b}
@@ -13,28 +14,41 @@ header h1{margin:0}
 .container{max-width:950px;margin:22px auto;padding:12px}
 .panel{background:white;border-radius:13px;padding:18px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
 h2{font-size:20px}
-input,textarea{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #d5dbe5;border-radius:8px;font-size:15px}
+input,textarea,select{
+width:100%;padding:12px;margin:7px 0 12px;
+border:1px solid #d5dbe5;border-radius:8px;font-size:15px;
+background:white;color:#18243b
+}
 textarea{min-height:65px}
-button{border:0;border-radius:8px;padding:11px 15px;background:#b8913e;color:white;font-weight:bold;cursor:pointer;margin:3px}
+button{
+border:0;border-radius:8px;padding:11px 15px;
+background:#b8913e;color:white;font-weight:bold;
+cursor:pointer;margin:3px
+}
 button.secondary{background:#263650}
 button.danger{background:#b83d3d}
+button:disabled{opacity:.6;cursor:not-allowed}
 .item{border:1px solid #e1e5eb;border-radius:10px;padding:14px;margin:12px 0}
 .item h3{margin:0 0 8px}
 .muted{color:#697586;font-size:13px}
 .active{color:#16834b;font-weight:bold}
 .inactive{color:#b83d3d;font-weight:bold}
-#message{font-weight:bold;margin:10px 0}
+.message{font-weight:bold;margin:10px 0;line-height:1.7}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row button{flex:1}
+hr{border:0;border-top:1px solid #e1e5eb;margin:20px 0}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>دليل البلد</h1>
 <p>لوحة الإدارة العامة</p>
 </header>
 
 <main class="container">
+
 <section class="panel">
 <h2>مرحباً بك في لوحة المدير العام</h2>
 <p id="adminName">جارٍ التحقق من الحساب...</p>
@@ -42,30 +56,96 @@ button.danger{background:#b83d3d}
 <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
 </section>
 
+<!-- إدارة التجار -->
 <section class="panel">
+
+<h2>👤 إدارة التجار</h2>
+<p class="muted">
+إنشاء حساب جديد للتاجر وربطه بمتجره والقسم التابع له.
+</p>
+
+<div id="traderMessage" class="message"></div>
+
+<h3>بيانات حساب التاجر</h3>
+
+<input id="traderUsername"
+placeholder="اسم المستخدم بالإنجليزية"
+autocomplete="off">
+
+<input id="traderPassword"
+type="password"
+placeholder="كلمة المرور المؤقتة (8 أحرف على الأقل)"
+autocomplete="new-password">
+
+<input id="traderFullName"
+placeholder="الاسم الكامل للتاجر">
+
+<hr>
+
+<h3>بيانات المتجر</h3>
+
+<input id="storeName"
+placeholder="اسم المتجر">
+
+<select id="storeSection">
+<option value="">جارٍ تحميل الأقسام...</option>
+</select>
+
+<textarea id="storeDescription"
+placeholder="وصف المتجر (اختياري)"></textarea>
+
+<input id="storePhone"
+type="tel"
+placeholder="رقم الهاتف (اختياري)">
+
+<input id="storeAddress"
+placeholder="عنوان المتجر (اختياري)">
+
+<button id="createTraderBtn" style="width:100%">
+إنشاء حساب التاجر والمتجر
+</button>
+
+</section>
+
+<!-- إدارة الأقسام -->
+<section class="panel">
+
 <h2>📂 إدارة الأقسام</h2>
-<p class="muted">إضافة الأقسام وتعديل بياناتها والتحكم بظهورها للزوار.</p>
-<div id="message"></div>
+<p class="muted">
+إضافة الأقسام وتعديل بياناتها والتحكم بظهورها للزوار.
+</p>
+
+<div id="message" class="message"></div>
 
 <h3 id="formTitle">إضافة قسم جديد</h3>
+
 <input id="sectionName" placeholder="اسم القسم">
 <input id="sectionSlug" placeholder="الرابط المختصر بالإنجليزية، مثال: restaurants">
-<textarea id="sectionDescription" placeholder="وصف القسم (اختياري)"></textarea>
+
+<textarea id="sectionDescription"
+placeholder="وصف القسم (اختياري)"></textarea>
+
 <input id="sectionImage" placeholder="رابط صورة القسم (اختياري)">
 <input id="sectionOrder" type="number" placeholder="ترتيب القسم" value="0">
 
 <div class="row">
 <button id="saveBtn">حفظ القسم</button>
-<button class="secondary" id="cancelBtn" style="display:none">إلغاء التعديل</button>
+<button class="secondary" id="cancelBtn" style="display:none">
+إلغاء التعديل
+</button>
 </div>
 
 <hr>
+
 <h3>الأقسام الموجودة</h3>
 <div id="sectionsList">جارٍ تحميل الأقسام...</div>
+
 </section>
+
 </main>
 
 <script type="module">
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
@@ -74,26 +154,35 @@ const SUPABASE_KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
+
 let editingId = null;
 
-function message(text, error=false){
+function message(text,error=false){
   $("message").textContent = text;
   $("message").style.color = error ? "#b83d3d" : "#16834b";
 }
 
+function traderMessage(text,error=false){
+  $("traderMessage").textContent = text;
+  $("traderMessage").style.color = error ? "#b83d3d" : "#16834b";
+}
+
 async function checkAdmin(){
-  const {data:{session},error} = await supabase.auth.getSession();
+
+  const {data:{session},error} =
+    await supabase.auth.getSession();
 
   if(error || !session){
     location.replace("admin-login.html");
     return false;
   }
 
-  const {data:profile,error:profileError} = await supabase
-    .from("profiles")
-    .select("full_name,role")
-    .eq("id",session.user.id)
-    .maybeSingle();
+  const {data:profile,error:profileError} =
+    await supabase
+      .from("profiles")
+      .select("full_name,role")
+      .eq("id",session.user.id)
+      .maybeSingle();
 
   if(profileError || !profile || profile.role !== "admin"){
     await supabase.auth.signOut();
@@ -101,24 +190,177 @@ async function checkAdmin(){
     return false;
   }
 
-  $("adminName").textContent = "أهلاً " + (profile.full_name || "مدير دليل البلد");
-  $("status").textContent = "تم التحقق من صلاحيات المدير العام";
+  $("adminName").textContent =
+    "أهلاً " + (profile.full_name || "مدير دليل البلد");
+
+  $("status").textContent =
+    "تم التحقق من صلاحيات المدير العام";
+
   return true;
 }
 
+/* تحميل الأقسام النشطة في نموذج التاجر */
+
+async function loadTraderSections(){
+
+  const select = $("storeSection");
+
+  select.innerHTML = '<option value="">جارٍ تحميل الأقسام...</option>';
+
+  const {data,error} = await supabase
+    .from("sections")
+    .select("id,name")
+    .eq("is_active",true)
+    .order("sort_order",{ascending:true});
+
+  select.innerHTML = '<option value="">اختر القسم التابع له المتجر</option>';
+
+  if(error){
+    select.innerHTML = '<option value="">تعذر تحميل الأقسام</option>';
+    traderMessage("تعذر تحميل الأقسام: " + error.message,true);
+    return;
+  }
+
+  if(!data || data.length === 0){
+    select.innerHTML = '<option value="">لا توجد أقسام نشطة</option>';
+    return;
+  }
+
+  data.forEach(section=>{
+    const option = document.createElement("option");
+    option.value = section.id;
+    option.textContent = section.name;
+    select.appendChild(option);
+  });
+}
+
+/* إنشاء حساب التاجر */
+
+async function createTrader(){
+
+  const username = $("traderUsername").value.trim().toLowerCase();
+  const temporary_password = $("traderPassword").value;
+  const full_name = $("traderFullName").value.trim();
+
+  const store_name = $("storeName").value.trim();
+  const section_id = $("storeSection").value;
+
+  const description = $("storeDescription").value.trim();
+  const phone = $("storePhone").value.trim();
+  const address = $("storeAddress").value.trim();
+
+  if(!/^[a-z0-9_]{3,32}$/.test(username)){
+    traderMessage(
+      "اسم المستخدم يجب أن يكون من 3 إلى 32 حرفاً إنجليزياً أو رقماً أو _",
+      true
+    );
+    return;
+  }
+
+  if(temporary_password.length < 8){
+    traderMessage("كلمة المرور يجب ألا تقل عن 8 أحرف.",true);
+    return;
+  }
+
+  if(!full_name || !store_name || !section_id){
+    traderMessage("يرجى إكمال الاسم الكامل واسم المتجر واختيار القسم.",true);
+    return;
+  }
+
+  $("createTraderBtn").disabled = true;
+  $("createTraderBtn").textContent = "جارٍ إنشاء الحساب...";
+
+  traderMessage("يرجى الانتظار، جارٍ إنشاء حساب التاجر والمتجر...");
+
+  try{
+
+    const {data,error} = await supabase.functions.invoke(
+      "create-trader",
+      {
+        body:{
+          username,
+          temporary_password,
+          full_name,
+          store_name,
+          section_id,
+          description,
+          phone,
+          address
+        }
+      }
+    );
+
+    if(error){
+      let details = error.message || "تعذر الاتصال بوظيفة إنشاء التاجر.";
+
+      if(error.context && typeof error.context.json === "function"){
+        try{
+          const body = await error.context.json();
+          if(body.error) details = body.error;
+        }catch{}
+      }
+
+      traderMessage("فشل إنشاء الحساب: " + details,true);
+      return;
+    }
+
+    if(!data || !data.success){
+      traderMessage(
+        "لم يتم إنشاء الحساب: " + (data?.error || "استجابة غير متوقعة"),
+        true
+      );
+      return;
+    }
+
+    traderMessage(
+      "تم إنشاء حساب التاجر والمتجر بنجاح! اسم المستخدم: " +
+      data.trader.username +
+      " — يجب على التاجر تغيير كلمة المرور عند أول دخول."
+    );
+
+    $("traderUsername").value = "";
+    $("traderPassword").value = "";
+    $("traderFullName").value = "";
+    $("storeName").value = "";
+    $("storeSection").value = "";
+    $("storeDescription").value = "";
+    $("storePhone").value = "";
+    $("storeAddress").value = "";
+
+  }catch(error){
+
+    traderMessage(
+      "حدث خطأ أثناء إنشاء الحساب: " + error.message,
+      true
+    );
+
+  }finally{
+
+    $("createTraderBtn").disabled = false;
+    $("createTraderBtn").textContent = "إنشاء حساب التاجر والمتجر";
+
+  }
+}
+
+/* إدارة الأقسام */
+
 function clearForm(){
+
   editingId = null;
+
   $("sectionName").value = "";
   $("sectionSlug").value = "";
   $("sectionDescription").value = "";
   $("sectionImage").value = "";
   $("sectionOrder").value = "0";
+
   $("formTitle").textContent = "إضافة قسم جديد";
   $("saveBtn").textContent = "حفظ القسم";
   $("cancelBtn").style.display = "none";
 }
 
 async function loadSections(){
+
   $("sectionsList").textContent = "جارٍ تحميل الأقسام...";
 
   const {data,error} = await supabase
@@ -128,7 +370,8 @@ async function loadSections(){
     .order("created_at",{ascending:true});
 
   if(error){
-    $("sectionsList").textContent = "تعذر تحميل الأقسام: " + error.message;
+    $("sectionsList").textContent =
+      "تعذر تحميل الأقسام: " + error.message;
     return;
   }
 
@@ -140,6 +383,7 @@ async function loadSections(){
   }
 
   data.forEach(section=>{
+
     const item = document.createElement("div");
     item.className = "item";
 
@@ -165,23 +409,29 @@ async function loadSections(){
 
     item.append(title,slug,state,edit,toggle);
     $("sectionsList").appendChild(item);
+
   });
 }
 
 function editSection(section){
+
   editingId = section.id;
+
   $("sectionName").value = section.name || "";
   $("sectionSlug").value = section.slug || "";
   $("sectionDescription").value = section.description || "";
   $("sectionImage").value = section.image_url || "";
   $("sectionOrder").value = section.sort_order ?? 0;
+
   $("formTitle").textContent = "تعديل القسم";
   $("saveBtn").textContent = "حفظ التعديلات";
   $("cancelBtn").style.display = "inline-block";
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function saveSection(){
+
   const name = $("sectionName").value.trim();
   const slug = $("sectionSlug").value.trim().toLowerCase();
   const description = $("sectionDescription").value.trim();
@@ -194,7 +444,10 @@ async function saveSection(){
   }
 
   if(!/^[a-z0-9-]+$/.test(slug)){
-    message("الرابط المختصر يجب أن يحتوي أحرفاً إنجليزية صغيرة وأرقاماً وشرطة فقط.",true);
+    message(
+      "الرابط المختصر يجب أن يحتوي أحرفاً إنجليزية صغيرة وأرقاماً وشرطة فقط.",
+      true
+    );
     return;
   }
 
@@ -214,13 +467,19 @@ async function saveSection(){
     return;
   }
 
-  message(editingId ? "تم تعديل القسم بنجاح." : "تمت إضافة القسم بنجاح.");
+  message(
+    editingId ? "تم تعديل القسم بنجاح." : "تمت إضافة القسم بنجاح."
+  );
+
   clearForm();
   await loadSections();
+  await loadTraderSections();
 }
 
 async function toggleSection(section){
+
   const next = !section.is_active;
+
   const {error} = await supabase
     .from("sections")
     .update({is_active:next})
@@ -232,19 +491,34 @@ async function toggleSection(section){
   }
 
   message(next ? "تم تفعيل القسم." : "تم إيقاف القسم.");
+
   await loadSections();
+  await loadTraderSections();
 }
 
+/* الأزرار */
+
+$("createTraderBtn").addEventListener("click",createTrader);
+
 $("saveBtn").addEventListener("click",saveSection);
+
 $("cancelBtn").addEventListener("click",clearForm);
+
 $("logoutBtn").addEventListener("click",async()=>{
   await supabase.auth.signOut();
   location.replace("admin-login.html");
 });
 
+/* بدء تشغيل لوحة المدير */
+
 if(await checkAdmin()){
+
   await loadSections();
+  await loadTraderSections();
+
 }
+
 </script>
+
 </body>
 </html>
