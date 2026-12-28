@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>دخول مدير دليل البلد</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #101827;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      color: white;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 400px;
+      background: #1b2638;
+      border: 1px solid #b89445;
+      border-radius: 18px;
+      padding: 30px 24px;
+      text-align: center;
+    }
+
+    .logo {
+      color: #d7b45b;
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      color: #f0d48a;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 15px;
+      border-radius: 9px;
+      border: 1px solid #536176;
+      background: #101827;
+      color: white;
+      font-size: 16px;
+      text-align: right;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 9px;
+      background: #c5a04b;
+      color: #101827;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+    }
+
+    #message {
+      margin-top: 18px;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .success {
+      color: #65d69a;
+    }
+
+    .error {
+      color: #ff8585;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login-box">
+    <div class="logo">دليل البلد</div>
+    <h2>دخول المدير العام</h2>
+
+    <form id="loginForm">
+      <input
+        type="email"
+        id="email"
+        placeholder="البريد الإلكتروني"
+        autocomplete="username"
+        required
+      >
+
+      <input
+        type="password"
+        id="password"
+        placeholder="كلمة المرور"
+        autocomplete="current-password"
+        required
+      >
+
+      <button type="submit" id="loginButton">
+        تسجيل الدخول
+      </button>
+    </form>
+
+    <div id="message"></div>
+  </div>
+
+  <script type="module">
+    import { createClient }
+      from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL =
+      "https://gidmqmcgnebkoajfjbhv.supabase.co";
+
+    const SUPABASE_PUBLISHABLE_KEY =
+      "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    const form = document.getElementById("loginForm");
+    const button = document.getElementById("loginButton");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      button.textContent = "جارٍ التحقق...";
+      message.textContent = "";
+      message.className = "";
+
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
+
+      try {
+        const { data, error } =
+          await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) {
+          throw new Error("البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+        }
+
+        const { data: profile, error: profileError } =
+          await supabase
+            .from("profiles")
+            .select("full_name, role, must_change_password")
+            .eq("id", data.user.id)
+            .maybeSingle();
+
+        if (profileError || !profile) {
+          await supabase.auth.signOut();
+          throw new Error("لم يتم العثور على ملف المستخدم.");
+        }
+
+        if (profile.role !== "admin") {
+          await supabase.auth.signOut();
+          throw new Error("هذا الحساب ليس حساب مدير عام.");
+        }
+
+        message.className = "success";
+        message.textContent =
+          "تم تسجيل الدخول بنجاح. أهلاً " +
+          (profile.full_name || "بمدير دليل البلد");
+
+        button.textContent = "تم تسجيل الدخول";
+
+        // سنربط لوحة الإدارة هنا في الخطوة التالية.
+
+      } catch (error) {
+        message.className = "error";
+        message.textContent =
+          error.message || "حدث خطأ أثناء تسجيل الدخول.";
+
+        button.disabled = false;
+        button.textContent = "تسجيل الدخول";
+      }
+    });
+  </script>
+
+</body>
+</html>
