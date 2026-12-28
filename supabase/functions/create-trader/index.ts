@@ -98,13 +98,36 @@ Deno.serve(async (req: Request) => {
         .eq("id", userData.user.id)
         .maybeSingle();
 
-    if (
-      adminError ||
-      !adminProfile ||
-      adminProfile.role !== "admin"
-    ) {
-      return respond(403, { error: "Admin access required" });
-    }
+ if (adminError) {
+  console.error("Admin profile query failed:", adminError.message);
+
+  return respond(500, {
+    error: "Could not verify administrator profile",
+  });
+}
+
+if (!adminProfile) {
+  console.error(
+    "Admin profile not found for user:",
+    userData.user.id,
+  );
+
+  return respond(403, {
+    error: "Administrator profile not found",
+  });
+}
+
+if (adminProfile.role !== "admin") {
+  console.error(
+    "User role is not admin:",
+    adminProfile.role,
+  );
+
+  return respond(403, {
+    error: "Admin access required",
+  });
+}
+  
 
     let body: Record<string, unknown>;
 
