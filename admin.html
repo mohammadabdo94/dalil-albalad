@@ -2,115 +2,249 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة إدارة دليل البلد</title>
-  <style>
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#18243b}
-    header{background:#101d35;color:#d9b45b;padding:20px;text-align:center}
-    header h1{margin:0;font-size:23px}
-    header p{color:#fff;margin:8px 0 0}
-    .container{max-width:1100px;margin:25px auto;padding:15px}
-    .welcome{background:white;border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px #0000000c}
-    .welcome h2{margin-top:0}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-    .card{background:white;border-radius:14px;padding:22px;border:1px solid #e6e9ef;box-shadow:0 3px 12px #00000008}
-    .card .symbol{font-size:30px}
-    .card h3{margin:12px 0 7px}
-    .card p{color:#667085;font-size:14px;line-height:1.6}
-    .status{color:#16834b;font-weight:bold}
-    button{border:0;border-radius:9px;padding:11px 18px;background:#b8913e;color:white;font-weight:bold;cursor:pointer}
-    .logout{background:#263650}
-    footer{text-align:center;color:#788397;padding:25px;font-size:13px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة دليل البلد</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f3f5f8;color:#18243b}
+header{background:#101d35;color:#d9b45b;padding:20px;text-align:center}
+header h1{margin:0}
+.container{max-width:950px;margin:22px auto;padding:12px}
+.panel{background:white;border-radius:13px;padding:18px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
+h2{font-size:20px}
+input,textarea{width:100%;padding:12px;margin:7px 0 12px;border:1px solid #d5dbe5;border-radius:8px;font-size:15px}
+textarea{min-height:65px}
+button{border:0;border-radius:8px;padding:11px 15px;background:#b8913e;color:white;font-weight:bold;cursor:pointer;margin:3px}
+button.secondary{background:#263650}
+button.danger{background:#b83d3d}
+.item{border:1px solid #e1e5eb;border-radius:10px;padding:14px;margin:12px 0}
+.item h3{margin:0 0 8px}
+.muted{color:#697586;font-size:13px}
+.active{color:#16834b;font-weight:bold}
+.inactive{color:#b83d3d;font-weight:bold}
+#message{font-weight:bold;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+</style>
 </head>
 <body>
-  <header>
-    <h1>دليل البلد</h1>
-    <p>لوحة الإدارة العامة</p>
-  </header>
+<header>
+<h1>دليل البلد</h1>
+<p>لوحة الإدارة العامة</p>
+</header>
 
-  <main class="container">
-    <section class="welcome">
-      <h2>أهلاً بك في لوحة المدير العام</h2>
-      <p id="adminName">جارٍ التحقق من الحساب...</p>
-      <p class="status" id="status">جاري الاتصال...</p>
-      <button class="logout" id="logoutBtn">تسجيل الخروج</button>
-    </section>
+<main class="container">
+<section class="panel">
+<h2>مرحباً بك في لوحة المدير العام</h2>
+<p id="adminName">جارٍ التحقق من الحساب...</p>
+<p id="status">جارٍ الاتصال...</p>
+<button class="secondary" id="logoutBtn">تسجيل الخروج</button>
+</section>
 
-    <section class="grid">
-      <article class="card">
-        <div class="symbol">🏪</div>
-        <h3>إدارة التجار</h3>
-        <p>إنشاء حسابات التجار وإدارة متاجرهم.</p>
-      </article>
-      <article class="card">
-        <div class="symbol">📂</div>
-        <h3>إدارة الأقسام</h3>
-        <p>إضافة الأقسام وتعديلها وتنظيم ظهورها.</p>
-      </article>
-      <article class="card">
-        <div class="symbol">📦</div>
-        <h3>إدارة المنتجات</h3>
-        <p>متابعة المنتجات المعروضة في المتاجر.</p>
-      </article>
-      <article class="card">
-        <div class="symbol">🧾</div>
-        <h3>إدارة الطلبات</h3>
-        <p>متابعة طلبات الزبائن وحالاتها.</p>
-      </article>
-      <article class="card">
-        <div class="symbol">⚙️</div>
-        <h3>إعدادات النظام</h3>
-        <p>إعدادات دليل البلد العامة.</p>
-      </article>
-    </section>
-  </main>
+<section class="panel">
+<h2>📂 إدارة الأقسام</h2>
+<p class="muted">إضافة الأقسام وتعديل بياناتها والتحكم بظهورها للزوار.</p>
+<div id="message"></div>
 
-  <footer>دليل البلد © جميع الحقوق محفوظة</footer>
+<h3 id="formTitle">إضافة قسم جديد</h3>
+<input id="sectionName" placeholder="اسم القسم">
+<input id="sectionSlug" placeholder="الرابط المختصر بالإنجليزية، مثال: restaurants">
+<textarea id="sectionDescription" placeholder="وصف القسم (اختياري)"></textarea>
+<input id="sectionImage" placeholder="رابط صورة القسم (اختياري)">
+<input id="sectionOrder" type="number" placeholder="ترتيب القسم" value="0">
 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+<div class="row">
+<button id="saveBtn">حفظ القسم</button>
+<button class="secondary" id="cancelBtn" style="display:none">إلغاء التعديل</button>
+</div>
 
-    const SUPABASE_URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+<hr>
+<h3>الأقسام الموجودة</h3>
+<div id="sectionsList">جارٍ تحميل الأقسام...</div>
+</section>
+</main>
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    async function checkAdmin() {
-      const { data: { session }, error } = await supabase.auth.getSession();
+const SUPABASE_URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
-      if (error || !session) {
-        location.replace("admin-login.html");
-        return;
-      }
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-      const { data: profile, error: profileError } = await supabase
-        .from("profiles")
-        .select("full_name, role")
-        .eq("id", session.user.id)
-        .maybeSingle();
+const $ = id => document.getElementById(id);
+let editingId = null;
 
-      if (profileError || !profile || profile.role !== "admin") {
-        await supabase.auth.signOut();
-        location.replace("admin-login.html");
-        return;
-      }
+function message(text, error=false){
+  $("message").textContent = text;
+  $("message").style.color = error ? "#b83d3d" : "#16834b";
+}
 
-      document.getElementById("adminName").textContent =
-        "مرحباً " + (profile.full_name || "مدير دليل البلد");
+async function checkAdmin(){
+  const {data:{session},error} = await supabase.auth.getSession();
 
-      document.getElementById("status").textContent =
-        "تم التحقق من صلاحيات المدير العام";
-    }
+  if(error || !session){
+    location.replace("admin-login.html");
+    return false;
+  }
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await supabase.auth.signOut();
-      location.replace("admin-login.html");
-    });
+  const {data:profile,error:profileError} = await supabase
+    .from("profiles")
+    .select("full_name,role")
+    .eq("id",session.user.id)
+    .maybeSingle();
 
-    checkAdmin();
-  </script>
+  if(profileError || !profile || profile.role !== "admin"){
+    await supabase.auth.signOut();
+    location.replace("admin-login.html");
+    return false;
+  }
+
+  $("adminName").textContent = "أهلاً " + (profile.full_name || "مدير دليل البلد");
+  $("status").textContent = "تم التحقق من صلاحيات المدير العام";
+  return true;
+}
+
+function clearForm(){
+  editingId = null;
+  $("sectionName").value = "";
+  $("sectionSlug").value = "";
+  $("sectionDescription").value = "";
+  $("sectionImage").value = "";
+  $("sectionOrder").value = "0";
+  $("formTitle").textContent = "إضافة قسم جديد";
+  $("saveBtn").textContent = "حفظ القسم";
+  $("cancelBtn").style.display = "none";
+}
+
+async function loadSections(){
+  $("sectionsList").textContent = "جارٍ تحميل الأقسام...";
+
+  const {data,error} = await supabase
+    .from("sections")
+    .select("*")
+    .order("sort_order",{ascending:true})
+    .order("created_at",{ascending:true});
+
+  if(error){
+    $("sectionsList").textContent = "تعذر تحميل الأقسام: " + error.message;
+    return;
+  }
+
+  $("sectionsList").innerHTML = "";
+
+  if(!data || data.length === 0){
+    $("sectionsList").textContent = "لا توجد أقسام حالياً.";
+    return;
+  }
+
+  data.forEach(section=>{
+    const item = document.createElement("div");
+    item.className = "item";
+
+    const title = document.createElement("h3");
+    title.textContent = section.name;
+
+    const slug = document.createElement("p");
+    slug.className = "muted";
+    slug.textContent = "الرابط: " + section.slug;
+
+    const state = document.createElement("p");
+    state.className = section.is_active ? "active" : "inactive";
+    state.textContent = section.is_active ? "القسم مفعّل" : "القسم متوقف";
+
+    const edit = document.createElement("button");
+    edit.textContent = "تعديل";
+    edit.onclick = ()=>editSection(section);
+
+    const toggle = document.createElement("button");
+    toggle.className = "secondary";
+    toggle.textContent = section.is_active ? "إيقاف القسم" : "تفعيل القسم";
+    toggle.onclick = ()=>toggleSection(section);
+
+    item.append(title,slug,state,edit,toggle);
+    $("sectionsList").appendChild(item);
+  });
+}
+
+function editSection(section){
+  editingId = section.id;
+  $("sectionName").value = section.name || "";
+  $("sectionSlug").value = section.slug || "";
+  $("sectionDescription").value = section.description || "";
+  $("sectionImage").value = section.image_url || "";
+  $("sectionOrder").value = section.sort_order ?? 0;
+  $("formTitle").textContent = "تعديل القسم";
+  $("saveBtn").textContent = "حفظ التعديلات";
+  $("cancelBtn").style.display = "inline-block";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function saveSection(){
+  const name = $("sectionName").value.trim();
+  const slug = $("sectionSlug").value.trim().toLowerCase();
+  const description = $("sectionDescription").value.trim();
+  const image_url = $("sectionImage").value.trim() || null;
+  const sort_order = Number($("sectionOrder").value || 0);
+
+  if(!name || !slug){
+    message("يرجى كتابة اسم القسم والرابط المختصر.",true);
+    return;
+  }
+
+  if(!/^[a-z0-9-]+$/.test(slug)){
+    message("الرابط المختصر يجب أن يحتوي أحرفاً إنجليزية صغيرة وأرقاماً وشرطة فقط.",true);
+    return;
+  }
+
+  $("saveBtn").disabled = true;
+  message("جارٍ الحفظ...");
+
+  const values = {name,slug,description,image_url,sort_order};
+
+  const result = editingId
+    ? await supabase.from("sections").update(values).eq("id",editingId)
+    : await supabase.from("sections").insert(values);
+
+  $("saveBtn").disabled = false;
+
+  if(result.error){
+    message("لم يتم الحفظ: " + result.error.message,true);
+    return;
+  }
+
+  message(editingId ? "تم تعديل القسم بنجاح." : "تمت إضافة القسم بنجاح.");
+  clearForm();
+  await loadSections();
+}
+
+async function toggleSection(section){
+  const next = !section.is_active;
+  const {error} = await supabase
+    .from("sections")
+    .update({is_active:next})
+    .eq("id",section.id);
+
+  if(error){
+    message("تعذر تغيير حالة القسم: " + error.message,true);
+    return;
+  }
+
+  message(next ? "تم تفعيل القسم." : "تم إيقاف القسم.");
+  await loadSections();
+}
+
+$("saveBtn").addEventListener("click",saveSection);
+$("cancelBtn").addEventListener("click",clearForm);
+$("logoutBtn").addEventListener("click",async()=>{
+  await supabase.auth.signOut();
+  location.replace("admin-login.html");
+});
+
+if(await checkAdmin()){
+  await loadSections();
+}
+</script>
 </body>
 </html>
