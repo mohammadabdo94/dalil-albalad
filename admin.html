@@ -1,1 +1,116 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة إدارة دليل البلد</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;background:#f3f5f8;color:#18243b}
+    header{background:#101d35;color:#d9b45b;padding:20px;text-align:center}
+    header h1{margin:0;font-size:23px}
+    header p{color:#fff;margin:8px 0 0}
+    .container{max-width:1100px;margin:25px auto;padding:15px}
+    .welcome{background:white;border-radius:14px;padding:20px;margin-bottom:20px;box-shadow:0 3px 12px #0000000c}
+    .welcome h2{margin-top:0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+    .card{background:white;border-radius:14px;padding:22px;border:1px solid #e6e9ef;box-shadow:0 3px 12px #00000008}
+    .card .symbol{font-size:30px}
+    .card h3{margin:12px 0 7px}
+    .card p{color:#667085;font-size:14px;line-height:1.6}
+    .status{color:#16834b;font-weight:bold}
+    button{border:0;border-radius:9px;padding:11px 18px;background:#b8913e;color:white;font-weight:bold;cursor:pointer}
+    .logout{background:#263650}
+    footer{text-align:center;color:#788397;padding:25px;font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>دليل البلد</h1>
+    <p>لوحة الإدارة العامة</p>
+  </header>
+
+  <main class="container">
+    <section class="welcome">
+      <h2>أهلاً بك في لوحة المدير العام</h2>
+      <p id="adminName">جارٍ التحقق من الحساب...</p>
+      <p class="status" id="status">جاري الاتصال...</p>
+      <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div class="symbol">🏪</div>
+        <h3>إدارة التجار</h3>
+        <p>إنشاء حسابات التجار وإدارة متاجرهم.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">📂</div>
+        <h3>إدارة الأقسام</h3>
+        <p>إضافة الأقسام وتعديلها وتنظيم ظهورها.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">📦</div>
+        <h3>إدارة المنتجات</h3>
+        <p>متابعة المنتجات المعروضة في المتاجر.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">🧾</div>
+        <h3>إدارة الطلبات</h3>
+        <p>متابعة طلبات الزبائن وحالاتها.</p>
+      </article>
+      <article class="card">
+        <div class="symbol">⚙️</div>
+        <h3>إعدادات النظام</h3>
+        <p>إعدادات دليل البلد العامة.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>دليل البلد © جميع الحقوق محفوظة</footer>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    async function checkAdmin() {
+      const { data: { session }, error } = await supabase.auth.getSession();
+
+      if (error || !session) {
+        location.replace("admin-login.html");
+        return;
+      }
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", session.user.id)
+        .maybeSingle();
+
+      if (profileError || !profile || profile.role !== "admin") {
+        await supabase.auth.signOut();
+        location.replace("admin-login.html");
+        return;
+      }
+
+      document.getElementById("adminName").textContent =
+        "مرحباً " + (profile.full_name || "مدير دليل البلد");
+
+      document.getElementById("status").textContent =
+        "تم التحقق من صلاحيات المدير العام";
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await supabase.auth.signOut();
+      location.replace("admin-login.html");
+    });
+
+    checkAdmin();
+  </script>
+</body>
+</html>
