@@ -165,6 +165,7 @@ Deno.serve(async (req: Request) => {
     const storeName = String(body.store_name ?? "").trim();
     const password = String(body.temporary_password ?? "");
     const sectionId = String(body.section_id ?? "").trim();
+const parentSectionId = String(body.parent_section_id ?? "").trim();
 
     const description = String(body.description ?? "").trim();
     const phone = String(body.phone ?? "").trim();
