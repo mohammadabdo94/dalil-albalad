@@ -1,17 +1,13 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>دخول التاجر - دليل البلد</title>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       min-height: 100vh;
@@ -22,7 +18,6 @@
       font-family: Tahoma, Arial, sans-serif;
       background: linear-gradient(135deg, #171717, #35302a);
     }
-
     .login-box {
       width: 100%;
       max-width: 400px;
@@ -32,10 +27,8 @@
       text-align: center;
       box-shadow: 0 10px 35px #0005;
     }
-
     h1 { color: #b8860b; margin-bottom: 8px; }
     p { color: #666; margin-bottom: 25px; }
-
     input {
       width: 100%;
       padding: 14px;
@@ -45,7 +38,6 @@
       font-size: 16px;
       text-align: right;
     }
-
     button {
       width: 100%;
       padding: 14px;
@@ -58,48 +50,31 @@
       font-weight: bold;
       cursor: pointer;
     }
-
     button:disabled { opacity: .6; }
-
     #message {
       margin-top: 18px;
       line-height: 1.7;
       font-size: 14px;
     }
-
     .error { color: #c62828; }
     .success { color: #218838; }
   </style>
 </head>
-
 <body>
-
   <div class="login-box">
     <h1>دليل البلد</h1>
     <p>تسجيل دخول التاجر</p>
-
     <form id="loginForm">
-      <input
-        type="text"
-        id="username"
+      <input type="text" id="username"
         placeholder="اسم المستخدم"
-        autocomplete="username"
-        required
-      >
-
-      <input
-        type="password"
-        id="password"
+        autocomplete="username" required>
+      <input type="password" id="password"
         placeholder="كلمة المرور"
-        autocomplete="current-password"
-        required
-      >
-
+        autocomplete="current-password" required>
       <button type="submit" id="loginButton">
         تسجيل الدخول
       </button>
     </form>
-
     <div id="message"></div>
   </div>
 
@@ -107,7 +82,6 @@
     const SUPABASE_URL =
       "https://gidmqmcgnebkoajfjbhv.supabase.co";
 
-    // ضع هنا نفس Publishable Key الموجود في صفحة دخول المدير
     const SUPABASE_PUBLISHABLE_KEY =
       "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
@@ -135,7 +109,7 @@
       try {
         const { data, error } =
           await supabaseClient.auth.signInWithPassword({
-            email: username + "@login.dalil-albalad.invalid",
+            email: username + "@dalil-albalad.local",
             password: password
           });
 
@@ -157,11 +131,10 @@
           throw new Error("هذا الحساب ليس حساب تاجر.");
         }
 
-        
-if (profile.must_change_password) {
-  location.href = "trader-change-password.html";
-  return;
-}
+        if (profile.must_change_password) {
+          location.href = "trader-change-password.html";
+          return;
+        }
 
         message.className = "success";
         message.textContent = "تم تسجيل الدخول بنجاح.";
@@ -179,6 +152,5 @@ if (profile.must_change_password) {
       }
     });
   </script>
-
 </body>
 </html>
