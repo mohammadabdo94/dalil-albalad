@@ -59,7 +59,6 @@ Deno.serve(async (req: Request) => {
       "SUPABASE_ANON_KEY",
     );
 
-    // Use the legacy service_role key for administrative operations.
     const secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
     if (!secretKey) {
@@ -164,8 +163,11 @@ Deno.serve(async (req: Request) => {
     const fullName = String(body.full_name ?? "").trim();
     const storeName = String(body.store_name ?? "").trim();
     const password = String(body.temporary_password ?? "");
+
     const sectionId = String(body.section_id ?? "").trim();
-const parentSectionId = String(body.parent_section_id ?? "").trim();
+    const parentSectionId = String(
+      body.parent_section_id ?? "",
+    ).trim();
 
     const description = String(body.description ?? "").trim();
     const phone = String(body.phone ?? "").trim();
@@ -180,6 +182,7 @@ const parentSectionId = String(body.parent_section_id ?? "").trim();
     if (
       !fullName ||
       !storeName ||
+      !parentSectionId ||
       !sectionId ||
       password.length < 8
     ) {
@@ -188,20 +191,45 @@ const parentSectionId = String(body.parent_section_id ?? "").trim();
       });
     }
 
-    // Verify selected section.
+    // Verify selected main section.
+    const { data: parentSection, error: parentError } =
+      await adminClient
+        .from("sections")
+        .select("id")
+        .eq("id", parentSectionId)
+        .is("parent_id", null)
+        .eq("is_active", true)
+        .maybeSingle();
+
+    if (parentError || !parentSection) {
+      console.error(
+        "Main section check failed:",
+        parentError?.message,
+      );
+
+      return respond(400, {
+        error: "Invalid or inactive main section",
+      });
+    }
+
+    // Verify selected subsection belongs to the main section.
     const { data: section, error: sectionError } =
       await adminClient
         .from("sections")
         .select("id")
         .eq("id", sectionId)
+        .eq("parent_id", parentSectionId)
         .eq("is_active", true)
         .maybeSingle();
 
     if (sectionError || !section) {
-      console.error("Section check failed:", sectionError?.message);
+      console.error(
+        "Subsection check failed:",
+        sectionError?.message,
+      );
 
       return respond(400, {
-        error: "Invalid or inactive section",
+        error: "Invalid or inactive subsection",
       });
     }
 
@@ -279,7 +307,7 @@ const parentSectionId = String(body.parent_section_id ?? "").trim();
       });
     }
 
-    // Create trader store.
+    // Create trader store linked to the selected subsection.
     const { error: storeInsertError } =
       await adminClient
         .from("stores")
