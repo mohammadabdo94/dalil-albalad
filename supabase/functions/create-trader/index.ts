@@ -4,32 +4,12 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
-    "authorization, apikey, content-type, x-client-info, x-supabase-api-version",
+    "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-function getDefaultKey(envName: string, legacyName?: string): string {
-  const raw = Deno.env.get(envName);
-
-  if (raw) {
-    try {
-      const keys = JSON.parse(raw);
-      if (keys.default) return keys.default;
-    } catch {
-      console.error(`Invalid JSON in ${envName}`);
-    }
-  }
-
-  if (legacyName) {
-    const legacy = Deno.env.get(legacyName);
-    if (legacy) return legacy;
-  }
-
-  throw new Error(`Missing server configuration: ${envName}`);
-}
-
-function respond(status: number, data: object): Response {
-  return new Response(JSON.stringify(data), {
+function respond(status: number, body: Record<string, unknown>) {
+  return new Response(JSON.stringify(body), {
     status,
     headers: {
       ...corsHeaders,
@@ -48,146 +28,100 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const url = Deno.env.get("SUPABASE_URL");
-
-    if (!url) {
-      return respond(500, { error: "Server configuration error" });
-    }
-
-    const publishableKey = getDefaultKey(
-      "SUPABASE_PUBLISHABLE_KEYS",
-      "SUPABASE_ANON_KEY",
-    );
-
-    const secretKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-
-    if (!secretKey) {
-      console.error("SUPABASE_SERVICE_ROLE_KEY is missing");
-
-      return respond(500, {
-        error: "Missing service role key",
-      });
-    }
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
     const authorization = req.headers.get("Authorization");
-    const match = authorization?.match(/^Bearer\s+(.+)$/i);
 
-    if (!match) {
-      return respond(401, { error: "Authentication required" });
+    if (!authorization) {
+      return respond(401, { error: "Authorization required" });
     }
 
-    const userToken = match[1];
-
-    // Verify the signed-in user.
-    const authClient = createClient(url, publishableKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: {
+        headers: {
+          Authorization: authorization,
+        },
       },
     });
 
-    const { data: userData, error: authError } =
-      await authClient.auth.getUser(userToken);
+    const {
+      data: { user },
+      error: userError,
+    } = await userClient.auth.getUser();
 
-    if (authError || !userData.user) {
+    if (userError || !user) {
       return respond(401, { error: "Invalid session" });
     }
 
-    // Administrative client.
-    const adminClient = createClient(url, secretKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
+    const adminClient = createClient(
+      supabaseUrl,
+      serviceRoleKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
       },
-    });
+    );
 
-    // Verify administrator role.
-    const { data: adminProfile, error: adminError } =
+    const { data: adminProfile, error: adminProfileError } =
       await adminClient
         .from("profiles")
         .select("role")
-        .eq("id", userData.user.id)
+        .eq("id", user.id)
         .maybeSingle();
 
-    if (adminError) {
-      console.error(
-        "Admin profile query failed:",
-        adminError.message,
-      );
-
-      return respond(500, {
-        error: "Could not verify administrator profile",
-      });
-    }
-
-    if (!adminProfile) {
-      console.error(
-        "Administrator profile not found:",
-        userData.user.id,
-      );
-
+    if (
+      adminProfileError ||
+      !adminProfile ||
+      adminProfile.role !== "admin"
+    ) {
       return respond(403, {
-        error: "Administrator profile not found",
+        error: "Only administrators can create traders",
       });
     }
 
-    if (adminProfile.role !== "admin") {
-      return respond(403, {
-        error: "Admin access required",
-      });
-    }
+    const body = await req.json();
 
-    // Read request body.
-    let body: Record<string, unknown>;
-
-    try {
-      const parsed = await req.json();
-
-      if (
-        !parsed ||
-        typeof parsed !== "object" ||
-        Array.isArray(parsed)
-      ) {
-        return respond(400, { error: "Invalid request body" });
-      }
-
-      body = parsed as Record<string, unknown>;
-    } catch {
-      return respond(400, { error: "Invalid JSON" });
-    }
-
-    const username = String(body.username ?? "")
-      .trim()
-      .toLowerCase();
-
+    const username = String(body.username ?? "").trim().toLowerCase();
+    const temporaryPassword = String(
+      body.temporary_password ?? "",
+    );
     const fullName = String(body.full_name ?? "").trim();
     const storeName = String(body.store_name ?? "").trim();
-    const password = String(body.temporary_password ?? "");
-
-    const sectionId = String(body.section_id ?? "").trim();
     const parentSectionId = String(
       body.parent_section_id ?? "",
     ).trim();
+    const sectionId = String(body.section_id ?? "").trim();
 
     const description = String(body.description ?? "").trim();
     const phone = String(body.phone ?? "").trim();
     const address = String(body.address ?? "").trim();
 
-    if (!/^[a-z0-9_]{3,32}$/.test(username)) {
-      return respond(400, {
-        error: "Username must be 3-32 characters: letters, numbers or underscore",
-      });
-    }
-
     if (
+      !username ||
+      !temporaryPassword ||
       !fullName ||
       !storeName ||
       !parentSectionId ||
-      !sectionId ||
-      password.length < 8
+      !sectionId
     ) {
       return respond(400, {
-        error: "Complete required fields. Password must be at least 8 characters.",
+        error: "Please fill in all required fields",
+      });
+    }
+
+    if (!/^[a-zA-Z0-9_]{3,30}$/.test(username)) {
+      return respond(400, {
+        error: "Username must be 3-30 characters and contain only letters, numbers, or underscores",
+      });
+    }
+
+    if (temporaryPassword.length < 8) {
+      return respond(400, {
+        error: "Temporary password must be at least 8 characters",
       });
     }
 
@@ -202,92 +136,98 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
     if (parentError || !parentSection) {
-      console.error(
-        "Main section check failed:",
-        parentError?.message,
-      );
-
       return respond(400, {
         error: "Invalid or inactive main section",
       });
     }
 
-    // Verify selected subsection belongs to the main section.
-    const { data: section, error: sectionError } =
+    // Check whether the main section has active subsections.
+    const { data: childSections, error: childrenError } =
       await adminClient
         .from("sections")
         .select("id")
-        .eq("id", sectionId)
         .eq("parent_id", parentSectionId)
-        .eq("is_active", true)
-        .maybeSingle();
+        .eq("is_active", true);
 
-    if (sectionError || !section) {
-      console.error(
-        "Subsection check failed:",
-        sectionError?.message,
-      );
-
-      return respond(400, {
-        error: "Invalid or inactive subsection",
+    if (childrenError) {
+      return respond(500, {
+        error: "Could not verify subsections",
       });
     }
 
-    // Check username availability.
-    const { data: existing, error: usernameError } =
+    if (childSections && childSections.length > 0) {
+      // A subsection is required when active children exist.
+      const { data: section, error: sectionError } =
+        await adminClient
+          .from("sections")
+          .select("id")
+          .eq("id", sectionId)
+          .eq("parent_id", parentSectionId)
+          .eq("is_active", true)
+          .maybeSingle();
+
+      if (sectionError || !section) {
+        return respond(400, {
+          error: "Please select a valid active subsection",
+        });
+      }
+    } else {
+      // If no active subsections exist, use the main section itself.
+      if (sectionId !== parentSectionId) {
+        return respond(400, {
+          error: "Invalid section selection",
+        });
+      }
+    }
+
+    // Check whether username already exists.
+    const { data: existingProfiles, error: usernameError } =
       await adminClient
         .from("profiles")
         .select("id")
-        .ilike("username", username)
-        .maybeSingle();
+        .eq("username", username)
+        .limit(1);
 
     if (usernameError) {
-      console.error(
-        "Username check failed:",
-        usernameError.message,
-      );
-
       return respond(500, {
-        error: "Could not check username",
+        error: "Could not verify username",
       });
     }
 
-    if (existing) {
-      return respond(409, { error: "Username already exists" });
+    if (existingProfiles && existingProfiles.length > 0) {
+      return respond(409, {
+        error: "Username already exists",
+      });
     }
 
     // Create authentication account.
-    const email = `${username}@login.dalil-albalad.invalid`;
+    const {
+      data: createdUser,
+      error: createUserError,
+    } = await adminClient.auth.admin.createUser({
+      email: `${username}@dalil-albalad.local`,
+      password: temporaryPassword,
+      email_confirm: true,
+      user_metadata: {
+        username,
+        full_name: fullName,
+      },
+    });
 
-    const { data: created, error: createError } =
-      await adminClient.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: {
-          full_name: fullName,
-        },
-      });
-
-    if (createError || !created.user) {
-      console.error(
-        "Auth user creation failed:",
-        createError?.message,
-      );
-
+    if (createUserError || !createdUser.user) {
       return respond(400, {
-        error: "Could not create authentication account",
+        error: createUserError?.message ?? "Could not create trader account",
       });
     }
 
-    const userId = created.user.id;
+    const newUserId = createdUser.user.id;
 
     // Create trader profile.
     const { error: profileInsertError } =
       await adminClient
         .from("profiles")
         .insert({
-          id: userId,
+          id: newUserId,
           username,
           full_name: fullName,
           role: "trader",
@@ -295,24 +235,20 @@ Deno.serve(async (req: Request) => {
         });
 
     if (profileInsertError) {
-      console.error(
-        "Profile creation failed:",
-        profileInsertError.message,
-      );
-
-      await adminClient.auth.admin.deleteUser(userId);
+      await adminClient.auth.admin.deleteUser(newUserId);
 
       return respond(500, {
         error: "Could not create trader profile",
+        details: profileInsertError.message,
       });
     }
 
-    // Create trader store linked to the selected subsection.
+    // Create trader store.
     const { error: storeInsertError } =
       await adminClient
         .from("stores")
         .insert({
-          owner_user_id: userId,
+          owner_user_id: newUserId,
           section_id: sectionId,
           name: storeName,
           description,
@@ -322,39 +258,30 @@ Deno.serve(async (req: Request) => {
         });
 
     if (storeInsertError) {
-      console.error(
-        "Store creation failed:",
-        storeInsertError.message,
-      );
-
       await adminClient
         .from("profiles")
         .delete()
-        .eq("id", userId);
+        .eq("id", newUserId);
 
-      await adminClient.auth.admin.deleteUser(userId);
+      await adminClient.auth.admin.deleteUser(newUserId);
 
       return respond(500, {
         error: "Could not create trader store",
+        details: storeInsertError.message,
       });
     }
 
-    return respond(201, {
+    return respond(200, {
       success: true,
-      message: "Trader account created successfully",
-      trader: {
-        id: userId,
-        username,
-        full_name: fullName,
-        store_name: storeName,
-        must_change_password: true,
-      },
+      message: "Trader account and store created successfully",
+      user_id: newUserId,
+      username,
     });
   } catch (error) {
-    console.error("create-trader error:", error);
-
     return respond(500, {
-      error: "Unexpected server error",
+      error: error instanceof Error
+        ? error.message
+        : "Unexpected server error",
     });
   }
 });
