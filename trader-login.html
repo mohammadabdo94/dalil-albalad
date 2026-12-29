@@ -157,14 +157,11 @@
           throw new Error("هذا الحساب ليس حساب تاجر.");
         }
 
-        if (profile.must_change_password) {
-          message.className = "success";
-          message.textContent =
-            "تم الدخول بنجاح. يجب تغيير كلمة المرور قبل استخدام الحساب.";
-
-          // سنربط صفحة تغيير كلمة المرور في الخطوة التالية
-          return;
-        }
+        
+if (profile.must_change_password) {
+  location.href = "trader-change-password.html";
+  return;
+}
 
         message.className = "success";
         message.textContent = "تم تسجيل الدخول بنجاح.";
