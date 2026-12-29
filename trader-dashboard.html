@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التاجر - دليل البلد</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      background: #252525;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h2 {
+      margin: 0;
+      color: #d6aa35;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .logout {
+      background: #a83232;
+      color: white;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 25px auto;
+      padding: 15px;
+    }
+
+    .welcome, .store-card, .section-card {
+      background: white;
+      border-radius: 13px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 10px #0000000c;
+    }
+
+    h3 { margin-top: 0; }
+
+    .gold { color: #b8860b; }
+
+    .section-card {
+      border-right: 5px solid #b8860b;
+    }
+
+    .section-card p {
+      color: #666;
+      line-height: 1.7;
+    }
+
+    .status {
+      color: #218838;
+      font-weight: bold;
+    }
+
+    #message {
+      text-align: center;
+      padding: 20px;
+      line-height: 1.8;
+    }
+
+    .error { color: #c62828; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>دليل البلد | لوحة التاجر</h2>
+  <button class="logout" id="logoutBtn">تسجيل الخروج</button>
+</header>
+
+<main>
+
+  <div id="message">جارٍ تحميل بيانات الحساب...</div>
+
+  <div id="dashboard" hidden>
+
+    <div class="welcome">
+      <h3>أهلاً بك <span class="gold" id="traderName"></span> 👋</h3>
+      <p>مرحباً بك في لوحة إدارة متجرك على دليل البلد.</p>
+    </div>
+
+    <div class="store-card">
+      <h3>بيانات متجرك</h3>
+      <p>اسم المتجر: <strong id="storeName">-</strong></p>
+      <p>القسم: <strong id="sectionName">-</strong></p>
+      <p>الوصف: <span id="storeDescription">-</span></p>
+      <p>رقم الهاتف: <span id="storePhone">-</span></p>
+      <p>العنوان: <span id="storeAddress">-</span></p>
+      <p>حالة المتجر: <span class="status" id="storeStatus">-</span></p>
+    </div>
+
+    <div class="section-card">
+      <h3>إدارة المنتجات</h3>
+      <p>من هنا سنتمكن من إضافة المنتجات وتعديل الأسعار والصور.</p>
+      <span>قريباً</span>
+    </div>
+
+    <div class="section-card">
+      <h3>إدارة الطلبات</h3>
+      <p>متابعة الطلبات الجديدة والطلبات السابقة وحالاتها.</p>
+      <span>قريباً</span>
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  const SUPABASE_URL =
+    "https://gidmqmcgnebkoajfjbhv.supabase.co";
+
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const message = document.getElementById("message");
+
+  async function loadDashboard() {
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const session = sessionData.session;
+
+      if (!session) {
+        window.location.href = "trader-login.html";
+        return;
+      }
+
+      const user = session.user;
+
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("full_name, role, must_change_password")
+          .eq("id", user.id)
+          .single();
+
+      if (profileError) throw profileError;
+
+      if (!profile || profile.role !== "trader") {
+        await supabaseClient.auth.signOut();
+        window.location.href = "trader-login.html";
+        return;
+      }
+
+      if (profile.must_change_password) {
+        message.textContent =
+          "يجب تغيير كلمة المرور قبل استخدام لوحة التاجر.";
+        return;
+      }
+
+      const { data: store, error: storeError } =
+        await supabaseClient
+          .from("stores")
+          .select("name, description, phone, address, is_active, section_id")
+          .eq("owner_user_id", user.id)
+          .maybeSingle();
+
+      if (storeError) throw storeError;
+
+      if (!store) {
+        throw new Error("لم يتم العثور على متجر مرتبط بهذا الحساب.");
+      }
+
+      const { data: section, error: sectionError } =
+        await supabaseClient
+          .from("sections")
+          .select("name")
+          .eq("id", store.section_id)
+          .maybeSingle();
+
+      if (sectionError) throw sectionError;
+
+      document.getElementById("traderName").textContent =
+        profile.full_name || "التاجر";
+
+      document.getElementById("storeName").textContent =
+        store.name || "-";
+
+      document.getElementById("sectionName").textContent =
+        section?.name || "-";
+
+      document.getElementById("storeDescription").textContent =
+        store.description || "-";
+
+      document.getElementById("storePhone").textContent =
+        store.phone || "-";
+
+      document.getElementById("storeAddress").textContent =
+        store.address || "-";
+
+      document.getElementById("storeStatus").textContent =
+        store.is_active ? "نشط" : "غير نشط";
+
+      message.hidden = true;
+      document.getElementById("dashboard").hidden = false;
+
+    } catch (error) {
+      message.className = "error";
+      message.textContent =
+        "تعذر تحميل لوحة التاجر: " + error.message;
+    }
+  }
+
+  document.getElementById("logoutBtn").addEventListener(
+    "click", async function() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "trader-login.html";
+    }
+  );
+
+  loadDashboard();
+</script>
+
+</body>
+</html>
