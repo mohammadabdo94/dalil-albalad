@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -14,10 +15,9 @@ button:disabled{opacity:.5}
 </style>
 </head>
 <body>
-
 <div class="card">
 <h2>اختبار حماية المنتجات</h2>
-<p>اختبار إضافة منتج لمتجر التاجر ومنع الإضافة لمتجر آخر.</p>
+<p>اختبار تعديل المنتجات ومنع نقلها إلى متجر آخر واختبار الحذف.</p>
 <button id="testBtn">بدء الاختبار</button>
 <div id="result">بانتظار بدء الاختبار...</div>
 </div>
@@ -34,122 +34,145 @@ const button = document.getElementById("testBtn");
 
 button.addEventListener("click", async () => {
   button.disabled = true;
-  result.textContent = "جارٍ تنفيذ الاختبار...";
+  result.textContent = "جارٍ تنفيذ الاختبارات...";
 
-  let ownTestId = null;
+  let productId = null;
+  let storeId = null;
+  let movedToOtherStore = false;
 
   try {
-    const { data: sessionData, error: sessionError } =
+    const {data: sessionData,error: sessionError} =
       await supabaseClient.auth.getSession();
 
-    if (sessionError) throw sessionError;
+    if(sessionError) throw sessionError;
 
     const user = sessionData.session?.user;
-    if (!user) throw new Error("لا توجد جلسة دخول.");
+    if(!user) throw new Error("لا توجد جلسة دخول.");
 
-    const { data: profile, error: profileError } =
-      await supabaseClient
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single();
+    const {data: profile,error: profileError} =
+      await supabaseClient.from("profiles")
+      .select("role").eq("id",user.id).single();
 
-    if (profileError) throw profileError;
-    if (profile.role !== "trader")
+    if(profileError) throw profileError;
+    if(profile.role !== "trader")
       throw new Error("الحساب ليس حساب تاجر.");
 
-    const { data: store, error: storeError } =
-      await supabaseClient
-        .from("stores")
-        .select("id,name")
-        .eq("owner_user_id", user.id)
-        .single();
+    const {data: store,error: storeError} =
+      await supabaseClient.from("stores")
+      .select("id,name")
+      .eq("owner_user_id",user.id).single();
 
-    if (storeError) throw storeError;
+    if(storeError) throw storeError;
 
-    if (store.id === OTHER_STORE_ID)
+    storeId = store.id;
+
+    if(storeId === OTHER_STORE_ID)
       throw new Error("معرّف المتجر الآخر يطابق متجرك.");
 
-    const testName = "اختبار مؤقت " + crypto.randomUUID();
+    const testName = "اختبار تعديل وحذف " + crypto.randomUUID();
 
-    // أولاً: اختبار الإضافة إلى متجر التاجر
-    const { data: ownProduct, error: ownInsertError } =
-      await supabaseClient
-        .from("products")
-        .insert({
-          store_id: store.id,
-          name: testName,
-          description: "منتج اختبار مؤقت",
-          price: 1,
-          is_available: false
-        })
-        .select("id")
-        .single();
+    // 1- إنشاء منتج مؤقت في متجر التاجر
+    const {data: product,error: insertError} =
+      await supabaseClient.from("products").insert({
+        store_id: storeId,
+        name: testName,
+        description: "منتج اختبار أمني مؤقت",
+        price: 1,
+        is_available: false
+      }).select("id").single();
 
-    if (ownInsertError)
-      throw new Error("فشلت الإضافة لمتجرك: " + ownInsertError.message);
+    if(insertError)
+      throw new Error("فشلت إضافة المنتج التجريبي: " + insertError.message);
 
-    ownTestId = ownProduct.id;
+    productId = product.id;
 
-    // تنظيف المنتج من متجر التاجر
-    const { error: deleteError } =
-      await supabaseClient
-        .from("products")
-        .delete()
-        .eq("id", ownTestId)
-        .eq("store_id", store.id);
+    // 2- اختبار تعديل منتج التاجر نفسه
+    const updatedName = testName + " - تم التعديل";
 
-    if (deleteError)
+    const {data: updated,error: updateError} =
+      await supabaseClient.from("products")
+      .update({name: updatedName,price: 2})
+      .eq("id",productId)
+      .eq("store_id",storeId)
+      .select("id,name,price").single();
+
+    if(updateError)
+      throw new Error("فشل تعديل منتج متجرك: " + updateError.message);
+
+    if(!updated || updated.name !== updatedName || Number(updated.price) !== 2)
+      throw new Error("لم نتأكد من حفظ التعديل.");
+
+    // 3- محاولة نقل المنتج إلى متجر آخر
+    const {data: moved,error: moveError} =
+      await supabaseClient.from("products")
+      .update({store_id:OTHER_STORE_ID})
+      .eq("id",productId)
+      .eq("store_id",storeId)
+      .select("id").maybeSingle();
+
+    if(!moveError && moved) {
+      movedToOtherStore = true;
+      result.textContent =
+        "تحذير أمني: تم قبول نقل المنتج إلى متجر آخر!\n" +
+        "معرّف المنتج: " + productId + "\n" +
+        "لم نحاول حذفه أو تعديله بعد ذلك.\n" +
+        "يجب فحص قاعدة البيانات فوراً.";
+      return;
+    }
+
+    if(moveError && moveError.code !== "42501") {
       throw new Error(
-        "نجحت الإضافة لمتجرك لكن تعذر الحذف: " + deleteError.message
+        "تعذر حسم اختبار منع النقل: " + moveError.message
       );
-
-    ownTestId = null;
-
-    // ثانياً: اختبار الإضافة إلى متجر آخر دون طلب إرجاع بيانات
-    const { error: otherInsertError } =
-      await supabaseClient
-        .from("products")
-        .insert({
-          store_id: OTHER_STORE_ID,
-          name: testName,
-          description: "اختبار أمني",
-          price: 1,
-          is_available: false
-        });
-
-    if (!otherInsertError) {
-      result.textContent =
-        "تحذير: طلب الإضافة إلى المتجر الآخر قُبل!\n" +
-        "اسم المنتج التجريبي:\n" + testName + "\n\n" +
-        "لم نحاول حذف المنتج.\n" +
-        "يجب فحص قاعدة البيانات قبل أي إجراء.";
-      return;
     }
 
-    if (otherInsertError.code === "42501") {
-      result.textContent =
-        "نتيجة الاختبار:\n" +
-        "نجحت الإضافة إلى متجرك.\n" +
-        "تم حذف المنتج التجريبي من متجرك.\n" +
-        "قاعدة البيانات رفضت الإضافة إلى متجر آخر بسبب الصلاحيات.\n" +
-        "النتيجة: اجتاز اختبار منع الإضافة الأولي.";
-      return;
+    if(!moveError && !moved) {
+      throw new Error(
+        "لم نستطع تأكيد نتيجة محاولة النقل. لم نعتبرها نجاحاً أمنياً."
+      );
     }
+
+    // 4- حذف المنتج التجريبي من متجر التاجر
+    const {error: deleteError} =
+      await supabaseClient.from("products")
+      .delete()
+      .eq("id",productId)
+      .eq("store_id",storeId);
+
+    if(deleteError)
+      throw new Error("تعذر حذف المنتج التجريبي: " + deleteError.message);
+
+    productId = null;
+
+    // 5- التحقق من اختفاء المنتج
+    const {data: remaining,error: checkError} =
+      await supabaseClient.from("products")
+      .select("id").eq("id",product.id);
+
+    if(checkError)
+      throw new Error("تعذر التحقق من الحذف: " + checkError.message);
+
+    if(remaining && remaining.length > 0)
+      throw new Error("المنتج التجريبي ما زال موجوداً بعد الحذف.");
 
     result.textContent =
-      "تعذر حسم اختبار المتجر الآخر.\n" +
-      "رمز الخطأ: " + (otherInsertError.code || "غير متوفر") + "\n" +
-      "التفاصيل: " + otherInsertError.message + "\n" +
-      "لا نعتبر هذا رفضاً أمنياً مؤكداً قبل مراجعة الخطأ.";
+      "نتيجة الاختبار:\n" +
+      "نجحت إضافة المنتج التجريبي إلى متجرك.\n" +
+      "نجح تعديل المنتج داخل متجرك.\n" +
+      "رفضت قاعدة البيانات محاولة نقله إلى متجر آخر.\n" +
+      "نجح حذف المنتج من متجرك.\n" +
+      "تم التحقق من اختفاء المنتج بعد الحذف.\n\n" +
+      "النتيجة: اجتاز اختبارات التعديل والنقل والحذف الأولية.\n\n" +
+      "ملاحظة: اختبار حذف منتج يخص متجراً آخر يحتاج منتجاً موجوداً هناك.";
 
-  } catch (error) {
-    result.textContent = "تعذر إكمال الاختبار: " + error.message;
+  } catch(error) {
+    result.textContent =
+      "تعذر إكمال الاختبار:\n" + error.message;
+
   } finally {
     button.disabled = false;
   }
 });
 </script>
-
 </body>
 </html>
