@@ -1,5 +1,4 @@
 
-
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -120,19 +119,28 @@ Deno.serve(async (req: Request) => {
       return respond(404, { error: "Trader not found" });
     }
 
+    // توحيد البريد الإلكتروني وتحديث كلمة المرور
+    const traderEmail = `${username}@dalil-albalad.local`;
+
     const { error: updateError } =
       await adminClient.auth.admin.updateUserById(
         trader.id,
-        { password },
+        {
+          email: traderEmail,
+          email_confirm: true,
+          password,
+        },
       );
 
     if (updateError) {
       console.error("Password update failed:", updateError.message);
+
       return respond(500, {
         error: "Could not reset trader password",
       });
     }
 
+    // إلزام التاجر بتغيير كلمة المرور عند أول دخول
     const { error: profileError } =
       await adminClient
         .from("profiles")
@@ -142,6 +150,7 @@ Deno.serve(async (req: Request) => {
 
     if (profileError) {
       console.error("Profile update failed:", profileError.message);
+
       return respond(500, {
         error: "Password changed, but profile status update failed",
       });
@@ -150,8 +159,10 @@ Deno.serve(async (req: Request) => {
     return respond(200, {
       success: true,
       username: trader.username,
+      email: traderEmail,
       must_change_password: true,
     });
+
   } catch (error) {
     console.error("reset-trader-password error:", error);
 
