@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تتبع طلبك - دليل البلد</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #f4f6f9;
+  color: #222;
+  padding: 20px;
+}
+
+.container {
+  width: 100%;
+  max-width: 480px;
+  margin: 45px auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  width: 65px;
+  height: 65px;
+  margin: auto;
+  border-radius: 18px;
+  background: #172b4d;
+  color: #f4c542;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.header h1 {
+  margin: 15px 0 7px;
+  color: #172b4d;
+}
+
+.header p {
+  color: #777;
+  font-size: 14px;
+}
+
+.card {
+  background: white;
+  padding: 23px;
+  border-radius: 17px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.06);
+  margin-bottom: 18px;
+}
+
+label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 15px;
+  direction: ltr;
+  text-align: center;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 13px;
+  background: #172b4d;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.message {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 9px;
+  display: none;
+  font-size: 14px;
+  text-align: center;
+}
+
+.error {
+  display: block;
+  color: #a32121;
+  background: #fff0f0;
+}
+
+.success {
+  display: block;
+  color: #176b3a;
+  background: #eaf8ef;
+}
+
+.result {
+  display: none;
+}
+
+.status {
+  text-align: center;
+  background: #f2f5fa;
+  padding: 17px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.status span {
+  display: block;
+  color: #777;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.status strong {
+  color: #172b4d;
+  font-size: 19px;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.info-row span:first-child {
+  color: #777;
+}
+
+.products-title {
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+.product {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.product-name {
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+.product-details {
+  color: #777;
+  font-size: 13px;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 17px;
+  font-size: 17px;
+  font-weight: bold;
+  color: #172b4d;
+}
+
+.footer {
+  text-align: center;
+  color: #999;
+  font-size: 12px;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="logo">د</div>
+    <h1>دليل البلد</h1>
+    <p>تابع طلبك بسهولة وأنت بمكانك</p>
+  </div>
+
+  <div class="card">
+    <label for="trackingCode">أدخل رمز تتبع الطلب</label>
+
+    <input
+      id="trackingCode"
+      type="text"
+      placeholder="أدخل رمز التتبع هنا"
+      autocomplete="off"
+      maxlength="36"
+    >
+
+    <button id="trackButton" onclick="trackOrder()">
+      متابعة الطلب
+    </button>
+
+    <div id="message" class="message"></div>
+  </div>
+
+  <div id="result" class="card result">
+
+    <div class="status">
+      <span>حالة طلبك الحالية</span>
+      <strong id="orderStatus">-</strong>
+    </div>
+
+    <div class="info-row">
+      <span>المتجر</span>
+      <strong id="storeName">-</strong>
+    </div>
+
+    <div class="info-row">
+      <span>تاريخ الطلب</span>
+      <strong id="orderDate">-</strong>
+    </div>
+
+    <h3 class="products-title">تفاصيل الطلب</h3>
+
+    <div id="productsList"></div>
+
+    <div class="total">
+      <span>المجموع الكلي</span>
+      <strong id="totalAmount">-</strong>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    دليل البلد - كل خدمات بلدك بمكان واحد
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
+
+// استخدم نفس Supabase publishable key الموجود
+// في ملفات مشروع دليل البلد الحالية.
+const SUPABASE_KEY = "ضع_مفتاح_Supabase_العام_هنا";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const statusNames = {
+  pending: "طلب جديد",
+  accepted: "تم قبول الطلب",
+  preparing: "قيد التجهيز",
+  out_for_delivery: "خرج للتوصيل",
+  completed: "تم تسليم الطلب",
+  cancelled: "تم إلغاء الطلب"
+};
+
+function showMessage(text, type) {
+  const box = document.getElementById("message");
+  box.textContent = text;
+  box.className = "message " + type;
+}
+
+async function trackOrder() {
+  const code = document
+    .getElementById("trackingCode")
+    .value.trim();
+
+  const button = document.getElementById("trackButton");
+  const result = document.getElementById("result");
+
+  result.style.display = "none";
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(code)) {
+    showMessage("يرجى إدخال رمز تتبع صحيح.", "error");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "جارٍ البحث...";
+  document.getElementById("message").style.display = "none";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "track_customer_order",
+      {
+        p_tracking_code: code
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      showMessage("لم نعثر على طلب بهذا الرمز. تحقق من الرمز وحاول مجدداً.", "error");
+      return;
+    }
+
+    const order = data[0];
+
+    document.getElementById("orderStatus").textContent =
+      statusNames[order.order_status] || "حالة غير معروفة";
+
+    document.getElementById("storeName").textContent =
+      order.store_name;
+
+    document.getElementById("orderDate").textContent =
+      new Date(order.created_at).toLocaleString("ar");
+
+    document.getElementById("totalAmount").textContent =
+      Number(order.total_amount).toLocaleString("ar") ;
+
+    const productsList = document.getElementById("productsList");
+    productsList.replaceChildren();
+
+    (order.items || []).forEach(item => {
+      const product = document.createElement("div");
+      product.className = "product";
+
+      const name = document.createElement("div");
+      name.className = "product-name";
+      name.textContent = item.product_name;
+
+      const details = document.createElement("div");
+      details.className = "product-details";
+      details.textContent =
+        "الكمية: " + item.quantity +
+        " × السعر: " + Number(item.unit_price).toLocaleString("ar");
+
+      product.append(name, details);
+      productsList.appendChild(product);
+    });
+
+    result.style.display = "block";
+    showMessage("تم العثور على طلبك بنجاح.", "success");
+
+  } catch (error) {
+    console.error(error);
+    showMessage("حدث خطأ أثناء جلب الطلب. حاول مجدداً.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "متابعة الطلب";
+  }
+}
+</script>
+
+</body>
+</html>
