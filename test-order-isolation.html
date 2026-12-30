@@ -5,19 +5,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اختبار حماية الطلبات - دليل البلد</title>
+
 <style>
-body{font-family:Arial;background:#f3f5f8;padding:18px;color:#18243b}
-.card{background:white;padding:18px;border-radius:12px;margin:15px 0}
-button{background:#b8913e;color:white;border:0;padding:14px;border-radius:8px;width:100%;font-size:17px}
+body{
+  font-family:Arial;
+  background:#f3f5f8;
+  padding:18px;
+  color:#18243b;
+}
+.card{
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  margin:15px 0;
+}
+button{
+  background:#b8913e;
+  color:white;
+  border:0;
+  padding:14px;
+  border-radius:8px;
+  width:100%;
+  font-size:17px;
+}
 button:disabled{opacity:.5}
-#result{line-height:2;overflow-wrap:anywhere;margin-top:15px}
+#result{
+  line-height:2;
+  overflow-wrap:anywhere;
+  margin-top:15px;
+}
 </style>
 </head>
+
 <body>
 
 <div class="card">
 <h2>اختبار حماية الطلبات</h2>
-<p>فحص صلاحيات قراءة الطلبات بين التجار.</p>
+<p>اختبار عزل طلبات التاجر test_service3.</p>
 
 <button id="testBtn" type="button" onclick="runTest()">
 بدء الاختبار
@@ -35,11 +59,8 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
-const STORE_ONE =
-"7859cc44-2bd9-4c48-9089-872350af871d";
-
-const STORE_TWO =
-"8d8639ce-ea24-4788-b0c6-adf260c82915";
+const EXPECTED_USER_ID =
+"06e21427-10ec-40dc-960e-b87b31c37753";
 
 function showResult(text,color="#18243b"){
   document.getElementById("result").textContent=text;
@@ -49,16 +70,12 @@ function showResult(text,color="#18243b"){
 window.runTest = async function(){
 
   const button=document.getElementById("testBtn");
-
   button.disabled=true;
-  showResult("بدأ الاختبار...");
 
   try{
 
     if(!window.supabase){
-      throw new Error(
-        "مكتبة Supabase لم يتم تحميلها. تحقق من اتصال الإنترنت."
-      );
+      throw new Error("لم يتم تحميل مكتبة Supabase. تحقق من الإنترنت.");
     }
 
     const client=window.supabase.createClient(
@@ -74,12 +91,14 @@ window.runTest = async function(){
     if(sessionError) throw sessionError;
 
     if(!sessionData.session){
-      throw new Error(
-        "لا توجد جلسة دخول. سجل دخول التاجر الثاني أولاً."
-      );
+      throw new Error("لا توجد جلسة دخول. سجل دخول test_service3 أولاً.");
     }
 
     const user=sessionData.session.user;
+
+    if(user.id!==EXPECTED_USER_ID){
+      throw new Error("الحساب الحالي ليس حساب test_service3. سجل خروج وادخل بالحساب الصحيح.");
+    }
 
     const {data:profile,error:profileError} =
       await client
@@ -91,13 +110,11 @@ window.runTest = async function(){
     if(profileError) throw profileError;
 
     if(profile.role!=="trader" ||
-       profile.username!=="trader_test2"){
-      throw new Error(
-        "الحساب الحالي ليس trader_test2."
-      );
+       profile.username!=="test_service3"){
+      throw new Error("بيانات الحساب لا تطابق التاجر test_service3.");
     }
 
-    showResult("تم التحقق من الحساب. جارٍ فحص المتجر...");
+    showResult("تم التحقق من الحساب. جارٍ التحقق من المتجر...");
 
     const {data:stores,error:storesError} =
       await client
@@ -107,15 +124,15 @@ window.runTest = async function(){
 
     if(storesError) throw storesError;
 
-    if(!stores || stores.length!==1 ||
-       stores[0].id!==STORE_TWO){
-      throw new Error(
-        "لم يتم التأكد من ارتباط الحساب بمتجر الاختبار الثاني."
-      );
+    if(!stores || stores.length!==1){
+      throw new Error("لم يتم العثور على متجر واحد مرتبط بهذا التاجر.");
     }
 
-    showResult("جارٍ اختبار حماية قاعدة البيانات...");
+    const currentStore=stores[0];
 
+    showResult("تم التحقق من المتجر. جارٍ اختبار حماية قاعدة البيانات...");
+
+    // قراءة جميع الطلبات دون وضع فلتر store_id
     const {data:orders,error:ordersError} =
       await client
         .from("orders")
@@ -126,24 +143,24 @@ window.runTest = async function(){
     const visibleOrders=orders||[];
 
     const foreignOrders=visibleOrders.filter(
-      order=>order.store_id!==STORE_TWO
+      order=>order.store_id!==currentStore.id
     );
 
     if(foreignOrders.length>0){
-
       showResult(
-        "فشل اختبار العزل! ظهرت طلبات لا تخص متجر التاجر الثاني. عددها: "+
+        "فشل اختبار العزل!\n"+
+        "ظهرت طلبات تخص متاجر أخرى.\n"+
+        "عدد الطلبات الظاهرة من متاجر أخرى: "+
         foreignOrders.length,
         "#b83d3d"
       );
-
       return;
     }
 
     showResult(
       "نجح اختبار العزل!\n"+
-      "الحساب: trader_test2\n"+
-      "المتجر: متجر الاختبار الثاني\n"+
+      "الحساب: "+profile.username+"\n"+
+      "المتجر: "+currentStore.name+"\n"+
       "الطلبات التي ظهرت: "+visibleOrders.length+"\n"+
       "طلبات المتاجر الأخرى: 0\n"+
       "لم يتم تعديل أو حذف أي بيانات.",
@@ -158,9 +175,7 @@ window.runTest = async function(){
     );
 
   }finally{
-
     button.disabled=false;
-
   }
 };
 </script>
