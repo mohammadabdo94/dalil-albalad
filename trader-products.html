@@ -260,32 +260,19 @@
       <form id="productForm">
 
         <label for="productName">اسم المنتج *</label>
-        <input
-          type="text"
-          id="productName"
-          required
-          maxlength="150"
+        <input type="text" id="productName" required maxlength="150"
           placeholder="مثلاً: شاورما دجاج">
 
         <label for="productDescription">وصف المنتج</label>
-        <textarea
-          id="productDescription"
-          maxlength="1000"
+        <textarea id="productDescription" maxlength="1000"
           placeholder="اكتب وصف المنتج..."></textarea>
 
         <label for="productPrice">السعر *</label>
-        <input
-          type="number"
-          id="productPrice"
-          required
-          min="0"
-          step="0.01"
-          placeholder="أدخل السعر">
+        <input type="number" id="productPrice" required min="0"
+          step="0.01" placeholder="أدخل السعر">
 
         <label for="productImage">صورة المنتج</label>
-        <input
-          type="file"
-          id="productImage"
+        <input type="file" id="productImage"
           accept="image/jpeg,image/png,image/webp,image/gif">
 
         <p class="hint">
@@ -293,16 +280,14 @@
           عند التعديل، اترك الحقل فارغاً للاحتفاظ بالصورة الحالية.
         </p>
 
-        <img id="imagePreview" class="preview hidden" alt="معاينة صورة المنتج">
+        <img id="imagePreview" class="preview hidden"
+          alt="معاينة صورة المنتج">
 
         <button type="submit" class="save-btn" id="saveBtn">
           إضافة المنتج
         </button>
 
-        <button
-          type="button"
-          class="cancel-btn hidden"
-          id="cancelBtn">
+        <button type="button" class="cancel-btn hidden" id="cancelBtn">
           إلغاء التعديل
         </button>
 
@@ -318,7 +303,6 @@
 </main>
 
 <script>
-  // إعداد الاتصال بقاعدة البيانات
   const SUPABASE_URL =
     "https://gidmqmcgnebkoajfjbhv.supabase.co";
 
@@ -333,7 +317,6 @@
     SUPABASE_PUBLISHABLE_KEY
   );
 
-  // عناصر الصفحة
   const message = document.getElementById("message");
   const pageContent = document.getElementById("pageContent");
   const productForm = document.getElementById("productForm");
@@ -384,7 +367,6 @@
     }
   }
 
-  // اختيار صورة ومعاينتها
   productImage.addEventListener("change", function() {
     const file = productImage.files[0] || null;
     selectedImageFile = file;
@@ -430,12 +412,10 @@
     imagePreview.classList.remove("hidden");
   });
 
-  // العودة للوحة التاجر
   document.getElementById("backBtn").addEventListener("click", function() {
     window.location.href = "trader-dashboard.html";
   });
 
-  // إلغاء التعديل
   cancelBtn.addEventListener("click", function() {
     resetForm();
   });
@@ -456,7 +436,6 @@
     imagePreview.removeAttribute("src");
   }
 
-  // تحميل الصفحة والتحقق من هوية التاجر
   async function initializePage() {
     try {
       const { data: sessionData, error: sessionError } =
@@ -524,7 +503,6 @@
     }
   }
 
-  // تحميل منتجات متجر التاجر فقط
   async function loadProducts() {
     productsList.textContent = "جارٍ تحميل المنتجات...";
 
@@ -559,7 +537,6 @@
     }
   }
 
-  // إنشاء بطاقة المنتج
   function createProductCard(product) {
     const card = document.createElement("div");
     card.className = "product-card";
@@ -636,7 +613,6 @@
     return card;
   }
 
-  // بدء تعديل منتج
   function startEditing(product) {
     editingProductId = product.id;
     editingImageUrl = product.image_url || null;
@@ -666,7 +642,6 @@
     });
   }
 
-  // رفع الصورة إلى Storage داخل مجلد متجر التاجر
   async function uploadProductImage(file) {
     if (!currentStore || !currentStore.id) {
       throw new Error("لم يتم تحديد متجر التاجر.");
@@ -709,7 +684,6 @@
     };
   }
 
-  // التحقق من أن رابط الصورة يعود إلى ملف داخل مجلد متجرنا
   function getOwnedImagePath(publicUrl) {
     if (!publicUrl || !currentStore) return null;
 
@@ -744,7 +718,6 @@
     }
   }
 
-  // حذف ملف من Storage مع التأكد من أنه داخل مجلد متجرنا
   async function removeUploadedImage(filePath) {
     if (!filePath || !currentStore) return false;
 
@@ -753,7 +726,7 @@
       return false;
     }
 
-    const { error } = await supabaseClient.storage
+    const { data, error } = await supabaseClient.storage
       .from(STORAGE_BUCKET)
       .remove([filePath]);
 
@@ -762,14 +735,21 @@
       return false;
     }
 
+    // التأكد من أن Storage أعاد نتيجة الحذف
+    if (!data || data.length === 0) {
+      console.error("لم يؤكد Storage حذف الملف:", filePath);
+      return false;
+    }
+
     return true;
   }
 
-  // إضافة منتج أو حفظ تعديل
   productForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     if (!currentStore) return;
+
+    const wasEditing = Boolean(editingProductId);
 
     const name = productName.value.trim();
     const description = productDescription.value.trim();
@@ -818,10 +798,8 @@
     let uploadedPath = null;
 
     try {
-      // الاحتفاظ بالصورة القديمة إذا لم يختر التاجر صورة جديدة
       let imageUrl = editingImageUrl;
 
-      // رفع الصورة الجديدة عند اختيارها
       if (file) {
         const uploaded = await uploadProductImage(file);
         imageUrl = uploaded.url;
@@ -852,7 +830,6 @@
           throw new Error("لم يتم تعديل المنتج. تحقق من صلاحيات المتجر.");
         }
 
-        // حذف الصورة القديمة بعد نجاح تحديث المنتج فقط
         if (
           file &&
           oldImagePath &&
@@ -886,7 +863,6 @@
       await loadProducts();
 
     } catch (error) {
-      // حذف الصورة الجديدة إذا فشل حفظ المنتج في قاعدة البيانات
       if (uploadedPath) {
         await removeUploadedImage(uploadedPath);
       }
@@ -896,13 +872,12 @@
     } finally {
       saveBtn.disabled = false;
       cancelBtn.disabled = false;
-      saveBtn.textContent = editingProductId
+      saveBtn.textContent = wasEditing
         ? "حفظ التعديلات"
         : "إضافة المنتج";
     }
   });
 
-  // تفعيل أو إيقاف توفر المنتج
   async function toggleAvailability(product) {
     const newStatus = !product.is_available;
 
@@ -930,7 +905,7 @@
     }
   }
 
-  // حذف المنتج وصورته من Storage
+  // حذف المنتج والتحقق من حذف الصورة فعلياً
   async function deleteProduct(product) {
     const confirmation = confirm(
       "هل أنت متأكد من حذف المنتج: " + product.name + "؟"
@@ -956,11 +931,24 @@
         throw new Error("لم يتم حذف المنتج. تحقق من صلاحيات المتجر.");
       }
 
-      // حذف الصورة بعد نجاح حذف المنتج
-      let imageRemoved = true;
+      let resultMessage = "تم حذف المنتج بنجاح.";
 
-      if (imagePath) {
-        imageRemoved = await removeUploadedImage(imagePath);
+      if (product.image_url) {
+        if (!imagePath) {
+          resultMessage +=
+            "\nتعذر تحديد مسار الصورة، لذلك لم يتم حذفها من التخزين.";
+        } else {
+          const imageRemoved = await removeUploadedImage(imagePath);
+
+          if (imageRemoved) {
+            resultMessage += "\nتم حذف الصورة من التخزين أيضاً.";
+          } else {
+            resultMessage +=
+              "\nلكن تعذر حذف الصورة من التخزين. يجب مراجعة صلاحيات Storage.";
+          }
+        }
+      } else {
+        resultMessage += "\nلم تكن هناك صورة مرتبطة بهذا المنتج.";
       }
 
       if (editingProductId === product.id) {
@@ -969,11 +957,7 @@
 
       await loadProducts();
 
-      if (imageRemoved) {
-        alert("تم حذف المنتج وصورته بنجاح.");
-      } else {
-        alert("تم حذف المنتج، لكن تعذر حذف صورته من التخزين.");
-      }
+      alert(resultMessage);
 
     } catch (error) {
       alert("تعذر حذف المنتج: " + error.message);
