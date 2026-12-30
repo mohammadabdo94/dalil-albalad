@@ -1,0 +1,528 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجر - دليل البلد</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Tahoma,Arial,sans-serif;
+  background:#f4f5f7;
+  color:#222;
+}
+header{
+  background:#172b4d;
+  color:white;
+  padding:22px 16px;
+  text-align:center;
+}
+header h1{margin:0 0 8px}
+header p{margin:0;color:#dce5f3}
+.container{
+  max-width:850px;
+  margin:auto;
+  padding:16px;
+}
+.card{
+  background:white;
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:16px;
+  box-shadow:0 2px 8px #0000000c;
+}
+.contact{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+button,.contact a{
+  border:0;
+  border-radius:9px;
+  padding:12px;
+  font-size:15px;
+  cursor:pointer;
+  text-decoration:none;
+  text-align:center;
+}
+.contact a{flex:1;color:white}
+.call{background:#16834b}
+.whatsapp{background:#20a85a}
+.product{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  border-bottom:1px solid #eee;
+  padding:13px 0;
+}
+.product:last-child{border:0}
+.product img{
+  width:95px;
+  height:95px;
+  object-fit:cover;
+  border-radius:10px;
+  background:#eee;
+}
+.product-info{flex:1;min-width:0}
+.product-info h3{margin:0 0 7px;font-size:17px}
+.price{color:#16834b;font-weight:bold}
+.add{
+  background:#172b4d;
+  color:white;
+  margin-top:8px;
+  width:100%;
+}
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:10px 0;
+  border-bottom:1px solid #eee;
+}
+.qty button{
+  padding:5px 11px;
+  background:#e9edf4;
+  color:#172b4d;
+  font-weight:bold;
+}
+input,textarea,select{
+  width:100%;
+  padding:13px;
+  border:1px solid #ddd;
+  border-radius:9px;
+  margin:7px 0 13px;
+  font-size:15px;
+  background:white;
+}
+label{font-weight:bold;font-size:14px}
+.submit{
+  width:100%;
+  background:#16834b;
+  color:white;
+  font-weight:bold;
+  padding:15px;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.total{
+  font-size:19px;
+  font-weight:bold;
+  color:#16834b;
+  margin:15px 0;
+}
+.notice{
+  padding:12px;
+  border-radius:9px;
+  background:#eef3fa;
+  margin:10px 0;
+  line-height:1.7;
+}
+.success{
+  background:#e8f7ed;
+  border:1px solid #a9dfb8;
+  padding:16px;
+  border-radius:12px;
+  line-height:1.9;
+}
+.error{color:#b42318}
+footer{text-align:center;color:#777;padding:20px}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>دليل البلد</h1>
+  <p id="storeSubtitle">جاري تحميل المتجر...</p>
+</header>
+
+<main class="container">
+
+  <section class="card">
+    <h2 id="storeName">المتجر</h2>
+    <p id="storeDescription"></p>
+    <div class="contact" id="contactButtons" hidden>
+      <a id="callButton" class="call">اتصال مباشر</a>
+      <a id="whatsappButton" class="whatsapp">واتساب</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>منتجات المتجر</h2>
+    <div id="products">
+      جاري تحميل المنتجات...
+    </div>
+  </section>
+
+  <section class="card" id="cartSection">
+    <h2>سلة المشتريات</h2>
+    <div id="cartItems">السلة فارغة حالياً.</div>
+    <div class="total" id="cartTotal">المجموع: 0</div>
+  </section>
+
+  <section class="card">
+    <h2>بيانات توصيل الطلب</h2>
+
+    <form id="orderForm">
+      <label>اسم الزبون</label>
+      <input id="customerName" required maxlength="100"
+             placeholder="الاسم الكامل">
+
+      <label>رقم الهاتف</label>
+      <input id="customerPhone" required maxlength="30"
+             type="tel" placeholder="رقم الهاتف">
+
+      <label>عنوان التوصيل</label>
+      <input id="deliveryAddress" required maxlength="250"
+             placeholder="المدينة والحي والعنوان">
+
+      <label>طريقة الدفع</label>
+      <select id="paymentMethod" required>
+        <option value="cash">نقداً عند الاستلام</option>
+        <option value="electronic">إلكتروني</option>
+      </select>
+
+      <label>ملاحظات إضافية (اختياري)</label>
+      <textarea id="notes" rows="3"
+                maxlength="500"
+                placeholder="أي ملاحظات على الطلب"></textarea>
+
+      <button class="submit" id="submitButton" type="submit">
+        تأكيد وإرسال الطلب
+      </button>
+    </form>
+  </section>
+
+  <section id="resultSection"></section>
+
+</main>
+
+<footer>
+  دليل البلد - دليلك إلى خدمات ومتاجر مدينتك
+</footer>
+
+<script>
+/* إعداد الاتصال */
+const SUPABASE_URL =
+  "https://gidmqmcgnebkoajfjbhv.supabase.co";
+
+/* ضع هنا المفتاح العام publishable أو anon فقط */
+const SUPABASE_KEY = "ضع_المفتاح_العام_هنا";
+
+const STORE_ID =
+  new URLSearchParams(location.search).get("store_id")
+  || "7859cc44-2bd9-4c48-9089-872350af871d";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let store = null;
+let products = [];
+let cart = {};
+
+/* حماية عرض النصوص */
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+/* تنسيق السعر */
+function money(value){
+  return Number(value).toLocaleString("ar-SY") + " ل.س";
+}
+
+/* رقم الهاتف بصيغة مناسبة للاتصال */
+function phoneNumber(value){
+  let number = String(value || "").replace(/\D/g,"");
+
+  if(number.startsWith("00")){
+    number = number.slice(2);
+  }else if(number.startsWith("0")){
+    number = "963" + number.slice(1);
+  }
+
+  return number;
+}
+
+/* تحميل بيانات المتجر والمنتجات */
+async function loadStore(){
+
+  const container = document.getElementById("products");
+
+  try{
+    const {data,error} = await db.rpc(
+      "get_public_store_catalog",
+      {p_store_id:STORE_ID}
+    );
+
+    if(error) throw error;
+
+    if(!data || !data.length){
+      throw new Error("المتجر غير موجود أو غير نشط.");
+    }
+
+    store = data[0];
+    products = store.products || [];
+
+    document.getElementById("storeName").textContent =
+      store.store_name;
+
+    document.getElementById("storeSubtitle").textContent =
+      store.store_name;
+
+    document.getElementById("storeDescription").textContent =
+      store.store_description || "";
+
+    /* أزرار الاتصال وواتساب */
+    const phone = phoneNumber(store.store_phone);
+
+    if(phone){
+      document.getElementById("contactButtons").hidden = false;
+
+      document.getElementById("callButton").href =
+        "tel:+" + phone;
+
+      document.getElementById("whatsappButton").href =
+        "https://wa.me/" + phone;
+
+      document.getElementById("whatsappButton").target = "_blank";
+      document.getElementById("whatsappButton").rel = "noopener";
+    }
+
+    renderProducts();
+
+  }catch(error){
+    container.innerHTML =
+      '<p class="error">تعذر تحميل المتجر: ' +
+      escapeHTML(error.message) + '</p>';
+  }
+}
+
+/* عرض المنتجات */
+function renderProducts(){
+
+  const container = document.getElementById("products");
+
+  if(!products.length){
+    container.textContent = "لا توجد منتجات متاحة حالياً.";
+    return;
+  }
+
+  container.innerHTML = products.map(product => {
+
+    const image = product.image_url
+      ? '<img src="' + escapeHTML(product.image_url) +
+        '" alt="' + escapeHTML(product.name) +
+        '" onerror="this.style.display=\'none\'">'
+      : '<div style="width:95px;height:95px;background:#eee;border-radius:10px"></div>';
+
+    return `
+      <div class="product">
+        ${image}
+        <div class="product-info">
+          <h3>${escapeHTML(product.name)}</h3>
+          <div>${escapeHTML(product.description || "")}</div>
+          <div class="price">${money(product.price)}</div>
+          <button class="add" onclick="addToCart('${product.id}')">
+            إضافة إلى السلة
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* إضافة منتج */
+function addToCart(id){
+
+  const product = products.find(p => p.id === id);
+  if(!product) return;
+
+  if(!cart[id]){
+    cart[id] = 0;
+  }
+
+  cart[id]++;
+  renderCart();
+}
+
+/* تغيير الكمية */
+function changeQuantity(id,amount){
+
+  if(!cart[id]) return;
+
+  cart[id] += amount;
+
+  if(cart[id] <= 0){
+    delete cart[id];
+  }
+
+  renderCart();
+}
+
+/* عرض السلة */
+function renderCart(){
+
+  const container = document.getElementById("cartItems");
+  const entries = Object.entries(cart);
+
+  if(!entries.length){
+    container.textContent = "السلة فارغة حالياً.";
+    document.getElementById("cartTotal").textContent =
+      "المجموع: 0";
+    return;
+  }
+
+  let total = 0;
+
+  container.innerHTML = entries.map(([id,quantity]) => {
+
+    const product = products.find(p => p.id === id);
+    if(!product) return "";
+
+    total += Number(product.price) * quantity;
+
+    return `
+      <div class="cart-item">
+        <div>
+          <strong>${escapeHTML(product.name)}</strong>
+          <div>${money(product.price * quantity)}</div>
+        </div>
+        <div class="qty">
+          <button type="button"
+            onclick="changeQuantity('${id}',1)">+</button>
+          ${quantity}
+          <button type="button"
+            onclick="changeQuantity('${id}',-1)">−</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  document.getElementById("cartTotal").textContent =
+    "المجموع: " + money(total);
+}
+
+/* إرسال الطلب */
+document.getElementById("orderForm")
+.addEventListener("submit",async function(event){
+
+  event.preventDefault();
+
+  const entries = Object.entries(cart);
+
+  if(!entries.length){
+    alert("أضف منتجاً واحداً على الأقل إلى السلة.");
+    return;
+  }
+
+  const button = document.getElementById("submitButton");
+  const result = document.getElementById("resultSection");
+
+  button.disabled = true;
+  button.textContent = "جاري إرسال الطلب...";
+  result.innerHTML = "";
+
+  const items = entries.map(([id,quantity]) => ({
+    product_id:id,
+    quantity:quantity
+  }));
+
+  const orderData = {
+    p_store_id:STORE_ID,
+    p_customer_name:
+      document.getElementById("customerName").value.trim(),
+    p_customer_phone:
+      document.getElementById("customerPhone").value.trim(),
+    p_delivery_address:
+      document.getElementById("deliveryAddress").value.trim(),
+    p_payment_method:
+      document.getElementById("paymentMethod").value,
+    p_items:items,
+    p_notes:
+      document.getElementById("notes").value.trim() || null
+  };
+
+  try{
+
+    const {data,error} = await db.rpc(
+      "create_customer_order",
+      orderData
+    );
+
+    if(error) throw error;
+
+    const order = Array.isArray(data) ? data[0] : data;
+
+    if(!order || !order.tracking_code){
+      throw new Error("لم يصل رمز تتبع الطلب من قاعدة البيانات.");
+    }
+
+    result.innerHTML = `
+      <div class="success">
+        <h2>تم إرسال طلبك بنجاح! 🎉</h2>
+        <p>شكراً لطلبك من ${escapeHTML(store.store_name)}.</p>
+        <p><strong>رمز تتبع طلبك:</strong></p>
+        <p dir="ltr">${escapeHTML(order.tracking_code)}</p>
+        <button class="add" type="button"
+          onclick="copyTracking('${order.tracking_code}')">
+          نسخ رمز التتبع
+        </button>
+        <p>
+          احتفظ بالرمز لمتابعة حالة طلبك.
+        </p>
+        <a href="track-order.html"
+           style="display:block;text-align:center;padding:12px;color:#172b4d">
+          الانتقال إلى صفحة متابعة الطلب
+        </a>
+      </div>
+    `;
+
+    cart = {};
+    renderCart();
+    document.getElementById("orderForm").reset();
+
+    result.scrollIntoView({behavior:"smooth"});
+
+  }catch(error){
+
+    result.innerHTML =
+      '<div class="notice error">تعذر إرسال الطلب: ' +
+      escapeHTML(error.message) + '</div>';
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "تأكيد وإرسال الطلب";
+  }
+
+});
+
+/* نسخ رمز التتبع */
+async function copyTracking(code){
+
+  try{
+    await navigator.clipboard.writeText(code);
+    alert("تم نسخ رمز التتبع.");
+  }catch(error){
+    alert("انسخ الرمز يدوياً: " + code);
+  }
+}
+
+/* بدء التشغيل */
+loadStore();
+</script>
+
+</body>
+</html>
