@@ -86,6 +86,27 @@
     }
 
     .error { color: #c62828; }
+
+    .products-button {
+      background: #b8860b;
+      color: white;
+      padding: 13px 22px;
+      font-weight: bold;
+      width: 100%;
+      max-width: 250px;
+    }
+
+    .products-button:active {
+      opacity: .8;
+    }
+
+    .coming-soon {
+      display: inline-block;
+      background: #eee;
+      color: #777;
+      padding: 7px 13px;
+      border-radius: 7px;
+    }
   </style>
 </head>
 
@@ -119,14 +140,19 @@
 
     <div class="section-card">
       <h3>إدارة المنتجات</h3>
-      <p>من هنا سنتمكن من إضافة المنتجات وتعديل الأسعار والصور.</p>
-      <span>قريباً</span>
+      <p>إضافة المنتجات وتعديل الأسعار والصور والتحكم بتوفر المنتجات في متجرك.</p>
+
+      <button
+        class="products-button"
+        id="productsBtn">
+        إدارة منتجات متجري
+      </button>
     </div>
 
     <div class="section-card">
       <h3>إدارة الطلبات</h3>
       <p>متابعة الطلبات الجديدة والطلبات السابقة وحالاتها.</p>
-      <span>قريباً</span>
+      <span class="coming-soon">قريباً</span>
     </div>
 
   </div>
@@ -236,6 +262,12 @@
         "تعذر تحميل لوحة التاجر: " + error.message;
     }
   }
+
+  document.getElementById("productsBtn").addEventListener(
+    "click", function() {
+      window.location.href = "trader-products.html";
+    }
+  );
 
   document.getElementById("logoutBtn").addEventListener(
     "click", async function() {
