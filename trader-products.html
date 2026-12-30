@@ -1,0 +1,769 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة المنتجات - دليل البلد</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f4f4f4;
+      color: #222;
+    }
+
+    header {
+      background: #252525;
+      color: white;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h2 {
+      margin: 0;
+      color: #d6aa35;
+      font-size: 19px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .back-btn {
+      background: #555;
+      color: white;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 22px auto;
+      padding: 14px;
+    }
+
+    .store-title,
+    .form-card,
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 9px #0000000c;
+    }
+
+    .store-title h3 {
+      margin: 0 0 8px;
+      color: #b8860b;
+    }
+
+    .form-card h3,
+    .products-heading {
+      margin-top: 0;
+    }
+
+    label {
+      display: block;
+      margin: 13px 0 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 15px;
+      background: white;
+    }
+
+    textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #b8860b;
+    }
+
+    .save-btn {
+      background: #b8860b;
+      color: white;
+      width: 100%;
+      margin-top: 18px;
+      font-weight: bold;
+    }
+
+    .cancel-btn {
+      background: #777;
+      color: white;
+      width: 100%;
+      margin-top: 9px;
+    }
+
+    .products-heading {
+      margin-bottom: 15px;
+    }
+
+    .product-card {
+      display: flex;
+      gap: 15px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .product-image {
+      width: 105px;
+      height: 105px;
+      object-fit: cover;
+      border-radius: 9px;
+      background: #eee;
+      flex-shrink: 0;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .product-info h3 {
+      margin: 0 0 8px;
+      color: #333;
+    }
+
+    .product-info p {
+      margin: 6px 0;
+      color: #666;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .price {
+      color: #b8860b !important;
+      font-weight: bold;
+      font-size: 17px;
+    }
+
+    .available {
+      color: #218838 !important;
+      font-weight: bold;
+    }
+
+    .unavailable {
+      color: #c62828 !important;
+      font-weight: bold;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .edit-btn {
+      background: #2876a5;
+      color: white;
+    }
+
+    .toggle-btn {
+      background: #555;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #b83232;
+      color: white;
+    }
+
+    #message {
+      background: white;
+      padding: 18px;
+      border-radius: 10px;
+      text-align: center;
+      margin-bottom: 15px;
+      line-height: 1.8;
+    }
+
+    .error {
+      color: #c62828;
+    }
+
+    .empty {
+      text-align: center;
+      color: #777;
+      padding: 25px 10px;
+      background: white;
+      border-radius: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .preview {
+      display: block;
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      margin-top: 10px;
+      border-radius: 8px;
+      background: #eee;
+    }
+
+    @media (max-width: 480px) {
+      .product-image {
+        width: 85px;
+        height: 85px;
+      }
+
+      header h2 {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>دليل البلد | إدارة المنتجات</h2>
+  <button class="back-btn" id="backBtn">العودة للوحة التاجر</button>
+</header>
+
+<main>
+
+  <div id="message">جارٍ التحقق من الحساب وتحميل المتجر...</div>
+
+  <div id="pageContent" class="hidden">
+
+    <div class="store-title">
+      <h3 id="storeName">متجري</h3>
+      <p>إدارة المنتجات الخاصة بمتجرك.</p>
+    </div>
+
+    <div class="form-card">
+      <h3 id="formTitle">إضافة منتج جديد</h3>
+
+      <form id="productForm">
+
+        <label for="productName">اسم المنتج *</label>
+        <input
+          type="text"
+          id="productName"
+          required
+          maxlength="150"
+          placeholder="مثلاً: شاورما دجاج">
+
+        <label for="productDescription">وصف المنتج</label>
+        <textarea
+          id="productDescription"
+          maxlength="1000"
+          placeholder="اكتب وصف المنتج..."></textarea>
+
+        <label for="productPrice">السعر *</label>
+        <input
+          type="number"
+          id="productPrice"
+          required
+          min="0"
+          step="0.01"
+          placeholder="أدخل السعر">
+
+        <label for="productImage">رابط صورة المنتج</label>
+        <input
+          type="url"
+          id="productImage"
+          placeholder="https://example.com/image.jpg">
+
+        <img id="imagePreview" class="preview hidden" alt="معاينة صورة المنتج">
+
+        <button type="submit" class="save-btn" id="saveBtn">
+          إضافة المنتج
+        </button>
+
+        <button
+          type="button"
+          class="cancel-btn hidden"
+          id="cancelBtn">
+          إلغاء التعديل
+        </button>
+
+      </form>
+    </div>
+
+    <h3 class="products-heading">منتجات متجري</h3>
+
+    <div id="productsList">
+      جارٍ تحميل المنتجات...
+    </div>
+
+  </div>
+
+</main>
+
+<script>
+  // إعداد الاتصال بقاعدة البيانات
+  const SUPABASE_URL =
+    "https://gidmqmcgnebkoajfjbhv.supabase.co";
+
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_IUp8n4V4kczlFrF_xvoJBw_zNZKdNEm";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  // عناصر الصفحة
+  const message = document.getElementById("message");
+  const pageContent = document.getElementById("pageContent");
+  const productForm = document.getElementById("productForm");
+  const productsList = document.getElementById("productsList");
+
+  const productName = document.getElementById("productName");
+  const productDescription = document.getElementById("productDescription");
+  const productPrice = document.getElementById("productPrice");
+  const productImage = document.getElementById("productImage");
+
+  const saveBtn = document.getElementById("saveBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+  const formTitle = document.getElementById("formTitle");
+  const imagePreview = document.getElementById("imagePreview");
+
+  let currentUser = null;
+  let currentStore = null;
+  let editingProductId = null;
+
+  // رسائل الصفحة
+  function showMessage(text, isError = false) {
+    message.textContent = text;
+    message.className = isError ? "error" : "";
+    message.classList.remove("hidden");
+  }
+
+  function hideMessage() {
+    message.classList.add("hidden");
+  }
+
+  function isValidImageUrl(value) {
+    if (!value) return true;
+
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" || url.protocol === "http:";
+    } catch {
+      return false;
+    }
+  }
+
+  // معاينة الصورة
+  productImage.addEventListener("input", function() {
+    const url = productImage.value.trim();
+
+    if (url && isValidImageUrl(url)) {
+      imagePreview.src = url;
+      imagePreview.classList.remove("hidden");
+    } else {
+      imagePreview.removeAttribute("src");
+      imagePreview.classList.add("hidden");
+    }
+  });
+
+  // العودة للوحة التاجر
+  document.getElementById("backBtn").addEventListener("click", function() {
+    window.location.href = "trader-dashboard.html";
+  });
+
+  // إلغاء التعديل
+  cancelBtn.addEventListener("click", function() {
+    resetForm();
+  });
+
+  function resetForm() {
+    editingProductId = null;
+    productForm.reset();
+
+    formTitle.textContent = "إضافة منتج جديد";
+    saveBtn.textContent = "إضافة المنتج";
+
+    cancelBtn.classList.add("hidden");
+    imagePreview.classList.add("hidden");
+    imagePreview.removeAttribute("src");
+  }
+
+  // تحميل الصفحة والتحقق من هوية التاجر
+  async function initializePage() {
+    try {
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const session = sessionData.session;
+
+      if (!session) {
+        window.location.href = "trader-login.html";
+        return;
+      }
+
+      currentUser = session.user;
+
+      const { data: profile, error: profileError } =
+        await supabaseClient
+          .from("profiles")
+          .select("role, must_change_password")
+          .eq("id", currentUser.id)
+          .single();
+
+      if (profileError) throw profileError;
+
+      if (!profile || profile.role !== "trader") {
+        await supabaseClient.auth.signOut();
+        window.location.href = "trader-login.html";
+        return;
+      }
+
+      if (profile.must_change_password) {
+        window.location.href = "trader-change-password.html";
+        return;
+      }
+
+      // جلب متجر التاجر من قاعدة البيانات
+      const { data: store, error: storeError } =
+        await supabaseClient
+          .from("stores")
+          .select("id, name")
+          .eq("owner_user_id", currentUser.id)
+          .maybeSingle();
+
+      if (storeError) throw storeError;
+
+      if (!store) {
+        throw new Error("لم يتم العثور على متجر مرتبط بحسابك.");
+      }
+
+      currentStore = store;
+
+      document.getElementById("storeName").textContent =
+        store.name || "متجري";
+
+      hideMessage();
+      pageContent.classList.remove("hidden");
+
+      await loadProducts();
+
+    } catch (error) {
+      showMessage(
+        "حدث خطأ أثناء تحميل الصفحة: " + error.message,
+        true
+      );
+    }
+  }
+
+  // تحميل منتجات متجر التاجر فقط
+  async function loadProducts() {
+    productsList.textContent = "جارٍ تحميل المنتجات...";
+
+    try {
+      const { data: products, error } =
+        await supabaseClient
+          .from("products")
+          .select("id, store_id, name, description, price, image_url, is_available")
+          .eq("store_id", currentStore.id)
+          .order("name", { ascending: true });
+
+      if (error) throw error;
+
+      productsList.replaceChildren();
+
+      if (!products || products.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent =
+          "لا توجد منتجات حالياً. أضف أول منتج لمتجرك.";
+        productsList.appendChild(empty);
+        return;
+      }
+
+      products.forEach(function(product) {
+        productsList.appendChild(createProductCard(product));
+      });
+
+    } catch (error) {
+      productsList.textContent =
+        "تعذر تحميل المنتجات: " + error.message;
+    }
+  }
+
+  // إنشاء بطاقة المنتج بطريقة آمنة
+  function createProductCard(product) {
+    const card = document.createElement("div");
+    card.className = "product-card";
+
+    if (product.image_url && isValidImageUrl(product.image_url)) {
+      const image = document.createElement("img");
+      image.className = "product-image";
+      image.src = product.image_url;
+      image.alt = product.name || "صورة المنتج";
+      image.loading = "lazy";
+      image.onerror = function() {
+        image.classList.add("hidden");
+      };
+      card.appendChild(image);
+    }
+
+    const info = document.createElement("div");
+    info.className = "product-info";
+
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+
+    const description = document.createElement("p");
+    description.textContent =
+      product.description || "لا يوجد وصف للمنتج.";
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = "السعر: " + product.price;
+
+    const status = document.createElement("p");
+    status.className = product.is_available
+      ? "available"
+      : "unavailable";
+
+    status.textContent = product.is_available
+      ? "متوفر للطلب"
+      : "غير متوفر";
+
+    info.append(name, description, price, status);
+    card.appendChild(info);
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const editButton = document.createElement("button");
+    editButton.className = "edit-btn";
+    editButton.textContent = "تعديل";
+    editButton.addEventListener("click", function() {
+      startEditing(product);
+    });
+
+    const toggleButton = document.createElement("button");
+    toggleButton.className = "toggle-btn";
+    toggleButton.textContent = product.is_available
+      ? "إيقاف المنتج"
+      : "تفعيل المنتج";
+
+    toggleButton.addEventListener("click", function() {
+      toggleAvailability(product);
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-btn";
+    deleteButton.textContent = "حذف";
+
+    deleteButton.addEventListener("click", function() {
+      deleteProduct(product);
+    });
+
+    actions.append(editButton, toggleButton, deleteButton);
+    card.appendChild(actions);
+
+    return card;
+  }
+
+  // بدء تعديل منتج
+  function startEditing(product) {
+    editingProductId = product.id;
+
+    productName.value = product.name || "";
+    productDescription.value = product.description || "";
+    productPrice.value = product.price;
+    productImage.value = product.image_url || "";
+
+    if (product.image_url && isValidImageUrl(product.image_url)) {
+      imagePreview.src = product.image_url;
+      imagePreview.classList.remove("hidden");
+    } else {
+      imagePreview.classList.add("hidden");
+    }
+
+    formTitle.textContent = "تعديل المنتج";
+    saveBtn.textContent = "حفظ التعديلات";
+    cancelBtn.classList.remove("hidden");
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  // إضافة منتج أو حفظ تعديل
+  productForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (!currentStore) return;
+
+    const name = productName.value.trim();
+    const description = productDescription.value.trim();
+    const price = Number(productPrice.value);
+    const imageUrl = productImage.value.trim();
+
+    if (!name) {
+      alert("يرجى إدخال اسم المنتج.");
+      return;
+    }
+
+    if (
+      productPrice.value.trim() === "" ||
+      !Number.isFinite(price) ||
+      price < 0
+    ) {
+      alert("يرجى إدخال سعر صحيح.");
+      return;
+    }
+
+    if (!isValidImageUrl(imageUrl)) {
+      alert("رابط الصورة غير صحيح. يجب أن يبدأ بـ http أو https.");
+      return;
+    }
+
+    const productData = {
+      name: name,
+      description: description || null,
+      price: price,
+      image_url: imageUrl || null
+    };
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = "جارٍ الحفظ...";
+
+    try {
+      if (editingProductId) {
+
+        // تعديل منتج داخل متجر التاجر فقط
+        const { error } = await supabaseClient
+          .from("products")
+          .update(productData)
+          .eq("id", editingProductId)
+          .eq("store_id", currentStore.id);
+
+        if (error) throw error;
+
+        alert("تم تعديل المنتج بنجاح.");
+
+      } else {
+
+        // إضافة المنتج إلى متجر التاجر الحالي
+        const { error } = await supabaseClient
+          .from("products")
+          .insert({
+            ...productData,
+            store_id: currentStore.id,
+            is_available: true
+          });
+
+        if (error) throw error;
+
+        alert("تمت إضافة المنتج بنجاح.");
+      }
+
+      resetForm();
+      await loadProducts();
+
+    } catch (error) {
+      alert("تعذر حفظ المنتج: " + error.message);
+
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.textContent = editingProductId
+        ? "حفظ التعديلات"
+        : "إضافة المنتج";
+    }
+  });
+
+  // تفعيل أو إيقاف توفر المنتج
+  async function toggleAvailability(product) {
+    const newStatus = !product.is_available;
+
+    const confirmation = confirm(
+      newStatus
+        ? "هل تريد تفعيل هذا المنتج؟"
+        : "هل تريد إيقاف هذا المنتج؟"
+    );
+
+    if (!confirmation) return;
+
+    try {
+      const { error } = await supabaseClient
+        .from("products")
+        .update({ is_available: newStatus })
+        .eq("id", product.id)
+        .eq("store_id", currentStore.id);
+
+      if (error) throw error;
+
+      await loadProducts();
+
+    } catch (error) {
+      alert("تعذر تغيير حالة المنتج: " + error.message);
+    }
+  }
+
+  // حذف منتج
+  async function deleteProduct(product) {
+    const confirmation = confirm(
+      "هل أنت متأكد من حذف المنتج: " + product.name + "؟"
+    );
+
+    if (!confirmation) return;
+
+    try {
+      const { error } = await supabaseClient
+        .from("products")
+        .delete()
+        .eq("id", product.id)
+        .eq("store_id", currentStore.id);
+
+      if (error) throw error;
+
+      alert("تم تنفيذ طلب حذف المنتج.");
+
+      if (editingProductId === product.id) {
+        resetForm();
+      }
+
+      await loadProducts();
+
+    } catch (error) {
+      alert("تعذر حذف المنتج: " + error.message);
+    }
+  }
+
+  initializePage();
+</script>
+
+</body>
+</html>
