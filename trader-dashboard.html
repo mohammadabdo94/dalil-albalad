@@ -87,7 +87,7 @@
 
     .error { color: #c62828; }
 
-    .products-button {
+    .action-button {
       background: #b8860b;
       color: white;
       padding: 13px 22px;
@@ -96,16 +96,8 @@
       max-width: 250px;
     }
 
-    .products-button:active {
+    .action-button:active {
       opacity: .8;
-    }
-
-    .coming-soon {
-      display: inline-block;
-      background: #eee;
-      color: #777;
-      padding: 7px 13px;
-      border-radius: 7px;
     }
   </style>
 </head>
@@ -142,9 +134,7 @@
       <h3>إدارة المنتجات</h3>
       <p>إضافة المنتجات وتعديل الأسعار والصور والتحكم بتوفر المنتجات في متجرك.</p>
 
-      <button
-        class="products-button"
-        id="productsBtn">
+      <button class="action-button" id="productsBtn">
         إدارة منتجات متجري
       </button>
     </div>
@@ -152,7 +142,10 @@
     <div class="section-card">
       <h3>إدارة الطلبات</h3>
       <p>متابعة الطلبات الجديدة والطلبات السابقة وحالاتها.</p>
-      <span class="coming-soon">قريباً</span>
+
+      <button class="action-button" id="ordersBtn">
+        إدارة طلباتي
+      </button>
     </div>
 
   </div>
@@ -266,6 +259,12 @@
   document.getElementById("productsBtn").addEventListener(
     "click", function() {
       window.location.href = "trader-products.html";
+    }
+  );
+
+  document.getElementById("ordersBtn").addEventListener(
+    "click", function() {
+      window.location.href = "trader-orders.html";
     }
   );
 
