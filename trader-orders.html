@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -136,6 +135,48 @@
       font-weight: bold;
       color: #9a720c;
     }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      background: #e7e7e7;
+      color: #333;
+      font-weight: bold;
+      padding: 13px 5px;
+      border: 2px solid transparent;
+    }
+
+    .tab.active {
+      background: #252525;
+      color: #d6aa35;
+      border-color: #d6aa35;
+    }
+
+    .tab-count {
+      display: inline-block;
+      margin-right: 4px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: #ffffff30;
+      font-size: 12px;
+    }
+
+    .section-title {
+      margin: 0 0 15px;
+      font-size: 18px;
+    }
+
+    @media (max-width: 420px) {
+      .tab {
+        font-size: 12px;
+        padding: 12px 3px;
+      }
+    }
   </style>
 </head>
 
@@ -154,8 +195,25 @@
     <button class="refresh" id="refreshBtn">تحديث الطلبات</button>
   </div>
 
-  <div id="message">جارٍ تحميل الطلبات...</div>
-  <div id="ordersList"></div>
+  <div class="tabs">
+    <button class="tab active" data-tab="active">
+      النشطة <span class="tab-count" id="activeCount">0</span>
+    </button>
+
+    <button class="tab" data-tab="completed">
+      المكتملة <span class="tab-count" id="completedCount">0</span>
+    </button>
+
+    <button class="tab" data-tab="cancelled">
+      الملغية <span class="tab-count" id="cancelledCount">0</span>
+    </button>
+  </div>
+
+  <div class="card">
+    <h3 class="section-title" id="sectionTitle">الطلبات النشطة</h3>
+    <div id="message">جارٍ تحميل الطلبات...</div>
+    <div id="ordersList"></div>
+  </div>
 
 </main>
 
@@ -175,6 +233,8 @@ const message = document.getElementById("message");
 const ordersList = document.getElementById("ordersList");
 
 let currentStoreId = null;
+let allOrders = [];
+let currentTab = "active";
 
 const statusNames = {
   pending: "طلب جديد",
@@ -190,6 +250,12 @@ const nextStatuses = {
   accepted: "preparing",
   preparing: "out_for_delivery",
   out_for_delivery: "completed"
+};
+
+const tabNames = {
+  active: "الطلبات النشطة",
+  completed: "الطلبات المكتملة",
+  cancelled: "الطلبات الملغية"
 };
 
 function escapeHTML(value) {
@@ -300,134 +366,195 @@ async function loadOrders() {
 
     if (error) throw error;
 
-    message.hidden = true;
+    allOrders = orders || [];
 
-    if (!orders || orders.length === 0) {
-      showMessage("لا توجد طلبات في متجرك حالياً.");
-      message.className = "empty";
-      return;
-    }
-
-    ordersList.innerHTML = orders.map(order => {
-      const items = order.order_items || [];
-
-      const itemsHTML = items.map(item => `
-        <div>
-          ${escapeHTML(item.product_name)}
-          — الكمية: ${escapeHTML(item.quantity)}
-          × السعر: ${escapeHTML(item.unit_price)}
-        </div>
-      `).join("");
-
-      const nextStatus = nextStatuses[order.status];
-      const isFinal =
-        order.status === "completed" ||
-        order.status === "cancelled";
-
-      const paymentName =
-        order.payment_method === "cash"
-          ? "نقداً عند الاستلام"
-          : order.payment_method === "electronic"
-            ? "إلكتروني"
-            : order.payment_method;
-
-      const date = new Date(order.created_at)
-        .toLocaleString("ar-SY");
-
-      return `
-        <div class="card order">
-
-          <h3>طلب رقم: ${escapeHTML(order.id.slice(0, 8))}</h3>
-
-          <div class="info">
-            <p>
-              الزبون:
-              <strong>${escapeHTML(order.customer_name)}</strong>
-            </p>
-
-            <p>
-              الهاتف:
-              <strong>${escapeHTML(order.customer_phone)}</strong>
-            </p>
-
-            <p>
-              العنوان:
-              <strong>${escapeHTML(order.delivery_address)}</strong>
-            </p>
-
-            <p>
-              طريقة الدفع:
-              <strong>${escapeHTML(paymentName)}</strong>
-            </p>
-
-            <p>
-              تاريخ الطلب:
-              ${escapeHTML(date)}
-            </p>
-
-            <p>
-              الحالة:
-              <span class="status">
-                ${escapeHTML(statusNames[order.status] || order.status)}
-              </span>
-            </p>
-          </div>
-
-          <div class="products">
-            <strong>تفاصيل المنتجات:</strong>
-            ${itemsHTML || "لا توجد تفاصيل للمنتجات."}
-          </div>
-
-          ${
-            order.notes
-              ? `<p>ملاحظات الزبون: ${escapeHTML(order.notes)}</p>`
-              : ""
-          }
-
-          <p class="total">
-            المجموع: ${escapeHTML(order.total_amount)} ل.س
-          </p>
-
-          ${
-            !isFinal && nextStatus
-              ? `
-                <div class="actions">
-                  <button
-                    class="next"
-                    data-order-id="${escapeHTML(order.id)}"
-                    data-new-status="${nextStatus}">
-                    ${escapeHTML(statusNames[nextStatus])}
-                  </button>
-
-                  <button
-                    class="cancel"
-                    data-order-id="${escapeHTML(order.id)}"
-                    data-new-status="cancelled">
-                    إلغاء الطلب
-                  </button>
-                </div>
-              `
-              : ""
-          }
-
-        </div>
-      `;
-    }).join("");
-
-    ordersList.querySelectorAll("button[data-order-id]")
-      .forEach(button => {
-        button.addEventListener("click", function() {
-          updateStatus(
-            this.dataset.orderId,
-            this.dataset.newStatus,
-            this
-          );
-        });
-      });
+    updateCounts();
+    renderCurrentTab();
 
   } catch (error) {
     showMessage("تعذر تحميل الطلبات: " + error.message, true);
   }
+}
+
+function updateCounts() {
+  const active = allOrders.filter(order =>
+    !["completed", "cancelled"].includes(order.status)
+  );
+
+  const completed = allOrders.filter(order =>
+    order.status === "completed"
+  );
+
+  const cancelled = allOrders.filter(order =>
+    order.status === "cancelled"
+  );
+
+  document.getElementById("activeCount").textContent = active.length;
+  document.getElementById("completedCount").textContent = completed.length;
+  document.getElementById("cancelledCount").textContent = cancelled.length;
+}
+
+function renderCurrentTab() {
+  document.getElementById("sectionTitle").textContent =
+    tabNames[currentTab];
+
+  document.querySelectorAll(".tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.tab === currentTab
+    );
+  });
+
+  let filteredOrders;
+
+  if (currentTab === "completed") {
+    filteredOrders = allOrders.filter(order =>
+      order.status === "completed"
+    );
+  } else if (currentTab === "cancelled") {
+    filteredOrders = allOrders.filter(order =>
+      order.status === "cancelled"
+    );
+  } else {
+    filteredOrders = allOrders.filter(order =>
+      !["completed", "cancelled"].includes(order.status)
+    );
+  }
+
+  ordersList.innerHTML = "";
+
+  if (filteredOrders.length === 0) {
+    showMessage(
+      currentTab === "active"
+        ? "لا توجد طلبات نشطة حالياً."
+        : currentTab === "completed"
+          ? "لا توجد طلبات مكتملة حالياً."
+          : "لا توجد طلبات ملغية حالياً."
+    );
+
+    message.className = "empty";
+    return;
+  }
+
+  message.hidden = true;
+
+  ordersList.innerHTML = filteredOrders.map(order => {
+    const items = order.order_items || [];
+
+    const itemsHTML = items.map(item => `
+      <div>
+        ${escapeHTML(item.product_name)}
+        — الكمية: ${escapeHTML(item.quantity)}
+        × السعر: ${escapeHTML(item.unit_price)}
+      </div>
+    `).join("");
+
+    const nextStatus = nextStatuses[order.status];
+
+    const isFinal =
+      order.status === "completed" ||
+      order.status === "cancelled";
+
+    const paymentName =
+      order.payment_method === "cash"
+        ? "نقداً عند الاستلام"
+        : order.payment_method === "electronic"
+          ? "إلكتروني"
+          : order.payment_method;
+
+    const date = new Date(order.created_at)
+      .toLocaleString("ar-SY");
+
+    return `
+      <div class="card order">
+
+        <h3>طلب رقم: ${escapeHTML(order.id.slice(0, 8))}</h3>
+
+        <div class="info">
+          <p>
+            الزبون:
+            <strong>${escapeHTML(order.customer_name)}</strong>
+          </p>
+
+          <p>
+            الهاتف:
+            <strong>${escapeHTML(order.customer_phone)}</strong>
+          </p>
+
+          <p>
+            العنوان:
+            <strong>${escapeHTML(order.delivery_address)}</strong>
+          </p>
+
+          <p>
+            طريقة الدفع:
+            <strong>${escapeHTML(paymentName)}</strong>
+          </p>
+
+          <p>
+            تاريخ الطلب:
+            ${escapeHTML(date)}
+          </p>
+
+          <p>
+            الحالة:
+            <span class="status">
+              ${escapeHTML(statusNames[order.status] || order.status)}
+            </span>
+          </p>
+        </div>
+
+        <div class="products">
+          <strong>تفاصيل المنتجات:</strong>
+          ${itemsHTML || "لا توجد تفاصيل للمنتجات."}
+        </div>
+
+        ${
+          order.notes
+            ? `<p>ملاحظات الزبون: ${escapeHTML(order.notes)}</p>`
+            : ""
+        }
+
+        <p class="total">
+          المجموع: ${escapeHTML(order.total_amount)} ل.س
+        </p>
+
+        ${
+          !isFinal && nextStatus
+            ? `
+              <div class="actions">
+                <button
+                  class="next"
+                  data-order-id="${escapeHTML(order.id)}"
+                  data-new-status="${nextStatus}">
+                  ${escapeHTML(statusNames[nextStatus])}
+                </button>
+
+                <button
+                  class="cancel"
+                  data-order-id="${escapeHTML(order.id)}"
+                  data-new-status="cancelled">
+                  إلغاء الطلب
+                </button>
+              </div>
+            `
+            : ""
+        }
+
+      </div>
+    `;
+  }).join("");
+
+  ordersList.querySelectorAll("button[data-order-id]")
+    .forEach(button => {
+      button.addEventListener("click", function() {
+        updateStatus(
+          this.dataset.orderId,
+          this.dataset.newStatus,
+          this
+        );
+      });
+    });
 }
 
 async function updateStatus(orderId, newStatus, button) {
@@ -460,6 +587,13 @@ async function updateStatus(orderId, newStatus, button) {
   }
 }
 
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", function() {
+    currentTab = this.dataset.tab;
+    renderCurrentTab();
+  });
+});
+
 document.getElementById("refreshBtn").addEventListener(
   "click",
   loadOrders
@@ -470,4 +604,3 @@ initialize();
 
 </body>
 </html>
-
