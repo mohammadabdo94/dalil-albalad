@@ -709,17 +709,60 @@
     };
   }
 
-  // حذف ملف مرفوع إذا فشلت عملية حفظ المنتج
+  // التحقق من أن رابط الصورة يعود إلى ملف داخل مجلد متجرنا
+  function getOwnedImagePath(publicUrl) {
+    if (!publicUrl || !currentStore) return null;
+
+    try {
+      const url = new URL(publicUrl);
+      const expectedOrigin = new URL(SUPABASE_URL).origin;
+
+      if (url.origin !== expectedOrigin) return null;
+
+      const parts = url.pathname
+        .split("/")
+        .filter(Boolean)
+        .map(part => decodeURIComponent(part));
+
+      if (
+        parts.length !== 7 ||
+        parts[0] !== "storage" ||
+        parts[1] !== "v1" ||
+        parts[2] !== "object" ||
+        parts[3] !== "public" ||
+        parts[4] !== STORAGE_BUCKET ||
+        parts[5] !== currentStore.id ||
+        !parts[6]
+      ) {
+        return null;
+      }
+
+      return parts[5] + "/" + parts[6];
+
+    } catch {
+      return null;
+    }
+  }
+
+  // حذف ملف من Storage مع التأكد من أنه داخل مجلد متجرنا
   async function removeUploadedImage(filePath) {
-    if (!filePath) return;
+    if (!filePath || !currentStore) return false;
+
+    if (!filePath.startsWith(currentStore.id + "/")) {
+      console.error("تم منع محاولة حذف ملف خارج مجلد المتجر.");
+      return false;
+    }
 
     const { error } = await supabaseClient.storage
       .from(STORAGE_BUCKET)
       .remove([filePath]);
 
     if (error) {
-      console.error("تعذر تنظيف الصورة المرفوعة:", error.message);
+      console.error("تعذر حذف الصورة:", error.message);
+      return false;
     }
+
+    return true;
   }
 
   // إضافة منتج أو حفظ تعديل
@@ -794,13 +837,33 @@
 
       if (editingProductId) {
 
-        const { error } = await supabaseClient
+        const oldImagePath = getOwnedImagePath(editingImageUrl);
+
+        const { data: updatedRows, error } = await supabaseClient
           .from("products")
           .update(productData)
           .eq("id", editingProductId)
-          .eq("store_id", currentStore.id);
+          .eq("store_id", currentStore.id)
+          .select("id");
 
         if (error) throw error;
+
+        if (!updatedRows || updatedRows.length === 0) {
+          throw new Error("لم يتم تعديل المنتج. تحقق من صلاحيات المتجر.");
+        }
+
+        // حذف الصورة القديمة بعد نجاح تحديث المنتج فقط
+        if (
+          file &&
+          oldImagePath &&
+          oldImagePath !== uploadedPath
+        ) {
+          const removed = await removeUploadedImage(oldImagePath);
+
+          if (!removed) {
+            alert("تم تعديل المنتج بنجاح، لكن تعذر حذف الصورة القديمة من التخزين.");
+          }
+        }
 
         alert("تم تعديل المنتج بنجاح.");
 
@@ -823,7 +886,7 @@
       await loadProducts();
 
     } catch (error) {
-      // إزالة الصورة الجديدة إذا فشل حفظ المنتج في قاعدة البيانات
+      // حذف الصورة الجديدة إذا فشل حفظ المنتج في قاعدة البيانات
       if (uploadedPath) {
         await removeUploadedImage(uploadedPath);
       }
@@ -867,7 +930,7 @@
     }
   }
 
-  // حذف منتج
+  // حذف المنتج وصورته من Storage
   async function deleteProduct(product) {
     const confirmation = confirm(
       "هل أنت متأكد من حذف المنتج: " + product.name + "؟"
@@ -876,21 +939,41 @@
     if (!confirmation) return;
 
     try {
-      const { error } = await supabaseClient
+      // تحديد مسار الصورة قبل حذف سجل المنتج
+      const imagePath = getOwnedImagePath(product.image_url);
+
+      // حذف المنتج من قاعدة البيانات أولاً
+      const { data: deletedRows, error } = await supabaseClient
         .from("products")
         .delete()
         .eq("id", product.id)
-        .eq("store_id", currentStore.id);
+        .eq("store_id", currentStore.id)
+        .select("id");
 
       if (error) throw error;
 
-      alert("تم تنفيذ طلب حذف المنتج.");
+      if (!deletedRows || deletedRows.length === 0) {
+        throw new Error("لم يتم حذف المنتج. تحقق من صلاحيات المتجر.");
+      }
+
+      // حذف الصورة بعد نجاح حذف المنتج
+      let imageRemoved = true;
+
+      if (imagePath) {
+        imageRemoved = await removeUploadedImage(imagePath);
+      }
 
       if (editingProductId === product.id) {
         resetForm();
       }
 
       await loadProducts();
+
+      if (imageRemoved) {
+        alert("تم حذف المنتج وصورته بنجاح.");
+      } else {
+        alert("تم حذف المنتج، لكن تعذر حذف صورته من التخزين.");
+      }
 
     } catch (error) {
       alert("تعذر حذف المنتج: " + error.message);
