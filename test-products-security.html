@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختبار عزل قراءة المنتجات</title>
+<title>اختبار حماية حذف المنتجات - دليل البلد</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 body{font-family:Tahoma,Arial;background:#f4f5f7;padding:20px;color:#222}
@@ -15,8 +15,8 @@ button{background:#176b4d;color:white;border:0;padding:13px 20px;border-radius:8
 </head>
 <body>
 <div class="card">
-<h2>اختبار عزل قراءة المنتجات</h2>
-<p>اختبار قدرة التاجر على قراءة منتج تابع لمتجر آخر.</p>
+<h2>اختبار حماية حذف المنتجات</h2>
+<p>محاولة حذف منتج تابع لمتجر تاجر آخر.</p>
 <button id="testBtn">بدء الاختبار</button>
 <div id="result">بانتظار بدء الاختبار...</div>
 </div>
@@ -35,7 +35,7 @@ const button = document.getElementById("testBtn");
 
 button.addEventListener("click", async () => {
   button.disabled = true;
-  result.textContent = "جارٍ تنفيذ الاختبار...";
+  result.textContent = "جارٍ تنفيذ اختبار الحذف...";
 
   try {
     const {data: sessionData,error: sessionError} =
@@ -62,40 +62,42 @@ button.addEventListener("click", async () => {
     if(storeError) throw storeError;
 
     if(store.id === OTHER_STORE_ID)
-      throw new Error("حسابك مرتبط بالمتجر الذي نختبر عزله.");
+      throw new Error("هذا المنتج تابع لمتجرك، أوقفنا الاختبار.");
 
-    const {data: product,error: readError} =
+    // محاولة حذف المنتج الآخر دون تقييد الحذف بمتجر التاجر
+    const {data: deleted,error: deleteError} =
       await supabaseClient.from("products")
-      .select("id,name,store_id")
+      .delete()
       .eq("id",OTHER_PRODUCT_ID)
-      .maybeSingle();
+      .select("id");
 
-    if(readError) {
+    if(deleteError) {
       result.textContent =
-        "تعذر حسم الاختبار.\n" +
-        "رمز الخطأ: " + (readError.code || "غير متوفر") + "\n" +
-        "التفاصيل: " + readError.message;
+        "طلب الحذف أعاد خطأ.\n" +
+        "رمز الخطأ: " + (deleteError.code || "غير متوفر") + "\n" +
+        "التفاصيل: " + deleteError.message + "\n\n" +
+        "سنراجع وجود المنتج من قاعدة البيانات.";
       return;
     }
 
-    if(product) {
+    if(deleted && deleted.length > 0) {
       result.textContent =
-        "تحذير أمني!\n" +
-        "التاجر استطاع قراءة منتج المتجر الآخر.\n" +
-        "اسم المنتج: " + product.name + "\n" +
-        "معرّف المتجر: " + product.store_id;
+        "تحذير أمني خطير!\n" +
+        "قاعدة البيانات أعادت معرّف المنتج المحذوف.\n" +
+        "معرّف المنتج: " + deleted[0].id + "\n" +
+        "يبدو أن عملية الحذف نجحت.\n" +
+        "يجب مراجعة قاعدة البيانات فوراً.";
       return;
     }
 
     result.textContent =
-      "نتيجة الاختبار:\n" +
-      "تم تنفيذ طلب قراءة المنتج من حساب التاجر.\n" +
-      "لم تُرجع قاعدة البيانات المنتج التابع للمتجر الآخر.\n" +
-      "النتيجة: اجتاز اختبار عزل القراءة الأولي.";
+      "انتهت محاولة الحذف دون إرجاع منتج محذوف.\n" +
+      "هذا لا يكفي وحده لإثبات رفض الحذف.\n" +
+      "نحتاج الآن التحقق من وجود المنتج في SQL Editor.";
 
   } catch(error) {
     result.textContent =
-      "تعذر إكمال الاختبار:\n" + error.message;
+      "تعذر تنفيذ الاختبار:\n" + error.message;
   } finally {
     button.disabled = false;
   }
