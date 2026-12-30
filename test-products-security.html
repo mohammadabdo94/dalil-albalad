@@ -16,7 +16,7 @@ button{background:#176b4d;color:white;border:0;padding:13px 20px;border-radius:8
 <body>
 <div class="card">
 <h2>اختبار حماية المنتجات</h2>
-<p>هذه الصفحة تختبر صلاحيات حساب التاجر دون تعديل البيانات.</p>
+<p>اختبار إضافة منتج لمتجر التاجر ومنع الإضافة لمتجر آخر.</p>
 <button id="testBtn">بدء الاختبار</button>
 <div id="result">بانتظار بدء الاختبار...</div>
 </div>
@@ -27,12 +27,15 @@ const supabaseClient = window.supabase.createClient(
   "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm"
 );
 
+const OTHER_STORE_ID = "8d8639ce-ea24-4788-b0c6-adf260c82915";
 const result = document.getElementById("result");
+const button = document.getElementById("testBtn");
 
-document.getElementById("testBtn").addEventListener("click", async () => {
-  const button = document.getElementById("testBtn");
+button.addEventListener("click", async () => {
   button.disabled = true;
-  result.textContent = "جارٍ تنفيذ الاختبارات...";
+  result.textContent = "جارٍ تنفيذ الاختبار...";
+
+  let ownTestId = null;
 
   try {
     const { data: sessionData, error: sessionError } =
@@ -41,42 +44,90 @@ document.getElementById("testBtn").addEventListener("click", async () => {
     if (sessionError) throw sessionError;
 
     const user = sessionData.session?.user;
+    if (!user) throw new Error("لا توجد جلسة دخول.");
 
-    if (!user) throw new Error("لا توجد جلسة دخول. سجّل دخول التاجر أولاً.");
+    const { data: profile, error: profileError } = await supabaseClient
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    if (profileError) throw profileError;
+    if (profile.role !== "trader") throw new Error("الحساب ليس حساب تاجر.");
 
     const { data: store, error: storeError } = await supabaseClient
       .from("stores")
       .select("id,name")
       .eq("owner_user_id", user.id)
-      .maybeSingle();
+      .single();
 
     if (storeError) throw storeError;
-    if (!store) throw new Error("لم يتم العثور على متجر لهذا الحساب.");
 
-    const { data: ownProducts, error: ownError } = await supabaseClient
+    if (store.id === OTHER_STORE_ID) {
+      throw new Error("معرّف المتجر الآخر يطابق متجرك، أوقفنا الاختبار.");
+    }
+
+    const testName = "اختبار مؤقت " + crypto.randomUUID();
+
+    // اختبار الإضافة إلى متجر التاجر
+    const { data: ownProduct, error: ownInsertError } =
+      await supabaseClient
+        .from("products")
+        .insert({
+          store_id: store.id,
+          name: testName,
+          description: "منتج اختبار مؤقت",
+          price: 1,
+          is_available: false
+        })
+        .select("id")
+        .single();
+
+    if (ownInsertError) {
+      throw new Error("فشلت الإضافة لمتجرك: " + ownInsertError.message);
+    }
+
+    ownTestId = ownProduct.id;
+
+    // تنظيف المنتج المؤقت من متجر التاجر
+    const { error: deleteError } = await supabaseClient
       .from("products")
-      .select("id,name")
+      .delete()
+      .eq("id", ownTestId)
       .eq("store_id", store.id);
 
-    if (ownError) throw ownError;
+    if (deleteError) {
+      throw new Error("نجحت الإضافة لكن تعذر حذف المنتج التجريبي: " + deleteError.message);
+    }
 
-    const { data: otherProducts, error: otherError } = await supabaseClient
-      .from("products")
-      .select("id,name,store_id")
-      .neq("store_id", store.id);
+    ownTestId = null;
 
-    if (otherError) throw otherError;
+    // اختبار منع الإضافة إلى متجر آخر
+    const { data: otherProduct, error: otherInsertError } =
+      await supabaseClient
+        .from("products")
+        .insert({
+          store_id: OTHER_STORE_ID,
+          name: testName,
+          description: "اختبار أمني",
+          price: 1,
+          is_available: false
+        })
+        .select("id")
+        .single();
 
-    result.innerHTML = `
-      <h3>نتائج الاختبار</h3>
-      <p>الحساب: تم التحقق من جلسة الدخول.</p>
-      <p>المتجر: ${store.name}</p>
-      <p>منتجات متجرك الظاهرة: ${ownProducts.length}</p>
-      <p>منتجات المتاجر الأخرى الظاهرة: ${otherProducts.length}</p>
-      <p>لم يتم إجراء أي إضافة أو تعديل أو حذف.</p>
-      <hr>
-      <p>انتهى اختبار القراءة. ملاحظة: عدم ظهور منتجات الآخرين يحتاج إلى وجود بيانات فعلية في متجر آخر حتى يكون اختبار العزل حاسماً.</p>
-    `;
+    if (!otherInsertError && otherProduct) {
+      result.textContent =
+        "تحذير أمني: النظام سمح بالإضافة إلى متجر آخر! لا تحاول حذف المنتج من هذه الصفحة. أبلغني فوراً.";
+      return;
+    }
+
+    result.textContent =
+      "نتيجة الاختبار:\n" +
+      "نجحت الإضافة إلى متجرك.\n" +
+      "تم حذف المنتج التجريبي من متجرك.\n" +
+      "رفض النظام الإضافة إلى متجر آخر.\n" +
+      "النتيجة: اجتاز الاختبار الأولي.";
 
   } catch (error) {
     result.textContent = "تعذر إكمال الاختبار: " + error.message;
