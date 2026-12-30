@@ -1,1 +1,473 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة الطلبات - دليل البلد</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Tahoma, Arial, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+    }
+
+    header {
+      background: #252525;
+      color: white;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    header h2 {
+      margin: 0;
+      color: #d6aa35;
+      font-size: 21px;
+    }
+
+    button, .back {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 15px;
+      cursor: pointer;
+      font-size: 14px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .back {
+      background: #555;
+      color: white;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 22px auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 13px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px #0000000c;
+    }
+
+    .order {
+      border-right: 5px solid #b8860b;
+    }
+
+    .order h3 {
+      margin-top: 0;
+      color: #9a720c;
+    }
+
+    .info {
+      line-height: 1.9;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: #fff3cd;
+      color: #805d00;
+      font-weight: bold;
+    }
+
+    .products {
+      background: #f7f7f7;
+      padding: 12px;
+      border-radius: 8px;
+      line-height: 1.9;
+      margin: 12px 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 15px;
+    }
+
+    .next {
+      background: #218838;
+      color: white;
+    }
+
+    .cancel {
+      background: #b83232;
+      color: white;
+    }
+
+    .refresh {
+      background: #252525;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    #message {
+      text-align: center;
+      padding: 22px;
+      line-height: 1.8;
+    }
+
+    .error { color: #c62828; }
+    .empty { color: #777; }
+
+    .total {
+      font-size: 18px;
+      font-weight: bold;
+      color: #9a720c;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>دليل البلد | إدارة الطلبات</h2>
+  <a class="back" href="trader-dashboard.html">العودة للوحة التاجر</a>
+</header>
+
+<main>
+
+  <div class="card">
+    <h3 id="storeName">طلبات متجري</h3>
+    <p>هنا تظهر الطلبات الواردة إلى متجرك فقط.</p>
+    <button class="refresh" id="refreshBtn">تحديث الطلبات</button>
+  </div>
+
+  <div id="message">جارٍ تحميل الطلبات...</div>
+  <div id="ordersList"></div>
+
+</main>
+
+<script>
+const SUPABASE_URL =
+  "https://gidmqmcgnebkoajfjbhv.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+const message = document.getElementById("message");
+const ordersList = document.getElementById("ordersList");
+
+let currentStoreId = null;
+
+const statusNames = {
+  pending: "طلب جديد",
+  accepted: "مقبول",
+  preparing: "قيد التجهيز",
+  out_for_delivery: "خرج للتوصيل",
+  completed: "مكتمل",
+  cancelled: "ملغي"
+};
+
+const nextStatuses = {
+  pending: "accepted",
+  accepted: "preparing",
+  preparing: "out_for_delivery",
+  out_for_delivery: "completed"
+};
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function(char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
+  });
+}
+
+function showMessage(text, isError = false) {
+  message.hidden = false;
+  message.className = isError ? "error" : "";
+  message.textContent = text;
+}
+
+async function initialize() {
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const session = sessionData.session;
+
+    if (!session) {
+      window.location.href = "trader-login.html";
+      return;
+    }
+
+    const user = session.user;
+
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("role, must_change_password")
+        .eq("id", user.id)
+        .single();
+
+    if (profileError) throw profileError;
+
+    if (!profile || profile.role !== "trader") {
+      await supabaseClient.auth.signOut();
+      window.location.href = "trader-login.html";
+      return;
+    }
+
+    if (profile.must_change_password) {
+      window.location.href = "trader-change-password.html";
+      return;
+    }
+
+    const { data: store, error: storeError } =
+      await supabaseClient
+        .from("stores")
+        .select("id, name")
+        .eq("owner_user_id", user.id)
+        .maybeSingle();
+
+    if (storeError) throw storeError;
+
+    if (!store) {
+      throw new Error("لم يتم العثور على متجر مرتبط بحسابك.");
+    }
+
+    currentStoreId = store.id;
+
+    document.getElementById("storeName").textContent =
+      "طلبات متجر: " + store.name;
+
+    await loadOrders();
+
+  } catch (error) {
+    showMessage("تعذر تحميل الصفحة: " + error.message, true);
+  }
+}
+
+async function loadOrders() {
+  try {
+    showMessage("جارٍ تحميل الطلبات...");
+    ordersList.innerHTML = "";
+
+    const { data: orders, error } = await supabaseClient
+      .from("orders")
+      .select(`
+        id,
+        customer_name,
+        customer_phone,
+        delivery_address,
+        payment_method,
+        status,
+        total_amount,
+        notes,
+        created_at,
+        order_items (
+          id,
+          product_name,
+          quantity,
+          unit_price
+        )
+      `)
+      .eq("store_id", currentStoreId)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    message.hidden = true;
+
+    if (!orders || orders.length === 0) {
+      showMessage("لا توجد طلبات في متجرك حالياً.");
+      message.className = "empty";
+      return;
+    }
+
+    ordersList.innerHTML = orders.map(order => {
+      const items = order.order_items || [];
+
+      const itemsHTML = items.map(item => `
+        <div>
+          ${escapeHTML(item.product_name)}
+          — الكمية: ${escapeHTML(item.quantity)}
+          × السعر: ${escapeHTML(item.unit_price)}
+        </div>
+      `).join("");
+
+      const nextStatus = nextStatuses[order.status];
+      const isFinal =
+        order.status === "completed" ||
+        order.status === "cancelled";
+
+      const paymentName =
+        order.payment_method === "cash"
+          ? "نقداً عند الاستلام"
+          : order.payment_method === "electronic"
+            ? "إلكتروني"
+            : order.payment_method;
+
+      const date = new Date(order.created_at)
+        .toLocaleString("ar-SY");
+
+      return `
+        <div class="card order">
+
+          <h3>طلب رقم: ${escapeHTML(order.id.slice(0, 8))}</h3>
+
+          <div class="info">
+            <p>
+              الزبون:
+              <strong>${escapeHTML(order.customer_name)}</strong>
+            </p>
+
+            <p>
+              الهاتف:
+              <strong>${escapeHTML(order.customer_phone)}</strong>
+            </p>
+
+            <p>
+              العنوان:
+              <strong>${escapeHTML(order.delivery_address)}</strong>
+            </p>
+
+            <p>
+              طريقة الدفع:
+              <strong>${escapeHTML(paymentName)}</strong>
+            </p>
+
+            <p>
+              تاريخ الطلب:
+              ${escapeHTML(date)}
+            </p>
+
+            <p>
+              الحالة:
+              <span class="status">
+                ${escapeHTML(statusNames[order.status] || order.status)}
+              </span>
+            </p>
+          </div>
+
+          <div class="products">
+            <strong>تفاصيل المنتجات:</strong>
+            ${itemsHTML || "لا توجد تفاصيل للمنتجات."}
+          </div>
+
+          ${
+            order.notes
+              ? `<p>ملاحظات الزبون: ${escapeHTML(order.notes)}</p>`
+              : ""
+          }
+
+          <p class="total">
+            المجموع: ${escapeHTML(order.total_amount)} ل.س
+          </p>
+
+          ${
+            !isFinal && nextStatus
+              ? `
+                <div class="actions">
+                  <button
+                    class="next"
+                    data-order-id="${escapeHTML(order.id)}"
+                    data-new-status="${nextStatus}">
+                    ${escapeHTML(statusNames[nextStatus])}
+                  </button>
+
+                  <button
+                    class="cancel"
+                    data-order-id="${escapeHTML(order.id)}"
+                    data-new-status="cancelled">
+                    إلغاء الطلب
+                  </button>
+                </div>
+              `
+              : ""
+          }
+
+        </div>
+      `;
+    }).join("");
+
+    ordersList.querySelectorAll("button[data-order-id]")
+      .forEach(button => {
+        button.addEventListener("click", function() {
+          updateStatus(
+            this.dataset.orderId,
+            this.dataset.newStatus,
+            this
+          );
+        });
+      });
+
+  } catch (error) {
+    showMessage("تعذر تحميل الطلبات: " + error.message, true);
+  }
+}
+
+async function updateStatus(orderId, newStatus, button) {
+  const statusName = statusNames[newStatus];
+
+  if (!confirm("هل تريد تغيير حالة الطلب إلى: " + statusName + "؟")) {
+    return;
+  }
+
+  try {
+    button.disabled = true;
+
+    const { error } = await supabaseClient.rpc(
+      "update_order_status",
+      {
+        p_order_id: orderId,
+        p_new_status: newStatus
+      }
+    );
+
+    if (error) throw error;
+
+    alert("تم تحديث حالة الطلب بنجاح.");
+
+    await loadOrders();
+
+  } catch (error) {
+    button.disabled = false;
+    alert("تعذر تحديث حالة الطلب: " + error.message);
+  }
+}
+
+document.getElementById("refreshBtn").addEventListener(
+  "click",
+  loadOrders
+);
+
+initialize();
+</script>
+
+</body>
+</html>
+
