@@ -4,118 +4,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اختبار عزل الطلبات - دليل البلد</title>
+<title>اختبار حماية الطلبات - دليل البلد</title>
 <style>
 body{font-family:Arial;background:#f3f5f8;padding:18px;color:#18243b}
 .card{background:white;padding:18px;border-radius:12px;margin:15px 0}
-button{background:#b8913e;color:white;border:0;padding:13px;border-radius:8px;width:100%;font-size:16px}
-#result{line-height:2;overflow-wrap:anywhere}
+button{background:#b8913e;color:white;border:0;padding:14px;border-radius:8px;width:100%;font-size:17px}
+button:disabled{opacity:.5}
+#result{line-height:2;overflow-wrap:anywhere;margin-top:15px}
 </style>
 </head>
 <body>
+
 <div class="card">
 <h2>اختبار حماية الطلبات</h2>
-<p>هذا الاختبار يفحص الطلبات التي تسمح قاعدة البيانات للتاجر بقراءتها.</p>
-<button id="testBtn">بدء الاختبار</button>
-<div id="result">بانتظار بدء الاختبار...</div>
+<p>فحص صلاحيات قراءة الطلبات بين التجار.</p>
+
+<button id="testBtn" type="button" onclick="runTest()">
+بدء الاختبار
+</button>
+
+<div id="result">الصفحة جاهزة للاختبار.</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const supabase = window.supabase.createClient(
-  "https://gidmqmcgnebkoajfjbhv.supabase.co",
-  "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm"
-);
+const SUPABASE_URL =
+"https://gidmqmcgnebkoajfjbhv.supabase.co";
 
-const STORE_ONE = "7859cc44-2bd9-4c48-9089-872350af871d";
-const STORE_TWO = "8d8639ce-ea24-4788-b0c6-adf260c82915";
+const SUPABASE_KEY =
+"sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
-const result = document.getElementById("result");
-const button = document.getElementById("testBtn");
+const STORE_ONE =
+"7859cc44-2bd9-4c48-9089-872350af871d";
 
-button.addEventListener("click", async () => {
-  button.disabled = true;
-  result.textContent = "جارٍ تنفيذ الاختبار...";
+const STORE_TWO =
+"8d8639ce-ea24-4788-b0c6-adf260c82915";
 
-  try {
-    const {data: sessionData, error: sessionError} =
-      await supabase.auth.getSession();
+function showResult(text,color="#18243b"){
+  document.getElementById("result").textContent=text;
+  document.getElementById("result").style.color=color;
+}
 
-    if (sessionError) throw sessionError;
+window.runTest = async function(){
 
-    if (!sessionData.session) {
-      throw new Error("لا توجد جلسة دخول. سجل دخول التاجر أولاً.");
+  const button=document.getElementById("testBtn");
+
+  button.disabled=true;
+  showResult("بدأ الاختبار...");
+
+  try{
+
+    if(!window.supabase){
+      throw new Error(
+        "مكتبة Supabase لم يتم تحميلها. تحقق من اتصال الإنترنت."
+      );
     }
 
-    const user = sessionData.session.user;
+    const client=window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-    const {data: profile, error: profileError} =
-      await supabase
+    showResult("جارٍ التحقق من جلسة التاجر...");
+
+    const {data:sessionData,error:sessionError} =
+      await client.auth.getSession();
+
+    if(sessionError) throw sessionError;
+
+    if(!sessionData.session){
+      throw new Error(
+        "لا توجد جلسة دخول. سجل دخول التاجر الثاني أولاً."
+      );
+    }
+
+    const user=sessionData.session.user;
+
+    const {data:profile,error:profileError} =
+      await client
         .from("profiles")
         .select("username,role")
-        .eq("id", user.id)
+        .eq("id",user.id)
         .single();
 
-    if (profileError) throw profileError;
+    if(profileError) throw profileError;
 
-    if (profile.role !== "trader" || profile.username !== "trader_test2") {
-      throw new Error("يجب تنفيذ الاختبار بحساب trader_test2.");
+    if(profile.role!=="trader" ||
+       profile.username!=="trader_test2"){
+      throw new Error(
+        "الحساب الحالي ليس trader_test2."
+      );
     }
 
-    const {data: stores, error: storesError} =
-      await supabase
+    showResult("تم التحقق من الحساب. جارٍ فحص المتجر...");
+
+    const {data:stores,error:storesError} =
+      await client
         .from("stores")
         .select("id,name")
-        .eq("owner_user_id", user.id);
+        .eq("owner_user_id",user.id);
 
-    if (storesError) throw storesError;
+    if(storesError) throw storesError;
 
-    if (!stores || stores.length !== 1 || stores[0].id !== STORE_TWO) {
-      throw new Error("تعذر التأكد من متجر التاجر الثاني.");
+    if(!stores || stores.length!==1 ||
+       stores[0].id!==STORE_TWO){
+      throw new Error(
+        "لم يتم التأكد من ارتباط الحساب بمتجر الاختبار الثاني."
+      );
     }
 
-    // استعلام دون تحديد store_id لاختبار حماية RLS نفسها
-    const {data: orders, error: ordersError} =
-      await supabase
+    showResult("جارٍ اختبار حماية قاعدة البيانات...");
+
+    const {data:orders,error:ordersError} =
+      await client
         .from("orders")
         .select("id,store_id,status");
 
-    if (ordersError) throw ordersError;
+    if(ordersError) throw ordersError;
 
-    const visibleOrders = orders || [];
-    const leakedOrders = visibleOrders.filter(
-      order => order.store_id === STORE_ONE
+    const visibleOrders=orders||[];
+
+    const foreignOrders=visibleOrders.filter(
+      order=>order.store_id!==STORE_TWO
     );
 
-    const otherStoreOrders = visibleOrders.filter(
-      order => order.store_id !== STORE_TWO
-    );
+    if(foreignOrders.length>0){
 
-    if (leakedOrders.length > 0 || otherStoreOrders.length > 0) {
-      result.innerHTML =
-        "<h3 style='color:#b83d3d'>فشل اختبار العزل</h3>" +
-        "ظهرت طلبات لا تخص متجر التاجر الثاني." +
-        "<pre>" + JSON.stringify(otherStoreOrders, null, 2) + "</pre>";
+      showResult(
+        "فشل اختبار العزل! ظهرت طلبات لا تخص متجر التاجر الثاني. عددها: "+
+        foreignOrders.length,
+        "#b83d3d"
+      );
+
       return;
     }
 
-    result.innerHTML =
-      "<h3 style='color:#16834b'>نجح اختبار العزل</h3>" +
-      "الحساب: trader_test2<br>" +
-      "المتجر: متجر الاختبار الثاني<br>" +
-      "عدد الطلبات التي سمحت قاعدة البيانات بقراءتها: " +
-      visibleOrders.length + "<br>" +
-      "طلبات المتجر الأول التي ظهرت: 0<br>" +
-      "<strong>لم يتم تعديل أو حذف أي بيانات.</strong>";
+    showResult(
+      "نجح اختبار العزل!\n"+
+      "الحساب: trader_test2\n"+
+      "المتجر: متجر الاختبار الثاني\n"+
+      "الطلبات التي ظهرت: "+visibleOrders.length+"\n"+
+      "طلبات المتاجر الأخرى: 0\n"+
+      "لم يتم تعديل أو حذف أي بيانات.",
+      "#16834b"
+    );
 
-  } catch (error) {
-    result.innerHTML =
-      "<strong style='color:#b83d3d'>تعذر الاختبار:</strong><br>" +
-      error.message;
-  } finally {
-    button.disabled = false;
+  }catch(error){
+
+    showResult(
+      "تعذر إكمال الاختبار:\n"+error.message,
+      "#b83d3d"
+    );
+
+  }finally{
+
+    button.disabled=false;
+
   }
-});
+};
 </script>
+
 </body>
 </html>
