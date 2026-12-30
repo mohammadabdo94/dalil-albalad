@@ -9,9 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -46,10 +44,12 @@
       font-family: inherit;
     }
 
-    .back-btn {
-      background: #555;
-      color: white;
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
+
+    .back-btn { background: #555; color: white; }
 
     main {
       max-width: 850px;
@@ -73,9 +73,7 @@
     }
 
     .form-card h3,
-    .products-heading {
-      margin-top: 0;
-    }
+    .products-heading { margin-top: 0; }
 
     label {
       display: block;
@@ -106,6 +104,18 @@
       border-color: #b8860b;
     }
 
+    input[type="file"] {
+      padding: 10px;
+      background: #fafafa;
+    }
+
+    .hint {
+      color: #777;
+      font-size: 12px;
+      line-height: 1.7;
+      margin: 6px 0;
+    }
+
     .save-btn {
       background: #b8860b;
       color: white;
@@ -121,9 +131,7 @@
       margin-top: 9px;
     }
 
-    .products-heading {
-      margin-bottom: 15px;
-    }
+    .products-heading { margin-bottom: 15px; }
 
     .product-card {
       display: flex;
@@ -182,20 +190,9 @@
       margin-top: 10px;
     }
 
-    .edit-btn {
-      background: #2876a5;
-      color: white;
-    }
-
-    .toggle-btn {
-      background: #555;
-      color: white;
-    }
-
-    .delete-btn {
-      background: #b83232;
-      color: white;
-    }
+    .edit-btn { background: #2876a5; color: white; }
+    .toggle-btn { background: #555; color: white; }
+    .delete-btn { background: #b83232; color: white; }
 
     #message {
       background: white;
@@ -206,9 +203,7 @@
       line-height: 1.8;
     }
 
-    .error {
-      color: #c62828;
-    }
+    .error { color: #c62828; }
 
     .empty {
       text-align: center;
@@ -218,14 +213,12 @@
       border-radius: 10px;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     .preview {
       display: block;
-      width: 100px;
-      height: 100px;
+      width: 110px;
+      height: 110px;
       object-fit: cover;
       margin-top: 10px;
       border-radius: 8px;
@@ -238,9 +231,7 @@
         height: 85px;
       }
 
-      header h2 {
-        font-size: 16px;
-      }
+      header h2 { font-size: 16px; }
     }
   </style>
 </head>
@@ -291,11 +282,16 @@
           step="0.01"
           placeholder="أدخل السعر">
 
-        <label for="productImage">رابط صورة المنتج</label>
+        <label for="productImage">صورة المنتج</label>
         <input
-          type="url"
+          type="file"
           id="productImage"
-          placeholder="https://example.com/image.jpg">
+          accept="image/jpeg,image/png,image/webp,image/gif">
+
+        <p class="hint">
+          اختر صورة من هاتفك. الحد الأقصى 5 ميغابايت.
+          عند التعديل، اترك الحقل فارغاً للاحتفاظ بالصورة الحالية.
+        </p>
 
         <img id="imagePreview" class="preview hidden" alt="معاينة صورة المنتج">
 
@@ -315,9 +311,7 @@
 
     <h3 class="products-heading">منتجات متجري</h3>
 
-    <div id="productsList">
-      جارٍ تحميل المنتجات...
-    </div>
+    <div id="productsList">جارٍ تحميل المنتجات...</div>
 
   </div>
 
@@ -330,6 +324,9 @@
 
   const SUPABASE_PUBLISHABLE_KEY =
     "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+
+  const STORAGE_BUCKET = "product-images";
+  const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
   const supabaseClient = window.supabase.createClient(
     SUPABASE_URL,
@@ -355,8 +352,10 @@
   let currentUser = null;
   let currentStore = null;
   let editingProductId = null;
+  let editingImageUrl = null;
+  let selectedImageFile = null;
+  let previewObjectUrl = null;
 
-  // رسائل الصفحة
   function showMessage(text, isError = false) {
     message.textContent = text;
     message.className = isError ? "error" : "";
@@ -378,17 +377,57 @@
     }
   }
 
-  // معاينة الصورة
-  productImage.addEventListener("input", function() {
-    const url = productImage.value.trim();
-
-    if (url && isValidImageUrl(url)) {
-      imagePreview.src = url;
-      imagePreview.classList.remove("hidden");
-    } else {
-      imagePreview.removeAttribute("src");
-      imagePreview.classList.add("hidden");
+  function clearPreviewObjectUrl() {
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = null;
     }
+  }
+
+  // اختيار صورة ومعاينتها
+  productImage.addEventListener("change", function() {
+    const file = productImage.files[0] || null;
+    selectedImageFile = file;
+
+    clearPreviewObjectUrl();
+
+    if (!file) {
+      if (editingImageUrl && isValidImageUrl(editingImageUrl)) {
+        imagePreview.src = editingImageUrl;
+        imagePreview.classList.remove("hidden");
+      } else {
+        imagePreview.removeAttribute("src");
+        imagePreview.classList.add("hidden");
+      }
+      return;
+    }
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      alert("نوع الصورة غير مدعوم. اختر JPG أو PNG أو WEBP أو GIF.");
+      productImage.value = "";
+      selectedImageFile = null;
+      imagePreview.classList.add("hidden");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      alert("حجم الصورة أكبر من 5 ميغابايت. اختر صورة أصغر.");
+      productImage.value = "";
+      selectedImageFile = null;
+      imagePreview.classList.add("hidden");
+      return;
+    }
+
+    previewObjectUrl = URL.createObjectURL(file);
+    imagePreview.src = previewObjectUrl;
+    imagePreview.classList.remove("hidden");
   });
 
   // العودة للوحة التاجر
@@ -403,6 +442,10 @@
 
   function resetForm() {
     editingProductId = null;
+    editingImageUrl = null;
+    selectedImageFile = null;
+
+    clearPreviewObjectUrl();
     productForm.reset();
 
     formTitle.textContent = "إضافة منتج جديد";
@@ -450,7 +493,6 @@
         return;
       }
 
-      // جلب متجر التاجر من قاعدة البيانات
       const { data: store, error: storeError } =
         await supabaseClient
           .from("stores")
@@ -517,7 +559,7 @@
     }
   }
 
-  // إنشاء بطاقة المنتج بطريقة آمنة
+  // إنشاء بطاقة المنتج
   function createProductCard(product) {
     const card = document.createElement("div");
     card.className = "product-card";
@@ -597,11 +639,15 @@
   // بدء تعديل منتج
   function startEditing(product) {
     editingProductId = product.id;
+    editingImageUrl = product.image_url || null;
+    selectedImageFile = null;
+
+    clearPreviewObjectUrl();
 
     productName.value = product.name || "";
     productDescription.value = product.description || "";
     productPrice.value = product.price;
-    productImage.value = product.image_url || "";
+    productImage.value = "";
 
     if (product.image_url && isValidImageUrl(product.image_url)) {
       imagePreview.src = product.image_url;
@@ -620,6 +666,62 @@
     });
   }
 
+  // رفع الصورة إلى Storage داخل مجلد متجر التاجر
+  async function uploadProductImage(file) {
+    if (!currentStore || !currentStore.id) {
+      throw new Error("لم يتم تحديد متجر التاجر.");
+    }
+
+    const safeName = file.name
+      .replace(/[^a-zA-Z0-9._-]/g, "_")
+      .slice(-80);
+
+    const uniqueName =
+      Date.now() + "_" +
+      Math.random().toString(36).slice(2, 10) +
+      "_" + safeName;
+
+    const filePath = currentStore.id + "/" + uniqueName;
+
+    const { error: uploadError } =
+      await supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+    if (uploadError) throw uploadError;
+
+    const { data } =
+      supabaseClient.storage
+        .from(STORAGE_BUCKET)
+        .getPublicUrl(filePath);
+
+    if (!data || !data.publicUrl) {
+      throw new Error("تعذر الحصول على رابط الصورة بعد رفعها.");
+    }
+
+    return {
+      url: data.publicUrl,
+      path: filePath
+    };
+  }
+
+  // حذف ملف مرفوع إذا فشلت عملية حفظ المنتج
+  async function removeUploadedImage(filePath) {
+    if (!filePath) return;
+
+    const { error } = await supabaseClient.storage
+      .from(STORAGE_BUCKET)
+      .remove([filePath]);
+
+    if (error) {
+      console.error("تعذر تنظيف الصورة المرفوعة:", error.message);
+    }
+  }
+
   // إضافة منتج أو حفظ تعديل
   productForm.addEventListener("submit", async function(event) {
     event.preventDefault();
@@ -629,7 +731,7 @@
     const name = productName.value.trim();
     const description = productDescription.value.trim();
     const price = Number(productPrice.value);
-    const imageUrl = productImage.value.trim();
+    const file = selectedImageFile;
 
     if (!name) {
       alert("يرجى إدخال اسم المنتج.");
@@ -645,25 +747,53 @@
       return;
     }
 
-    if (!isValidImageUrl(imageUrl)) {
-      alert("رابط الصورة غير صحيح. يجب أن يبدأ بـ http أو https.");
-      return;
+    if (file) {
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/gif"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        alert("نوع الصورة غير مدعوم.");
+        return;
+      }
+
+      if (file.size > MAX_IMAGE_SIZE) {
+        alert("حجم الصورة أكبر من 5 ميغابايت.");
+        return;
+      }
     }
 
-    const productData = {
-      name: name,
-      description: description || null,
-      price: price,
-      image_url: imageUrl || null
-    };
-
     saveBtn.disabled = true;
-    saveBtn.textContent = "جارٍ الحفظ...";
+    cancelBtn.disabled = true;
+    saveBtn.textContent = file
+      ? "جارٍ رفع الصورة والحفظ..."
+      : "جارٍ الحفظ...";
+
+    let uploadedPath = null;
 
     try {
+      // الاحتفاظ بالصورة القديمة إذا لم يختر التاجر صورة جديدة
+      let imageUrl = editingImageUrl;
+
+      // رفع الصورة الجديدة عند اختيارها
+      if (file) {
+        const uploaded = await uploadProductImage(file);
+        imageUrl = uploaded.url;
+        uploadedPath = uploaded.path;
+      }
+
+      const productData = {
+        name: name,
+        description: description || null,
+        price: price,
+        image_url: imageUrl || null
+      };
+
       if (editingProductId) {
 
-        // تعديل منتج داخل متجر التاجر فقط
         const { error } = await supabaseClient
           .from("products")
           .update(productData)
@@ -676,7 +806,6 @@
 
       } else {
 
-        // إضافة المنتج إلى متجر التاجر الحالي
         const { error } = await supabaseClient
           .from("products")
           .insert({
@@ -694,10 +823,16 @@
       await loadProducts();
 
     } catch (error) {
+      // إزالة الصورة الجديدة إذا فشل حفظ المنتج في قاعدة البيانات
+      if (uploadedPath) {
+        await removeUploadedImage(uploadedPath);
+      }
+
       alert("تعذر حفظ المنتج: " + error.message);
 
     } finally {
       saveBtn.disabled = false;
+      cancelBtn.disabled = false;
       saveBtn.textContent = editingProductId
         ? "حفظ التعديلات"
         : "إضافة المنتج";
