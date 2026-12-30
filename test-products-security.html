@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار حماية المنتجات - دليل البلد</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Tahoma,Arial;background:#f4f5f7;padding:20px;color:#222}
+.card{background:white;padding:20px;border-radius:12px;max-width:600px;margin:30px auto}
+button{background:#176b4d;color:white;border:0;padding:13px 20px;border-radius:8px;font-size:16px}
+#result{line-height:2;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>اختبار حماية المنتجات</h2>
+<p>هذه الصفحة تختبر صلاحيات حساب التاجر دون تعديل البيانات.</p>
+<button id="testBtn">بدء الاختبار</button>
+<div id="result">بانتظار بدء الاختبار...</div>
+</div>
+
+<script>
+const supabaseClient = window.supabase.createClient(
+  "https://gidmqmcgnebkoajfjbhv.supabase.co",
+  "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm"
+);
+
+const result = document.getElementById("result");
+
+document.getElementById("testBtn").addEventListener("click", async () => {
+  const button = document.getElementById("testBtn");
+  button.disabled = true;
+  result.textContent = "جارٍ تنفيذ الاختبارات...";
+
+  try {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    const user = sessionData.session?.user;
+
+    if (!user) throw new Error("لا توجد جلسة دخول. سجّل دخول التاجر أولاً.");
+
+    const { data: store, error: storeError } = await supabaseClient
+      .from("stores")
+      .select("id,name")
+      .eq("owner_user_id", user.id)
+      .maybeSingle();
+
+    if (storeError) throw storeError;
+    if (!store) throw new Error("لم يتم العثور على متجر لهذا الحساب.");
+
+    const { data: ownProducts, error: ownError } = await supabaseClient
+      .from("products")
+      .select("id,name")
+      .eq("store_id", store.id);
+
+    if (ownError) throw ownError;
+
+    const { data: otherProducts, error: otherError } = await supabaseClient
+      .from("products")
+      .select("id,name,store_id")
+      .neq("store_id", store.id);
+
+    if (otherError) throw otherError;
+
+    result.innerHTML = `
+      <h3>نتائج الاختبار</h3>
+      <p>الحساب: تم التحقق من جلسة الدخول.</p>
+      <p>المتجر: ${store.name}</p>
+      <p>منتجات متجرك الظاهرة: ${ownProducts.length}</p>
+      <p>منتجات المتاجر الأخرى الظاهرة: ${otherProducts.length}</p>
+      <p>لم يتم إجراء أي إضافة أو تعديل أو حذف.</p>
+      <hr>
+      <p>انتهى اختبار القراءة. ملاحظة: عدم ظهور منتجات الآخرين يحتاج إلى وجود بيانات فعلية في متجر آخر حتى يكون اختبار العزل حاسماً.</p>
+    `;
+
+  } catch (error) {
+    result.textContent = "تعذر إكمال الاختبار: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
