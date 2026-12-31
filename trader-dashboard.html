@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>لوحة التاجر - دليل البلد</title>
-
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -29,10 +27,7 @@
       gap: 12px;
     }
 
-    header h2 {
-      margin: 0;
-      color: #d6aa35;
-    }
+    header h2 { margin: 0; color: #d6aa35; }
 
     button {
       border: 0;
@@ -42,10 +37,7 @@
       font-size: 15px;
     }
 
-    .logout {
-      background: #a83232;
-      color: white;
-    }
+    .logout { background: #a83232; color: white; }
 
     main {
       max-width: 850px;
@@ -62,22 +54,16 @@
     }
 
     h3 { margin-top: 0; }
-
     .gold { color: #b8860b; }
 
-    .section-card {
-      border-right: 5px solid #b8860b;
-    }
+    .section-card { border-right: 5px solid #b8860b; }
 
     .section-card p {
       color: #666;
       line-height: 1.7;
     }
 
-    .status {
-      color: #218838;
-      font-weight: bold;
-    }
+    .status { color: #218838; font-weight: bold; }
 
     #message {
       text-align: center;
@@ -96,8 +82,51 @@
       max-width: 250px;
     }
 
-    .action-button:active {
-      opacity: .8;
+    .field { margin: 14px 0; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: bold;
+    }
+
+    .field input, .field select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+    }
+
+    .offer-item {
+      border: 1px solid #eee;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      background: #fffdf7;
+    }
+
+    .offer-item p { margin: 7px 0; }
+
+    .offer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .small-btn { font-size: 13px; padding: 9px 13px; }
+    .toggle-btn { background: #555; color: white; }
+    .delete-btn { background: #a83232; color: white; }
+
+    .success-text { color: #218838; font-weight: bold; }
+    .muted { color: #777; font-size: 14px; }
+
+    .offer-message {
+      margin-top: 12px;
+      line-height: 1.7;
+      font-size: 14px;
     }
   </style>
 </head>
@@ -133,7 +162,6 @@
     <div class="section-card">
       <h3>إدارة المنتجات</h3>
       <p>إضافة المنتجات وتعديل الأسعار والصور والتحكم بتوفر المنتجات في متجرك.</p>
-
       <button class="action-button" id="productsBtn">
         إدارة منتجات متجري
       </button>
@@ -142,14 +170,46 @@
     <div class="section-card">
       <h3>إدارة الطلبات</h3>
       <p>متابعة الطلبات الجديدة والطلبات السابقة وحالاتها.</p>
-
       <button class="action-button" id="ordersBtn">
         إدارة طلباتي
       </button>
     </div>
 
-  </div>
+    <div class="section-card">
+      <h3>إدارة العروض اليومية 🎁</h3>
+      <p>أنشئ عروضاً على منتجات متجرك وحدد السعر ومدة العرض.</p>
 
+      <div class="field">
+        <label for="offerProduct">اختر المنتج</label>
+        <select id="offerProduct">
+          <option value="">جارٍ تحميل المنتجات...</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="offerPrice">سعر العرض</label>
+        <input id="offerPrice" type="number" min="0.01" step="0.01"
+          placeholder="أدخل سعر العرض">
+      </div>
+
+      <div class="field">
+        <label for="offerEnd">ينتهي العرض بتاريخ ووقت</label>
+        <input id="offerEnd" type="datetime-local">
+      </div>
+
+      <button class="action-button" id="addOfferBtn">
+        إضافة العرض
+      </button>
+
+      <div id="offerMessage" class="offer-message"></div>
+
+      <hr style="border:0;border-top:1px solid #eee;margin:22px 0">
+
+      <h3>عروض متجري</h3>
+      <div id="offersList" class="muted">جارٍ تحميل العروض...</div>
+    </div>
+
+  </div>
 </main>
 
 <script>
@@ -165,6 +225,31 @@
   );
 
   const message = document.getElementById("message");
+
+  let currentStoreId = null;
+  let ownProducts = [];
+
+  function showOfferMessage(text, isError = false) {
+    const box = document.getElementById("offerMessage");
+    box.textContent = text;
+    box.className = "offer-message " +
+      (isError ? "error" : "success-text");
+  }
+
+  function formatPrice(value) {
+    return Number(value).toLocaleString("ar-SY", {
+      maximumFractionDigits: 2
+    });
+  }
+
+  function setDefaultEndDate() {
+    const date = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const localDate = new Date(
+      date.getTime() - date.getTimezoneOffset() * 60000
+    ).toISOString().slice(0, 16);
+
+    document.getElementById("offerEnd").value = localDate;
+  }
 
   async function loadDashboard() {
     try {
@@ -206,7 +291,7 @@
       const { data: store, error: storeError } =
         await supabaseClient
           .from("stores")
-          .select("name, description, phone, address, is_active, section_id")
+          .select("id, name, description, phone, address, is_active, section_id")
           .eq("owner_user_id", user.id)
           .maybeSingle();
 
@@ -215,6 +300,8 @@
       if (!store) {
         throw new Error("لم يتم العثور على متجر مرتبط بهذا الحساب.");
       }
+
+      currentStoreId = store.id;
 
       const { data: section, error: sectionError } =
         await supabaseClient
@@ -249,12 +336,262 @@
       message.hidden = true;
       document.getElementById("dashboard").hidden = false;
 
+      setDefaultEndDate();
+
+      await loadOwnProducts();
+      await loadOwnOffers();
+
     } catch (error) {
       message.className = "error";
       message.textContent =
         "تعذر تحميل لوحة التاجر: " + error.message;
     }
   }
+
+  async function loadOwnProducts() {
+    const select = document.getElementById("offerProduct");
+
+    const { data, error } = await supabaseClient
+      .from("products")
+      .select("id, name, price, is_available")
+      .eq("store_id", currentStoreId)
+      .eq("is_available", true)
+      .order("name");
+
+    if (error) {
+      select.innerHTML = '<option value="">تعذر تحميل المنتجات</option>';
+      showOfferMessage("تعذر تحميل المنتجات: " + error.message, true);
+      return;
+    }
+
+    ownProducts = data || [];
+
+    select.innerHTML = "";
+
+    if (ownProducts.length === 0) {
+      select.innerHTML =
+        '<option value="">لا توجد منتجات متاحة حالياً</option>';
+      return;
+    }
+
+    select.innerHTML =
+      '<option value="">اختر المنتج</option>';
+
+    ownProducts.forEach(product => {
+      const option = document.createElement("option");
+      option.value = product.id;
+      option.textContent =
+        product.name + " — السعر الحالي: " +
+        formatPrice(product.price);
+
+      select.appendChild(option);
+    });
+  }
+
+  async function loadOwnOffers() {
+    const list = document.getElementById("offersList");
+    list.textContent = "جارٍ تحميل العروض...";
+
+    const { data, error } = await supabaseClient
+      .from("daily_offers")
+      .select("id, store_id, product_id, original_price, offer_price, starts_at, ends_at, is_active")
+      .eq("store_id", currentStoreId)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "تعذر تحميل العروض: " + error.message;
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      list.textContent = "لا توجد عروض مسجلة لمتجرك حالياً.";
+      return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(offer => {
+      const product = ownProducts.find(
+        item => item.id === offer.product_id
+      );
+
+      const card = document.createElement("div");
+      card.className = "offer-item";
+
+      const name = document.createElement("strong");
+      name.textContent = product
+        ? product.name
+        : "منتج غير موجود ضمن المنتجات المتاحة حالياً";
+
+      const original = document.createElement("p");
+      original.textContent =
+        "السعر الأصلي: " + formatPrice(offer.original_price);
+
+      const price = document.createElement("p");
+      price.textContent =
+        "سعر العرض: " + formatPrice(offer.offer_price);
+
+      const end = document.createElement("p");
+      end.textContent =
+        "ينتهي: " + new Date(offer.ends_at).toLocaleString("ar");
+
+      const status = document.createElement("p");
+      status.textContent = offer.is_active ? "العرض مفعّل" : "العرض متوقف";
+      status.className = offer.is_active
+        ? "success-text"
+        : "muted";
+
+      const actions = document.createElement("div");
+      actions.className = "offer-actions";
+
+      const toggle = document.createElement("button");
+      toggle.className = "small-btn toggle-btn";
+      toggle.textContent = offer.is_active
+        ? "إيقاف العرض"
+        : "تفعيل العرض";
+
+      toggle.addEventListener("click", () =>
+        changeOfferStatus(offer.id, !offer.is_active)
+      );
+
+      const remove = document.createElement("button");
+      remove.className = "small-btn delete-btn";
+      remove.textContent = "حذف العرض";
+
+      remove.addEventListener("click", () =>
+        deleteOffer(offer.id)
+      );
+
+      actions.append(toggle, remove);
+      card.append(name, original, price, end, status, actions);
+      list.appendChild(card);
+    });
+  }
+
+  async function addOffer() {
+    try {
+      const productId =
+        document.getElementById("offerProduct").value;
+
+      const offerPrice = Number(
+        document.getElementById("offerPrice").value
+      );
+
+      const endValue =
+        document.getElementById("offerEnd").value;
+
+      const product = ownProducts.find(
+        item => item.id === productId
+      );
+
+      if (!product) {
+        throw new Error("يرجى اختيار منتج من متجرك.");
+      }
+
+      if (!Number.isFinite(offerPrice) || offerPrice <= 0) {
+        throw new Error("يرجى إدخال سعر عرض صحيح.");
+      }
+
+      if (offerPrice >= Number(product.price)) {
+        throw new Error("يجب أن يكون سعر العرض أقل من السعر الأصلي.");
+      }
+
+      if (!endValue) {
+        throw new Error("يرجى تحديد نهاية العرض.");
+      }
+
+      const startsAt = new Date();
+      const endsAt = new Date(endValue);
+
+      if (endsAt <= startsAt) {
+        throw new Error("يجب أن يكون موعد انتهاء العرض في المستقبل.");
+      }
+
+      const button = document.getElementById("addOfferBtn");
+      button.disabled = true;
+      button.textContent = "جارٍ إضافة العرض...";
+
+      const { error } = await supabaseClient
+        .from("daily_offers")
+        .insert({
+          store_id: currentStoreId,
+          product_id: product.id,
+          original_price: Number(product.price),
+          offer_price: offerPrice,
+          starts_at: startsAt.toISOString(),
+          ends_at: endsAt.toISOString(),
+          is_active: true
+        });
+
+      button.disabled = false;
+      button.textContent = "إضافة العرض";
+
+      if (error) throw error;
+
+      document.getElementById("offerPrice").value = "";
+      setDefaultEndDate();
+
+      showOfferMessage("تمت إضافة العرض بنجاح.");
+      await loadOwnOffers();
+
+    } catch (error) {
+      const button = document.getElementById("addOfferBtn");
+      button.disabled = false;
+      button.textContent = "إضافة العرض";
+      showOfferMessage(error.message, true);
+    }
+  }
+
+  async function changeOfferStatus(offerId, newStatus) {
+    try {
+      const { error } = await supabaseClient
+        .from("daily_offers")
+        .update({ is_active: newStatus })
+        .eq("id", offerId)
+        .eq("store_id", currentStoreId);
+
+      if (error) throw error;
+
+      showOfferMessage(
+        newStatus ? "تم تفعيل العرض." : "تم إيقاف العرض."
+      );
+
+      await loadOwnOffers();
+
+    } catch (error) {
+      showOfferMessage(
+        "تعذر تغيير حالة العرض: " + error.message,
+        true
+      );
+    }
+  }
+
+  async function deleteOffer(offerId) {
+    if (!confirm("هل أنت متأكد من حذف هذا العرض؟")) return;
+
+    try {
+      const { error } = await supabaseClient
+        .from("daily_offers")
+        .delete()
+        .eq("id", offerId)
+        .eq("store_id", currentStoreId);
+
+      if (error) throw error;
+
+      showOfferMessage("تم حذف العرض.");
+      await loadOwnOffers();
+
+    } catch (error) {
+      showOfferMessage(
+        "تعذر حذف العرض: " + error.message,
+        true
+      );
+    }
+  }
+
+  document.getElementById("addOfferBtn").addEventListener(
+    "click", addOffer
+  );
 
   document.getElementById("productsBtn").addEventListener(
     "click", function() {
