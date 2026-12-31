@@ -1,222 +1,125 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دليل البلد — إنخل</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="theme.css?v=136" />
-  <style>
-    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .header-search-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14); color: #fff;
-      font-family: inherit; font-size: 0.92rem; font-weight: 800; cursor: pointer; white-space: nowrap;
-    }
-    .header-search-btn:hover { background: rgba(255,255,255,0.24); }
-    .home-search-panel {
-      display: none; margin: 12px 0 6px; padding: 10px; border-radius: 16px;
-      background: var(--surface, #fff); border: 1px solid var(--line, #e5e7eb); box-shadow: var(--shadow);
-    }
-    .home-search-panel.is-open { display: block; }
-    .home-search-row { display: flex; gap: 8px; align-items: center; }
-    .home-search-input {
-      flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 12px;
-      font-family: inherit; font-size: 0.96rem; color: #111827; outline: none;
-    }
-    .home-search-results { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .home-search-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 12px; background: #f9fafb; border: 1px solid #e5e7eb;
-      text-decoration: none; color: #111827;
-    }
-    .home-search-item strong { display: block; font-size: 0.96rem; color: var(--brand, #1b4332); }
-    .home-search-item span { display: block; font-size: 0.84rem; color: #4b5563; }
-    .home-search-tag {
-      font-size: 0.78rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      background: #ecfdf5; color: #1b4332; white-space: nowrap;
-    }
-    .sections-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 14px; }
-    .section-card-link {
-      display: block; text-decoration: none; border-radius: var(--radius-card, 20px);
-      overflow: hidden; box-shadow: var(--shadow);
-    }
-    .empty-sections {
-      background: var(--surface, #fff); border: 1px dashed var(--line, #d1d5db);
-      border-radius: var(--radius-card, 20px); padding: 20px; text-align: center; color: var(--muted, #4b5563);
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101d36"><title>دليل البلد — إنخل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css?v=137">
+<style>
+:root{--navy:#101d36;--navy2:#263c60;--gold:#d7ad58;--cream:#f7f5ef;--ink:#172033;--muted:#687386;--line:#e8e4da;--shadow:0 10px 28px rgba(16,29,54,.09)}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:"Cairo",Tahoma,Arial,sans-serif}a{color:inherit}
+.container{width:min(1120px,calc(100% - 28px));margin-inline:auto}
+.site-header{background:linear-gradient(115deg,var(--navy),var(--navy2));color:#fff;padding:15px 0;box-shadow:0 5px 20px #101d3622}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand-mark{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:1.12rem;font-weight:900;color:#fff}
+.brand-dot{width:13px;height:13px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px #d7ad5822}
+.header-search-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;border:1px solid #ffffff45;background:#ffffff16;color:#fff;font-family:inherit;font-weight:800;cursor:pointer}
+.home-search-panel{display:none;margin:14px 0 8px;padding:12px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}.home-search-panel.is-open{display:block}
+.home-search-row{display:flex;gap:8px}.home-search-input{flex:1;min-width:0;padding:11px 13px;border:1px solid #d8dce3;border-radius:12px;font:inherit;outline:none}
+.btn{border:0;border-radius:12px;padding:10px 17px;font:inherit;font-weight:800;cursor:pointer}.btn-brand{background:var(--navy);color:#fff}
+.home-search-results{display:flex;flex-direction:column;gap:8px;margin-top:10px}.home-search-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:#faf9f6;border:1px solid var(--line);text-decoration:none}
+.home-search-item strong{display:block;color:var(--navy)}.home-search-item span{font-size:.84rem;color:var(--muted)}.home-search-tag{background:#f4ead4;color:#73551d;padding:4px 10px;border-radius:999px;font-weight:800;white-space:nowrap}
+.welcome{margin:22px 0 18px;padding:22px;border-radius:22px;background:linear-gradient(115deg,var(--navy),var(--navy2));color:#fff;position:relative;overflow:hidden}
+.welcome:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #d7ad5844;border-radius:50%;left:-55px;top:-95px;box-shadow:0 0 0 22px #d7ad5810,0 0 0 44px #d7ad5808}
+.welcome h1{margin:0 0 5px;font-size:clamp(1.35rem,4vw,2rem);font-weight:900}.welcome p{margin:0;color:#e5e9f0;line-height:1.9}.gold-line{width:58px;height:4px;background:var(--gold);border-radius:8px;margin-top:12px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 2px 12px}.section-heading h2{margin:0;font-size:1.2rem;font-weight:900;color:var(--navy)}.section-heading small{color:var(--muted)}
+.sections-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.section-card{position:relative;display:flex;min-height:145px;overflow:hidden;border-radius:19px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#142440,#2c4264);box-shadow:var(--shadow);isolation:isolate}
+.section-card:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 15%,#d7ad5830,transparent 42%);z-index:-1}
+.section-card:after{content:"";position:absolute;width:115px;height:115px;border:1px solid #d7ad5844;border-radius:50%;left:-28px;bottom:-55px;box-shadow:0 0 0 13px #d7ad5810}
+.section-card-content{padding:16px;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:145px}
+.section-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-icon{width:39px;height:39px;border-radius:13px;background:#d7ad5820;border:1px solid #d7ad5866;display:grid;place-items:center;font-size:1.25rem}
+.section-badge{font-size:.72rem;color:#f2d99f;background:#ffffff12;border:1px solid #ffffff25;padding:3px 8px;border-radius:999px}
+.section-card h3{margin:12px 0 2px;font-size:1.03rem;font-weight:900}.section-card p{margin:0;color:#dce2eb;font-size:.78rem;line-height:1.65}.section-card .arrow{position:absolute;left:13px;bottom:12px;color:var(--gold);font-size:1.2rem}
+.daily-wrap{margin:26px 0;padding:17px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.daily-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.daily-head h2{margin:0;color:var(--navy);font-size:1.15rem;font-weight:900}
+.daily-label{background:#fbf2df;color:#765719;border-radius:999px;padding:5px 10px;font-size:.75rem;font-weight:800}
+.offers-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.offer-card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff}
+.offer-image{height:105px;background:linear-gradient(135deg,#172744,#344b70);display:grid;place-items:center;color:#e6c77e;font-size:1.8rem}.offer-image img{width:100%;height:100%;object-fit:cover}
+.offer-body{padding:10px}.offer-body strong{display:block;color:var(--navy);font-size:.9rem}.offer-store{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
+.offer-prices{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}.offer-price{color:#946b20;font-weight:900}.old-price{color:#8a93a1;text-decoration:line-through;font-size:.78rem}
+.empty-state{grid-column:1/-1;text-align:center;padding:18px;color:var(--muted);background:#faf9f6;border:1px dashed var(--line);border-radius:14px}
+.featured-note{margin:22px 0;padding:16px;border:1px solid #e8dfca;border-radius:18px;background:linear-gradient(120deg,#fff,#fbf6e9)}
+.featured-note h2{margin:0 0 5px;color:var(--navy);font-size:1.05rem}.featured-note p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.8}
+.contact-link{display:inline-flex;margin-top:10px;text-decoration:none;background:var(--navy);color:#fff;padding:8px 13px;border-radius:11px;font-weight:800;font-size:.85rem}
+.site-footer{margin-top:30px;padding:19px 0;background:var(--navy);color:#dce2eb;text-align:center;font-size:.86rem}.loading{padding:18px;text-align:center;color:var(--muted);grid-column:1/-1}
+@media(min-width:650px){.sections-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.offers-list{grid-template-columns:repeat(3,minmax(0,1fr))}.section-card,.section-card-content{min-height:165px}.section-card-content{padding:19px}}
+@media(min-width:920px){.sections-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.offers-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-mark" href="index.html?v=136">
-        <span class="brand-dot"></span>
-        <span>دليل البلد — إنخل</span>
-      </a>
-      <button class="header-search-btn" id="openSearchBtn" type="button" aria-expanded="false" aria-controls="homeSearchPanel">
-        <span>🔍</span>
-        <span>بحث</span>
-      </button>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="home-search-panel" id="homeSearchPanel" aria-label="بحث سريع في الدليل">
-      <form class="home-search-row" id="homeSearchForm">
-        <input
-          class="home-search-input"
-          id="homeSearchInput"
-          type="search"
-          placeholder="ابحث عن قسم أو مزوّد أو رقم (مثلاً: سباك، عيادة، صيدلية، مخبر)..."
-          autocomplete="off"
-        />
-        <button class="btn btn-brand" type="submit">دخول</button>
-      </form>
-      <div class="home-search-results" id="homeSearchResults" style="display:none;"></div>
-    </section>
-
-    <section class="sections-stack" id="sectionsList"></section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">دليل البلد — إنخل</div>
-  </footer>
-
-  <script>
-    (function () {
-      var VER = "136";
-
-      var DEFAULT_SECTIONS = [
-        { id: "restaurants", title: "المطاعم", badge: "إنخل", desc: "قائمة المزوّدين وفتح صفحة الأصناف والطلب", img: "logo-restaurants.png" },
-        { id: "butcher",     title: "اللحومات", badge: "طازج", desc: "قائمة الملاحم وفتح الأصناف والتجهيز حسب الطلب", img: "logo-butcher.png" },
-        { id: "taxi",        title: "تكسي طلب", badge: "24/7", desc: "مقدّمو الخدمة مباشرة، اتصال وواتساب وحجز فوري", img: "logo-taxi.png" },
-        { id: "services",    title: "الخدمات", badge: "إنخل", desc: "ابحث عن أي خدمة تريدها", img: "logo-services.png" },
-        { id: "health",      title: "الخدمات الصحية", badge: "طبي", desc: "العيادات، الصيدليات، والمخابر الطبية في إنخل", img: "logo-health.png" }
-      ];
-
-      var DEFAULT_PROVIDERS = [
-        { id: "al-arrab", sectionId: "restaurants", name: "شاورما العرّاب", badge: "إنخل", summary: "شاورما، مشاوي، كريسبي، ساندويش وبطاطا، ومندي", phone: "0994693968" },
-        { id: "panozzo", sectionId: "restaurants", name: "بانوزو", badge: "إنخل", summary: "ساندويش، وجبات سريعة، ومقبلات", phone: "0985008415" },
-        { id: "kurdi-butcher", sectionId: "butcher", name: "ملحمة الكردي", badge: "إنخل • طازج", summary: "فروج، أسماك طازجة، ومواد غذائية وتموينية", phone: "0994693968" },
-        { id: "lafi-taxi", sectionId: "taxi", name: "لافي الحناوي (أبو محمد)", badge: "24/7 • محافظات وحدود", summary: "خدمة تكسي إلى كامل المحافظات السورية", phone: "0992002430", wa: "963992002430", img: "lafi-taxi.jpg" },
-        { id: "porter-ink001", sectionId: "taxi", name: "بورتر للنقل — أبو محمّد", badge: "24 ساعة • نقل ركاب وعفش", summary: "نقل 6 ركاب، صندوق كشف، غرفة مكيفة", phone: "0985941334", wa: "963985941334", img: "porter-ink001.jpg" },
-        { id: "car-rental-ink002", sectionId: "taxi", name: "تأجير سيارات — إنخل", badge: "يومي • أسبوعي • شهري", summary: "سيارات حديثة ومريحة، حجز سريع وسهل، وخدمة مضمونة بأسعار منافسة", phone: "0992672544", wa: "963992672544", img: "IMG-20261223-WA0029.jpg" },
-        { id: "ammar-alkhatib", sectionId: "services", name: "عمار هايل الخطيب", badge: "عزاقة وحراثة", summary: "حرث حواكير وأشجار زيتون", phone: "0936165903", wa: "963936165903", img: "ammar-service.jpg" },
-        { id: "plumber-sanitary", sectionId: "services", name: "سباك صحي", badge: "24/7 • ضمان", summary: "تركيب شبكات المياه، تسليك المجاري، كشف التسربات والأدوات الصحية", phone: "0957937116", wa: "963957937116", img: "IMG-20261224-WA0000.jpg" }
-      ];
-
-      var sectionsEl = document.getElementById("sectionsList");
-      var openBtn = document.getElementById("openSearchBtn");
-      var panelEl = document.getElementById("homeSearchPanel");
-      var formEl = document.getElementById("homeSearchForm");
-      var inputEl = document.getElementById("homeSearchInput");
-      var resultsEl = document.getElementById("homeSearchResults");
-
-      var activeSections = DEFAULT_SECTIONS.slice();
-      var activeProviders = DEFAULT_PROVIDERS.slice();
-      var activeVer = VER;
-
-      function esc(str) {
-        return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-      }
-
-      function providerMatches(p, query) {
-        var hay = [p.name, p.badge, p.summary, p.subCategory, p.phone, p.wa].join(" ").toLowerCase();
-        return hay.indexOf(query) !== -1;
-      }
-
-      function renderSections(sections, ver) {
-        var v = ver || VER;
-        activeSections = sections && sections.length ? sections : DEFAULT_SECTIONS;
-        if (!sectionsEl) return;
-        sectionsEl.innerHTML = activeSections.map(function (s) {
-          var href = "section.html?id=" + encodeURIComponent(s.id) + "&v=" + v;
-          var imgSrc = s.img ? (esc(s.img) + "?v=" + v) : "";
-          return (
-            '<a class="section-card-link" href="' + href + '">' +
-              '<div class="section-hero" data-section="' + esc(s.id) + '">' +
-                (imgSrc ? '<img class="section-hero__img" src="' + imgSrc + '" alt="' + esc(s.title) + '" onerror="this.style.display=\'none\';" />' : "") +
-                '<div class="section-hero__overlay">' +
-                  '<span class="section-hero__badge">' + esc(s.badge || "إنخل") + '</span>' +
-                  '<h2 class="section-hero__title">' + esc(s.title) + '</h2>' +
-                  '<p class="section-hero__sub">' + esc(s.desc || "") + '</p>' +
-                '</div>' +
-              '</div>' +
-            '</a>'
-          );
-        }).join("");
-      }
-
-      function getSectionTitle(sectionId) {
-        var found = activeSections.find(function (s) { return s.id === sectionId; });
-        return found ? found.title : sectionId;
-      }
-
-      function renderSearchResults(q) {
-        var query = String(q || "").trim().toLowerCase();
-        if (!resultsEl) return;
-        if (!query) { resultsEl.style.display = "none"; resultsEl.innerHTML = ""; return; }
-
-        var items = [];
-        activeSections.filter(function (s) {
-          return [s.title, s.badge, s.desc].join(" ").toLowerCase().indexOf(query) !== -1;
-        }).forEach(function (s) {
-          items.push(
-            '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(s.id) + '&v=' + activeVer + '">' +
-              '<div><strong>' + esc(s.title) + '</strong><span>' + esc(s.desc || "") + '</span></div>' +
-              '<span class="home-search-tag">قسم</span>' +
-            '</a>'
-          );
-        });
-
-        activeProviders.filter(function (p) { return providerMatches(p, query); }).forEach(function (p) {
-          items.push(
-            '<a class="home-search-item" href="section.html?id=' + encodeURIComponent(p.sectionId) + '&v=' + activeVer + '">' +
-              '<div><strong>' + esc(p.name) + '</strong><span>' + esc(p.phone || p.summary || "") + '</span></div>' +
-              '<span class="home-search-tag">' + esc(getSectionTitle(p.sectionId)) + '</span>' +
-            '</a>'
-          );
-        });
-
-        resultsEl.style.display = "";
-        resultsEl.innerHTML = items.length ? items.join("") : '<div class="empty-sections">لا توجد نتائج مطابقة لـ «' + esc(q) + '».</div>';
-      }
-
-      if (openBtn && panelEl && inputEl) {
-        openBtn.addEventListener("click", function () {
-          var isOpen = panelEl.classList.toggle("is-open");
-          openBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-          if (isOpen) setTimeout(function () { inputEl.focus(); }, 30);
-        });
-        inputEl.addEventListener("input", function () { renderSearchResults(inputEl.value); });
-      }
-
-      if (formEl && inputEl) {
-        formEl.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var q = inputEl.value.trim().toLowerCase();
-          if (!q) return;
-          var pMatch = activeProviders.find(function (p) { return providerMatches(p, q); });
-          if (pMatch) { window.location.href = "section.html?id=" + encodeURIComponent(pMatch.sectionId) + "&v=" + activeVer; return; }
-          var sMatch = activeSections.find(function (s) { return [s.title, s.badge, s.desc].join(" ").toLowerCase().indexOf(q) !== -1; });
-          if (sMatch) window.location.href = "section.html?id=" + encodeURIComponent(sMatch.id) + "&v=" + activeVer;
-        });
-      }
-
-      renderSections(DEFAULT_SECTIONS, VER);
-
-      fetch("data.json?v=" + VER + "&t=" + Date.now(), { cache: "no-store" })
-        .then(function (res) { if (!res.ok) throw new Error(); return res.json(); })
-        .then(function (data) {
-          activeVer = encodeURIComponent(data.version || VER);
-          if (Array.isArray(data.sections) && data.sections.length) renderSections(data.sections, activeVer);
-          if (Array.isArray(data.providers) && data.providers.length) activeProviders = data.providers;
-        })
-        .catch(function () {});
-    })();
-  </script>
-</body>
-</html>
+<header class="site-header"><div class="container header-inner">
+<a class="brand-mark" href="index.html?v=137"><span class="brand-dot"></span><span>دليل البلد — إنخل</span></a>
+<button class="header-search-btn" id="openSearchBtn" type="button" aria-expanded="false" aria-controls="homeSearchPanel">🔍 بحث</button>
+</div></header>
+<main class="container">
+<section class="welcome"><h1>أهلاً بك في دليل البلد</h1><p>كل ما تحتاجه من متاجر وخدمات في مدينة إنخل، بمكان واحد.</p><div class="gold-line"></div></section>
+<section class="home-search-panel" id="homeSearchPanel" aria-label="بحث سريع">
+<form class="home-search-row" id="homeSearchForm"><input class="home-search-input" id="homeSearchInput" type="search" placeholder="ابحث عن متجر أو خدمة أو قسم..." autocomplete="off"><button class="btn btn-brand" type="submit">بحث</button></form>
+<div class="home-search-results" id="homeSearchResults" style="display:none"></div></section>
+<div class="section-heading"><h2>تصفّح الأقسام</h2><small>خدمات إنخل بين يديك</small></div>
+<section class="sections-grid" id="sectionsList"><div class="loading">جارٍ تحميل الأقسام...</div></section>
+<section class="daily-wrap"><div class="daily-head"><h2>⭐ العروض اليومية</h2><span class="daily-label">عروض متجددة</span></div>
+<div class="offers-list" id="dailyOffers"><div class="loading">جارٍ تحميل العروض...</div></div></section>
+<section class="featured-note"><h2>هل تقدم خدمة في إنخل؟</h2><p>يسعدنا انضمام المتاجر ومقدمي الخدمات إلى دليل البلد، ليصلوا إلى أهالي المدينة بسهولة.</p>
+<a class="contact-link" id="addServiceLink" href="#" style="display:none">تواصل معنا لإضافة خدمتك عبر واتساب</a></section>
+</main><footer class="site-footer"><div class="container">دليل البلد — إنخل © 2026</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+"use strict";
+const SUPABASE_URL="https://gidmqmcgnebkoajfjbhv.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+const ADMIN_WHATSAPP=""; // رقم الإدارة بصيغة دولية دون +
+const VERSION="137";
+const ICONS={"المطاعم":"🍽️","اللحومات":"🥩","الخدمات الصحية":"🩺","الخدمات العامة":"🛠️","الخدمات":"🛠️","تكاسي الطلب والأجرة":"🚕","تكسي طلب":"🚕"};
+const DESCS={"المطاعم":"مطاعم ووجبات وأصناف متنوعة من إنخل","اللحومات":"الملاحم والفروج والمنتجات الطازجة","الخدمات الصحية":"العيادات والصيدليات والمخابر والأشعة","الخدمات العامة":"أصحاب المهن والخدمات العامة في إنخل","الخدمات":"أصحاب المهن والخدمات العامة في إنخل","تكاسي الطلب والأجرة":"خدمات النقل والتوصيل والأجرة"};
+const $=id=>document.getElementById(id);
+const sectionsEl=$("sectionsList"),offersEl=$("dailyOffers"),openBtn=$("openSearchBtn"),panel=$("homeSearchPanel"),form=$("homeSearchForm"),input=$("homeSearchInput"),results=$("homeSearchResults");
+let db,activeSections=[],activeStores=[];
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;")}
+function desc(s){return s.description||DESCS[s.name]||"تصفّح المتاجر والخدمات ضمن هذا القسم"}
+function renderSections(rows){
+activeSections=rows||[];if(!activeSections.length){sectionsEl.innerHTML='<div class="empty-state">لا توجد أقسام رئيسية مفعّلة حالياً.</div>';return}
+sectionsEl.innerHTML=activeSections.map(s=>'<a class="section-card" href="section.html?id='+encodeURIComponent(s.id)+'&v='+VERSION+'"><div class="section-card-content"><div class="section-card-top"><span class="section-icon">'+(ICONS[s.name]||"✦")+'</span><span class="section-badge">متاح الآن</span></div><div><h3>'+esc(s.name)+'</h3><p>'+esc(desc(s))+'</p></div><span class="arrow">←</span></div></a>').join("");
+}
+function renderOffers(rows){
+if(!rows.length){offersEl.innerHTML='<div class="empty-state">لا توجد عروض يومية فعّالة حالياً. تابعنا لتصلك العروض الجديدة.</div>';return}
+offersEl.innerHTML=rows.slice(0,8).map(o=>{
+const name=o.product_name||o.name||o.title||"عرض مميز",store=o.store_name||o.store||"أحد متاجر دليل البلد";
+const image=o.image_url||o.product_image_url||o.product_image||"",price=o.offer_price!=null?o.offer_price:o.price,old=o.original_price;
+const img=image?'<div class="offer-image"><img src="'+esc(image)+'" alt="'+esc(name)+'" loading="lazy" onerror="this.parentElement.textContent=\'⭐\'"></div>':'<div class="offer-image">⭐</div>';
+return '<article class="offer-card">'+img+'<div class="offer-body"><strong>'+esc(name)+'</strong><span class="offer-store">'+esc(store)+'</span><div class="offer-prices">'+(price!=null?'<span class="offer-price">'+esc(price)+'</span>':'')+(old!=null?'<span class="old-price">'+esc(old)+'</span>':'')+'</div></div></article>';
+}).join("");
+}
+function match(v,q){return String(v||"").toLocaleLowerCase("ar").includes(q)}
+function renderSearch(value){
+const q=String(value||"").trim().toLocaleLowerCase("ar");if(!q){results.style.display="none";results.innerHTML="";return}
+const items=[];
+activeSections.filter(s=>match(s.name,q)||match(s.description,q)).forEach(s=>items.push('<a class="home-search-item" href="section.html?id='+encodeURIComponent(s.id)+'&v='+VERSION+'"><div><strong>'+esc(s.name)+'</strong><span>'+esc(desc(s))+'</span></div><span class="home-search-tag">قسم</span></a>'));
+activeStores.filter(s=>match(s.name,q)||match(s.description,q)||match(s.phone,q)).forEach(s=>{const sec=activeSections.find(x=>x.id===s.section_id);items.push('<a class="home-search-item" href="store.html?store_id='+encodeURIComponent(s.id)+'"><div><strong>'+esc(s.name)+'</strong><span>'+esc(s.description||s.phone||"")+'</span></div><span class="home-search-tag">'+esc(sec?sec.name:"متجر")+'</span></a>')});
+results.style.display="";results.innerHTML=items.length?items.join(""):'<div class="empty-state">لا توجد نتائج مطابقة لـ «'+esc(value)+'».</div>';
+}
+async function loadSections(){
+const r=await db.from("sections").select("id,name,slug,description,image_url,is_active,sort_order,parent_id").eq("is_active",true).is("parent_id",null).order("sort_order",{ascending:true});
+if(r.error)throw r.error;renderSections(r.data||[]);
+}
+async function loadStores(){
+const r=await db.from("stores").select("id,section_id,name,description,phone,is_active").eq("is_active",true);
+if(r.error){console.warn("تعذر تحميل المتاجر للبحث",r.error.message);return}activeStores=r.data||[];
+}
+async function loadOffers(){
+const r=await db.rpc("get_public_daily_offers");
+if(r.error){console.warn("تعذر تحميل العروض",r.error.message);offersEl.innerHTML='<div class="empty-state">تعذر تحميل العروض حالياً.</div>';return}
+const d=r.data;renderOffers(Array.isArray(d)?d:(d&&Array.isArray(d.offers)?d.offers:[]));
+}
+openBtn.addEventListener("click",()=>{const opened=panel.classList.toggle("is-open");openBtn.setAttribute("aria-expanded",opened?"true":"false");if(opened)setTimeout(()=>input.focus(),30)});
+input.addEventListener("input",()=>renderSearch(input.value));
+form.addEventListener("submit",e=>{e.preventDefault();renderSearch(input.value);const first=results.querySelector("a");if(first)first.click()});
+if(ADMIN_WHATSAPP){const link=$("addServiceLink");link.href="https://wa.me/"+ADMIN_WHATSAPP.replace(/\D/g,"")+"?text="+encodeURIComponent("مرحباً، أرغب بإضافة خدمتي إلى تطبيق دليل البلد في مدينة إنخل");link.style.display="inline-flex"}
+if(!window.supabase||!window.supabase.createClient){sectionsEl.innerHTML='<div class="empty-state">تعذر تشغيل خدمة الاتصال. حدّث الصفحة وحاول لاحقاً.</div>';offersEl.innerHTML='<div class="empty-state">العروض غير متاحة حالياً.</div>';return}
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+Promise.all([loadSections(),loadStores(),loadOffers()]).catch(err=>{console.error("خطأ تحميل الصفحة الرئيسية",err);if(!activeSections.length)sectionsEl.innerHTML='<div class="empty-state">تعذر تحميل الأقسام من الخادم. تحقق من الاتصال ثم أعد المحاولة.</div>'});
+})();
+</script>
+</body></html>
