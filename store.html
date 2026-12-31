@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -130,7 +131,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .error{color:#b42318}
 
-/* تمييز المنتج الذي وصل إليه الزبون من بطاقة العرض */
+/* تمييز المنتج القادم من بطاقة العرض */
 .product.selected-offer{
   border:2px solid #d7ad55;
   border-radius:13px;
@@ -174,6 +175,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:10px;
   margin:10px 0;
   line-height:1.7;
+}
+
+/* زر متابعة الطلب */
+.track-button{
+  display:block;
+  text-align:center;
+  padding:15px;
+  margin-top:12px;
+  background:#172b4d;
+  color:white;
+  border-radius:9px;
+  text-decoration:none;
+  font-weight:bold;
+  font-size:16px;
+}
+.track-button:active{
+  transform:scale(.98);
 }
 
 footer{text-align:center;color:#777;padding:20px}
@@ -364,7 +382,6 @@ async function loadStore(){
     store = catalogResult.data[0];
     products = store.products || [];
 
-    /* العروض خدمة إضافية؛ إذا تعذر تحميلها يبقى المتجر متاحاً */
     if(offersResult.error){
       console.error("تعذر تحميل العروض:",offersResult.error);
       storeOffers = [];
@@ -401,7 +418,7 @@ async function loadStore(){
 
     renderProducts();
 
-    /* الوصول تلقائياً إلى المنتج المحدد في الرابط */
+    /* الوصول تلقائياً إلى المنتج المحدد */
     if(PRODUCT_ID){
       const selectedProduct = products.find(
         product => product.id === PRODUCT_ID
@@ -651,23 +668,37 @@ document.getElementById("orderForm")
       throw new Error("لم يصل رمز تتبع الطلب من قاعدة البيانات.");
     }
 
+    const trackingCode = String(order.tracking_code);
+
+    /* إنشاء رابط المتابعة مع رمز الطلب */
+    const trackingURL =
+      "track-order.html?code=" +
+      encodeURIComponent(trackingCode);
+
     result.innerHTML = `
       <div class="success">
         <h2>تم إرسال طلبك بنجاح! 🎉</h2>
+
         <p>شكراً لطلبك من ${escapeHTML(store.store_name)}.</p>
+
         <p><strong>رمز تتبع طلبك:</strong></p>
-        <p dir="ltr">${escapeHTML(order.tracking_code)}</p>
+
+        <p dir="ltr">${escapeHTML(trackingCode)}</p>
+
         <button class="add" type="button"
-          onclick="copyTracking('${order.tracking_code}')">
+          onclick="copyTracking('${escapeHTML(trackingCode)}')">
           نسخ رمز التتبع
         </button>
-        <p>
-          احتفظ بالرمز لمتابعة حالة طلبك.
-        </p>
-        <a href="track-order.html"
-           style="display:block;text-align:center;padding:12px;color:#172b4d">
-          الانتقال إلى صفحة متابعة الطلب
+
+        <a
+          class="track-button"
+          href="${escapeHTML(trackingURL)}">
+          متابعة طلبي
         </a>
+
+        <p>
+          احتفظ برمز التتبع لمتابعة حالة طلبك في أي وقت.
+        </p>
       </div>
     `;
 
