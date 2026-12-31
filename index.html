@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -306,7 +305,7 @@
       color:var(--muted);
     }
 
-    /* الأقسام */
+    /* الأقسام الرئيسية وأغلفتها */
 
     .categories {
       display:grid;
@@ -326,28 +325,69 @@
       transition:.2s;
     }
 
-    .category-card:active { transform:scale(.97); }
+    .category-card:active {
+      transform:scale(.97);
+    }
 
-    .category-icon {
-      width:55px;
-      height:55px;
-      margin:0 auto 9px;
+    .category-card.main-category {
+      padding:0;
+      min-height:unset;
+      overflow:hidden;
+      text-align:center;
+      border-radius:18px;
+    }
+
+    .category-cover {
+      height:125px;
+      position:relative;
+      overflow:hidden;
+      background:linear-gradient(135deg,#101c35,#263d62);
+    }
+
+    .category-cover img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      transition:transform .3s;
+    }
+
+    .category-card.main-category:active .category-cover img {
+      transform:scale(1.05);
+    }
+
+    .category-cover::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(
+        to top,
+        rgba(16,28,53,.45),
+        transparent 65%
+      );
+      pointer-events:none;
+    }
+
+    .category-fallback {
+      position:absolute;
+      inset:0;
       display:grid;
       place-items:center;
-      border-radius:17px;
-      background:linear-gradient(145deg,#fbf5e8,#f1e4c7);
-      border:1px solid #eadbb9;
-      font-size:28px;
+      color:var(--gold-light);
+      font-size:42px;
     }
 
-    .category-card h3 {
+    .category-content {
+      padding:10px 7px 13px;
+    }
+
+    .category-card.main-category h3 {
       font-size:14px;
       margin:0;
-      font-weight:800;
+      font-weight:900;
     }
 
-    .category-card p {
-      color:var(--muted);
+    .category-card.main-category p {
       font-size:11px;
       margin:3px 0 0;
     }
@@ -701,6 +741,15 @@ const icons = {
   "تكاسي الطلب والأجرة":"🚕"
 };
 
+const categoryImages = {
+  "المطاعم":"restaurants.jpg",
+  "اللحومات":"butchers.jpg",
+  "الخدمات الصحية":"health.jpg",
+  "الخدمات العامة":"services.jpg",
+  "الخدمات":"services.jpg",
+  "تكاسي الطلب والأجرة":"taxis.jpg"
+};
+
 const categoryDescriptions = {
   "المطاعم":"المطاعم والوجبات",
   "اللحومات":"الملاحم والفروج",
@@ -727,7 +776,6 @@ function showHome() {
   document.getElementById("categoryView").hidden = true;
   document.getElementById("searchView").hidden = true;
 
-  // إعادة إظهار العروض اليومية
   document.getElementById("offersSection").hidden = false;
 
   document.getElementById("searchInput").value = "";
@@ -798,7 +846,7 @@ async function loadData() {
   renderOffers();
 }
 
-/* الأقسام */
+/* الأقسام الرئيسية */
 
 function renderCategories() {
   const roots = sections.filter(section => !section.parent_id);
@@ -810,20 +858,46 @@ function renderCategories() {
     return;
   }
 
-  container.innerHTML = roots.map(section => `
-    <div class="category-card"
-         onclick="openCategory('${section.id}')">
-      <div class="category-icon">
-        ${icons[section.name] || "📁"}
+  container.innerHTML = roots.map(section => {
+    const image = categoryImages[section.name] || "";
+    const icon = icons[section.name] || "📁";
+
+    return `
+      <div class="category-card main-category"
+           onclick="openCategory('${section.id}')">
+
+        <div class="category-cover">
+
+          ${image ? `
+            <img
+              src="${image}"
+              alt="${escapeHTML(section.name)}"
+              onerror="
+                this.style.display='none';
+                this.nextElementSibling.style.display='grid';
+              ">
+          ` : ""}
+
+          <div class="category-fallback"
+               style="${image ? "display:none" : ""}">
+            ${icon}
+          </div>
+
+        </div>
+
+        <div class="category-content">
+          <h3>${escapeHTML(section.name)}</h3>
+
+          <p>${escapeHTML(
+            section.description ||
+            categoryDescriptions[section.name] ||
+            "تصفح الخدمات المتاحة"
+          )}</p>
+        </div>
+
       </div>
-      <h3>${escapeHTML(section.name)}</h3>
-      <p>${escapeHTML(
-        section.description ||
-        categoryDescriptions[section.name] ||
-        "تصفح الخدمات المتاحة"
-      )}</p>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 function getStoresForSection(sectionId) {
@@ -902,17 +976,14 @@ async function recordActivity(storeId,eventType) {
 /* فتح المتجر */
 
 async function openStore(id,source = "") {
-  // نسجل الزيارة عند فتح المتجر
   const activities = [
     recordActivity(id,"view")
   ];
 
-  // نسجل البحث فقط إذا جاء الزبون من نتائج البحث
   if (source === "search") {
     activities.push(recordActivity(id,"search"));
   }
 
-  // ننتظر التسجيل قبل الانتقال إلى صفحة المتجر
   await Promise.all(activities);
 
   location.href = "store.html?store_id=" + encodeURIComponent(id);
@@ -928,7 +999,6 @@ function openCategory(id) {
   document.getElementById("searchView").hidden = true;
   document.getElementById("categoryView").hidden = false;
 
-  // إخفاء العروض داخل القسم
   document.getElementById("offersSection").hidden = true;
 
   document.getElementById("categoryTitle").textContent = section.name;
@@ -1020,12 +1090,10 @@ function renderFeaturedStores() {
     const viewsA = statsA.view_count || 0;
     const viewsB = statsB.view_count || 0;
 
-    // الأكثر فتحاً من نتائج البحث أولاً
     if (searchesB !== searchesA) {
       return searchesB - searchesA;
     }
 
-    // ثم الأكثر زيارة
     return viewsB - viewsA;
   });
 
@@ -1191,7 +1259,6 @@ document.getElementById("searchInput").addEventListener("input",event => {
   document.getElementById("categoryView").hidden = true;
   document.getElementById("searchView").hidden = false;
 
-  // إخفاء العروض أثناء البحث أيضاً
   document.getElementById("offersSection").hidden = true;
 
   const matchedStores = stores.filter(store =>
