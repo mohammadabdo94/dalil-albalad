@@ -41,11 +41,13 @@
       margin:auto;
     }
 
+    /* رأس الصفحة - ارتفاع مخفّض */
+
     header {
       background:linear-gradient(135deg,var(--navy),#21385e);
       color:white;
-      padding:22px 0 30px;
-      border-radius:0 0 28px 28px;
+      padding:13px 0 17px;
+      border-radius:0 0 23px 23px;
       box-shadow:0 8px 25px #101c3525;
     }
 
@@ -59,66 +61,66 @@
     .brand {
       display:flex;
       align-items:center;
-      gap:11px;
+      gap:9px;
     }
 
     .brand-logo {
-      width:48px;
-      height:48px;
-      border-radius:15px;
+      width:42px;
+      height:42px;
+      border-radius:13px;
       display:grid;
       place-items:center;
       background:linear-gradient(145deg,var(--gold-light),var(--gold));
       color:var(--navy);
-      font-size:25px;
+      font-size:22px;
       font-weight:900;
     }
 
     .brand h1 {
-      font-size:20px;
+      font-size:18px;
       margin:0;
       font-weight:900;
     }
 
     .brand small {
       color:#d5dbea;
-      font-size:12px;
+      font-size:11px;
     }
 
     .city {
       border:1px solid #ffffff35;
       background:#ffffff12;
       border-radius:20px;
-      padding:7px 12px;
-      font-size:13px;
+      padding:5px 10px;
+      font-size:12px;
     }
 
-    .welcome { margin-top:27px; }
+    .welcome { margin-top:14px; }
 
     .welcome h2 {
-      margin:0 0 5px;
-      font-size:24px;
+      margin:0 0 3px;
+      font-size:21px;
       font-weight:900;
     }
 
     .welcome p {
       margin:0;
       color:#d4dbea;
-      font-size:14px;
+      font-size:12px;
     }
 
     .search {
       display:flex;
-      gap:9px;
-      margin-top:20px;
+      gap:8px;
+      margin-top:12px;
       background:white;
-      border-radius:15px;
-      padding:5px 13px;
+      border-radius:13px;
+      padding:2px 11px;
       align-items:center;
     }
 
     .search span {
-      font-size:23px;
+      font-size:21px;
       color:var(--gold);
     }
 
@@ -126,10 +128,10 @@
       border:0;
       outline:0;
       width:100%;
-      padding:10px 0;
+      padding:8px 0;
       color:var(--text);
       background:transparent;
-      font-size:14px;
+      font-size:13px;
     }
 
     main { padding:20px 0 40px; }
@@ -200,8 +202,6 @@
     .featured-track::-webkit-scrollbar {
       display:none;
     }
-
-    /* بطاقة عرض أفقية ومختصرة */
 
     .offer-card {
       direction:rtl;
@@ -481,7 +481,7 @@
       cursor:pointer;
     }
 
-    /* الأكثر زيارة - بطاقات أفقية */
+    /* الأكثر زيارة */
 
     .featured-section {
       margin:0 -14px 28px;
@@ -795,14 +795,12 @@ const categoryDescriptions = {
   "تكاسي الطلب والأجرة":"خدمات النقل والتوصيل"
 };
 
-/* الأقسام التي تعرض المتاجر مباشرة دون أقسام فرعية */
 const directDisplaySections = [
   "المطاعم",
   "الخدمات العامة",
   "تكاسي الطلب والأجرة"
 ];
 
-/* ترتيب الأقسام الرئيسية */
 const categoryOrder = {
   "المطاعم":1,
   "اللحومات":2,
@@ -827,15 +825,11 @@ function isDirectDisplaySection(section) {
   );
 }
 
-/* الانتقال بين الرئيسية والأقسام */
-
 function showHome() {
   document.getElementById("homeView").hidden = false;
   document.getElementById("categoryView").hidden = true;
   document.getElementById("searchView").hidden = true;
-
   document.getElementById("offersSection").hidden = false;
-
   document.getElementById("searchInput").value = "";
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -904,8 +898,6 @@ async function loadData() {
   renderOffers();
 }
 
-/* الأقسام الرئيسية وترتيبها */
-
 function renderCategories() {
   const roots = sections
     .filter(section => !section.parent_id)
@@ -967,14 +959,11 @@ function renderCategories() {
   }).join("");
 }
 
-/* المتاجر التابعة للقسم */
-
 function getStoresForSection(sectionId) {
   const parentSection = sections.find(section => section.id === sectionId);
 
   if (!parentSection) return [];
 
-  /* الأقسام المتفق عليها تعرض المتاجر التابعة لها مباشرة */
   if (isDirectDisplaySection(parentSection)) {
     return stores.filter(store => store.section_id === sectionId);
   }
@@ -989,8 +978,6 @@ function getStoresForSection(sectionId) {
     allowedIds.includes(store.section_id)
   );
 }
-
-/* بطاقة المتجر */
 
 function renderStoreCard(store, source = "") {
   const cover = store.cover_image_url || "";
@@ -1018,8 +1005,6 @@ function renderStoreCard(store, source = "") {
     </article>
   `;
 }
-
-/* تسجيل نشاط المتجر */
 
 function canRecordActivity(storeId,eventType) {
   try {
@@ -1051,8 +1036,6 @@ async function recordActivity(storeId,eventType) {
   }
 }
 
-/* فتح المتجر */
-
 async function openStore(id,source = "") {
   const activities = [
     recordActivity(id,"view")
@@ -1067,8 +1050,6 @@ async function openStore(id,source = "") {
   location.href = "store.html?store_id=" + encodeURIComponent(id);
 }
 
-/* فتح القسم الرئيسي */
-
 function openCategory(id) {
   const section = sections.find(item => item.id === id);
   if (!section) return;
@@ -1082,7 +1063,6 @@ function openCategory(id) {
   document.getElementById("categoryDescription").textContent =
     section.description || categoryDescriptions[section.name] || "";
 
-  /* الأقسام المباشرة لا تعرض أي أقسام فرعية */
   const children = isDirectDisplaySection(section)
     ? []
     : sections.filter(item => item.parent_id === id);
@@ -1102,7 +1082,6 @@ function openCategory(id) {
   const categoryStores = document.getElementById("categoryStores");
 
   if (children.length) {
-    /* إذا كان للقسم أقسام فرعية، نعرضها أولاً */
     storesHeading.hidden = true;
     categoryStores.innerHTML = "";
   } else {
@@ -1124,8 +1103,6 @@ function openCategory(id) {
 
   window.scrollTo({top:0,behavior:"smooth"});
 }
-
-/* فتح القسم الفرعي */
 
 function openSubcategory(id) {
   const section = sections.find(item => item.id === id);
@@ -1163,8 +1140,6 @@ function openSubcategory(id) {
 
   window.scrollTo({top:0,behavior:"smooth"});
 }
-
-/* الأكثر زيارة */
 
 function renderFeaturedStores() {
   const container = document.getElementById("featuredStores");
@@ -1217,8 +1192,6 @@ function renderFeaturedStores() {
   `).join("");
 }
 
-/* رموز العروض */
-
 function offerIcon(offer) {
   const productText = (
     (offer.product_name || offer.name || offer.title || "")
@@ -1244,8 +1217,6 @@ function offerIcon(offer) {
 
   return "🍽️";
 }
-
-/* العروض اليومية */
 
 function renderOffers() {
   const container = document.getElementById("offers");
@@ -1308,8 +1279,6 @@ function renderOffers() {
   }).join("");
 }
 
-/* تحريك شرائط البطاقات */
-
 function scrollOffers(direction) {
   const track = document.getElementById("offers");
   const card = track.querySelector(".offer-card");
@@ -1335,8 +1304,6 @@ function scrollFeatured(direction) {
     behavior:"smooth"
   });
 }
-
-/* البحث */
 
 document.getElementById("searchInput").addEventListener("input",event => {
   const query = event.target.value.trim().toLowerCase();
