@@ -259,11 +259,11 @@ button:disabled {
 </div>
 
 <script>
-const SUPABASE_URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
+const SUPABASE_URL =
+  "https://gidmqmcgnebkoajfjbhv.supabase.co";
 
-// استخدم نفس Supabase publishable key الموجود
-// في ملفات مشروع دليل البلد الحالية.
-const SUPABASE_KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+const SUPABASE_KEY =
+  "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -279,13 +279,19 @@ const statusNames = {
   cancelled: "تم إلغاء الطلب"
 };
 
+/* قراءة رمز التتبع من رابط الصفحة */
+const urlParams = new URLSearchParams(location.search);
+const urlTrackingCode = urlParams.get("code");
+
 function showMessage(text, type) {
   const box = document.getElementById("message");
   box.textContent = text;
   box.className = "message " + type;
 }
 
+/* البحث عن الطلب */
 async function trackOrder() {
+
   const code = document
     .getElementById("trackingCode")
     .value.trim();
@@ -305,6 +311,7 @@ async function trackOrder() {
   document.getElementById("message").style.display = "none";
 
   try {
+
     const { data, error } = await supabaseClient.rpc(
       "track_customer_order",
       {
@@ -315,7 +322,10 @@ async function trackOrder() {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      showMessage("لم نعثر على طلب بهذا الرمز. تحقق من الرمز وحاول مجدداً.", "error");
+      showMessage(
+        "لم نعثر على طلب بهذا الرمز. تحقق من الرمز وحاول مجدداً.",
+        "error"
+      );
       return;
     }
 
@@ -331,12 +341,15 @@ async function trackOrder() {
       new Date(order.created_at).toLocaleString("ar");
 
     document.getElementById("totalAmount").textContent =
-      Number(order.total_amount).toLocaleString("ar") ;
+      Number(order.total_amount).toLocaleString("ar");
 
-    const productsList = document.getElementById("productsList");
+    const productsList =
+      document.getElementById("productsList");
+
     productsList.replaceChildren();
 
     (order.items || []).forEach(item => {
+
       const product = document.createElement("div");
       product.className = "product";
 
@@ -346,25 +359,54 @@ async function trackOrder() {
 
       const details = document.createElement("div");
       details.className = "product-details";
+
       details.textContent =
         "الكمية: " + item.quantity +
-        " × السعر: " + Number(item.unit_price).toLocaleString("ar");
+        " × السعر: " +
+        Number(item.unit_price).toLocaleString("ar");
 
       product.append(name, details);
       productsList.appendChild(product);
+
     });
 
     result.style.display = "block";
-    showMessage("تم العثور على طلبك بنجاح.", "success");
+
+    showMessage(
+      "تم العثور على طلبك بنجاح.",
+      "success"
+    );
 
   } catch (error) {
+
     console.error(error);
-    showMessage("حدث خطأ أثناء جلب الطلب. حاول مجدداً.", "error");
+
+    showMessage(
+      "حدث خطأ أثناء جلب الطلب. حاول مجدداً.",
+      "error"
+    );
+
   } finally {
+
     button.disabled = false;
     button.textContent = "متابعة الطلب";
+
   }
 }
+
+/* تعبئة الرمز والبحث تلقائياً عند فتح رابط المتابعة */
+window.addEventListener("DOMContentLoaded", function() {
+
+  if (urlTrackingCode) {
+
+    document.getElementById("trackingCode").value =
+      urlTrackingCode.trim();
+
+    trackOrder();
+
+  }
+
+});
 </script>
 
 </body>
