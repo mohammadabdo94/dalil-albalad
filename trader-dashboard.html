@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -35,6 +36,11 @@
       padding: 11px 16px;
       cursor: pointer;
       font-size: 15px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .logout { background: #a83232; color: white; }
@@ -128,6 +134,12 @@
       line-height: 1.7;
       font-size: 14px;
     }
+
+    #coverTestMessage {
+      margin-top: 12px;
+      line-height: 1.7;
+      font-size: 14px;
+    }
   </style>
 </head>
 
@@ -157,6 +169,20 @@
       <p>رقم الهاتف: <span id="storePhone">-</span></p>
       <p>العنوان: <span id="storeAddress">-</span></p>
       <p>حالة المتجر: <span class="status" id="storeStatus">-</span></p>
+
+      <hr style="border:0;border-top:1px solid #eee;margin:20px 0">
+
+      <h3>اختبار صورة الغلاف</h3>
+      <p class="muted">
+        اختبار مؤقت للتأكد من أن النظام يسمح للتاجر بتحديث غلاف متجره.
+        لن يتم تغيير رابط الصورة الحالي.
+      </p>
+
+      <button class="action-button" id="testCoverRpcBtn">
+        اختبار صلاحية تحديث الغلاف
+      </button>
+
+      <p id="coverTestMessage"></p>
     </div>
 
     <div class="section-card">
@@ -227,6 +253,7 @@
   const message = document.getElementById("message");
 
   let currentStoreId = null;
+  let currentCoverUrl = null;
   let ownProducts = [];
 
   function showOfferMessage(text, isError = false) {
@@ -291,7 +318,7 @@
       const { data: store, error: storeError } =
         await supabaseClient
           .from("stores")
-          .select("id, name, description, phone, address, is_active, section_id")
+          .select("id, name, description, phone, address, is_active, section_id, cover_image_url")
           .eq("owner_user_id", user.id)
           .maybeSingle();
 
@@ -302,6 +329,7 @@
       }
 
       currentStoreId = store.id;
+      currentCoverUrl = store.cover_image_url || null;
 
       const { data: section, error: sectionError } =
         await supabaseClient
@@ -345,6 +373,48 @@
       message.className = "error";
       message.textContent =
         "تعذر تحميل لوحة التاجر: " + error.message;
+    }
+  }
+
+  async function testCoverRpc() {
+    const button = document.getElementById("testCoverRpcBtn");
+    const result = document.getElementById("coverTestMessage");
+
+    button.disabled = true;
+    button.textContent = "جارٍ الاختبار...";
+    result.textContent = "";
+
+    try {
+      if (!currentStoreId) {
+        throw new Error("لم يتم تحميل بيانات المتجر.");
+      }
+
+      const { data, error } = await supabaseClient.rpc(
+        "update_store_cover",
+        {
+          p_store_id: currentStoreId,
+          p_cover_image_url: currentCoverUrl
+        }
+      );
+
+      if (error) throw error;
+
+      if (data !== true) {
+        throw new Error("لم تُرجع الدالة نتيجة النجاح المتوقعة.");
+      }
+
+      result.textContent =
+        "نجح الاختبار! الدالة سمحت بتحديث غلاف متجرك.";
+      result.className = "success-text";
+
+    } catch (error) {
+      result.textContent =
+        "فشل الاختبار: " + error.message;
+      result.className = "error";
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "اختبار صلاحية تحديث الغلاف";
     }
   }
 
@@ -591,6 +661,10 @@
 
   document.getElementById("addOfferBtn").addEventListener(
     "click", addOffer
+  );
+
+  document.getElementById("testCoverRpcBtn").addEventListener(
+    "click", testCoverRpc
   );
 
   document.getElementById("productsBtn").addEventListener(
