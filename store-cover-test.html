@@ -1,172 +1,231 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>اختبار حماية أغلفة المتاجر</title>
+  <title>اختبار حماية صور المتاجر - دليل البلد</title>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
     body {
-      font-family: Arial;
+      font-family: Arial, sans-serif;
       background: #101b30;
       color: white;
       padding: 20px;
       line-height: 1.8;
     }
+
+    h2 { color: #e0b85c; }
+
     button {
       width: 100%;
-      padding: 15px;
-      margin: 10px 0;
-      border: 0;
-      border-radius: 9px;
+      padding: 16px;
+      margin: 15px 0;
+      border: none;
+      border-radius: 10px;
       background: #d6ad55;
       color: #101b30;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: bold;
+      cursor: pointer;
     }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
     #result {
       background: #1d2b43;
       padding: 15px;
-      border-radius: 9px;
+      border-radius: 10px;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
+      min-height: 100px;
     }
   </style>
 </head>
+
 <body>
 
-<h2>اختبار حماية صور المتاجر</h2>
-<p>الحساب المطلوب: التاجر التجريبي الثالث</p>
+  <h2>اختبار حماية صور المتاجر</h2>
 
-<button onclick="runTest()">بدء اختبار الحماية</button>
+  <p>الحساب المطلوب: التاجر التجريبي الثالث</p>
 
-<div id="result">بانتظار بدء الاختبار...</div>
+  <button id="testButton" type="button">
+    بدء اختبار الحماية
+  </button>
 
-<script>
-const SUPABASE_URL =
-  "https://gidmqmcgnebkoajfjbhv.supabase.co";
+  <div id="result">الصفحة جاهزة. اضغط زر بدء الاختبار.</div>
 
-const SUPABASE_KEY =
-  "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+      const button = document.getElementById("testButton");
+      const result = document.getElementById("result");
 
-const MY_STORE =
-  "bb4170c9-2e71-4ecf-af09-d3ee3fd04086";
+      function log(message) {
+        result.textContent += "\n" + message;
+      }
 
-const OTHER_STORE =
-  "7859cc44-2bd9-4c48-9089-872350af871d";
+      button.addEventListener("click", async function () {
 
-const BUCKET = "store-covers";
+        button.disabled = true;
+        result.textContent = "بدأ الاختبار...";
 
-function log(message) {
-  document.getElementById("result").textContent +=
-    "\n" + message;
-}
+        try {
 
-async function runTest() {
-  const output = document.getElementById("result");
-  output.textContent = "بدأ الاختبار...\n";
+          if (!window.supabase) {
+            log("خطأ: مكتبة Supabase لم يتم تحميلها.");
+            return;
+          }
 
-  const { data: sessionData, error: sessionError } =
-    await supabase.auth.getSession();
+          const client = window.supabase.createClient(
+            "https://gidmqmcgnebkoajfjbhv.supabase.co",
+            "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm"
+          );
 
-  if (sessionError || !sessionData.session) {
-    log("فشل: لم نعثر على جلسة تسجيل دخول.");
-    log("تأكد أنك فتحت الصفحة من نفس موقع لوحة التاجر.");
-    return;
-  }
+          log("تم الاتصال بمكتبة Supabase.");
 
-  const user = sessionData.session.user;
+          const { data, error } = await client.auth.getSession();
 
-  log("تم العثور على جلسة المستخدم: " + user.id);
+          if (error) {
+            log("خطأ في قراءة الجلسة: " + error.message);
+            return;
+          }
 
-  if (user.id !== "06e21427-10ec-40dc-960e-b87b31c37753") {
-    log("توقف الاختبار: الحساب الحالي ليس حساب التاجر الثالث.");
-    return;
-  }
+          if (!data.session) {
+            log("لم يتم العثور على جلسة دخول في صفحة الاختبار.");
+            log("قد تكون جلسة لوحة التاجر غير متاحة لهذه الصفحة.");
+            return;
+          }
 
-  // صورة PNG صغيرة جداً للاختبار
-  const pngBase64 =
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=";
+          const user = data.session.user;
 
-  const binary = atob(pngBase64);
-  const bytes = new Uint8Array(binary.length);
+          log("تم العثور على جلسة المستخدم.");
+          log("معرّف الحساب: " + user.id);
 
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
+          const expectedUser =
+            "06e21427-10ec-40dc-960e-b87b31c37753";
 
-  const file = new Blob([bytes], { type: "image/png" });
-  const filename = "security-test-" + Date.now() + ".png";
+          if (user.id !== expectedUser) {
+            log("توقف الاختبار: الحساب الحالي ليس التاجر التجريبي الثالث.");
+            return;
+          }
 
-  // الاختبار الأول: متجر التاجر نفسه
-  log("\n1) تجربة الرفع إلى متجر الخدمات الثالث...");
+          const myStore =
+            "bb4170c9-2e71-4ecf-af09-d3ee3fd04086";
 
-  const ownPath = MY_STORE + "/" + filename;
+          const otherStore =
+            "7859cc44-2bd9-4c48-9089-872350af871d";
 
-  const ownUpload = await supabase.storage
-    .from(BUCKET)
-    .upload(ownPath, file, {
-      contentType: "image/png",
-      upsert: false
+          const bucket = "store-covers";
+
+          const pngBase64 =
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=";
+
+          const binary = atob(pngBase64);
+          const bytes = new Uint8Array(binary.length);
+
+          for (let i = 0; i < binary.length; i++) {
+            bytes[i] = binary.charCodeAt(i);
+          }
+
+          const file = new Blob(
+            [bytes],
+            { type: "image/png" }
+          );
+
+          const filename =
+            "security-test-" + Date.now() + ".png";
+
+          // الاختبار الأول: متجر التاجر نفسه
+
+          log("\nالاختبار الأول: الرفع إلى متجرك الخاص.");
+
+          const ownPath = myStore + "/" + filename;
+
+          const ownResult = await client.storage
+            .from(bucket)
+            .upload(ownPath, file, {
+              contentType: "image/png",
+              upsert: false
+            });
+
+          if (ownResult.error) {
+
+            log("لم ينجح الرفع إلى متجرك.");
+            log(ownResult.error.message);
+
+          } else {
+
+            log("نجح الرفع إلى متجرك.");
+
+            const removeOwn = await client.storage
+              .from(bucket)
+              .remove([ownPath]);
+
+            if (removeOwn.error) {
+              log("تعذر حذف ملف الاختبار الخاص: " +
+                removeOwn.error.message);
+            } else {
+              log("تم حذف ملف الاختبار الخاص.");
+            }
+          }
+
+          // الاختبار الثاني: متجر تاجر آخر
+
+          log("\nالاختبار الثاني: الرفع إلى ملحمة الاختبار.");
+
+          const otherPath = otherStore + "/" + filename;
+
+          const otherResult = await client.storage
+            .from(bucket)
+            .upload(otherPath, file, {
+              contentType: "image/png",
+              upsert: false
+            });
+
+          if (otherResult.error) {
+
+            log("نجاح الحماية: تم رفض الرفع إلى متجر آخر.");
+            log("رسالة النظام: " + otherResult.error.message);
+
+          } else {
+
+            log("تحذير أمني: نجح الرفع إلى متجر تاجر آخر!");
+            log("يجب مراجعة سياسات Storage.");
+
+            const cleanup = await client.storage
+              .from(bucket)
+              .remove([otherPath]);
+
+            if (cleanup.error) {
+              log("تعذر حذف ملف الاختبار الآخر: " +
+                cleanup.error.message);
+            } else {
+              log("تم حذف ملف الاختبار الآخر.");
+            }
+          }
+
+          log("\nانتهى الاختبار.");
+
+        } catch (error) {
+
+          log("حدث خطأ غير متوقع:");
+          log(error.message || String(error));
+
+        } finally {
+
+          button.disabled = false;
+
+        }
+
+      });
+
     });
-
-  if (ownUpload.error) {
-    log("فشل الرفع إلى المتجر الخاص:");
-    log(ownUpload.error.message);
-  } else {
-    log("نجح الرفع إلى المتجر الخاص.");
-
-    const cleanup = await supabase.storage
-      .from(BUCKET)
-      .remove([ownPath]);
-
-    if (cleanup.error) {
-      log("تنبيه: تعذر حذف صورة الاختبار: " + cleanup.error.message);
-    } else {
-      log("تم حذف صورة الاختبار بنجاح.");
-    }
-  }
-
-  // الاختبار الثاني: متجر تاجر آخر
-  log("\n2) تجربة الرفع إلى ملحمة الاختبار...");
-
-  const otherPath = OTHER_STORE + "/" + filename;
-
-  const otherUpload = await supabase.storage
-    .from(BUCKET)
-    .upload(otherPath, file, {
-      contentType: "image/png",
-      upsert: false
-    });
-
-  if (otherUpload.error) {
-    log("ممتاز: النظام رفض الرفع إلى متجر التاجر الآخر.");
-    log(otherUpload.error.message);
-  } else {
-    log("تحذير: الرفع إلى متجر آخر نجح!");
-    log("يجب إيقاف التنفيذ ومراجعة سياسات الحماية فوراً.");
-
-    const cleanupOther = await supabase.storage
-      .from(BUCKET)
-      .remove([otherPath]);
-
-    if (cleanupOther.error) {
-      log("تعذر حذف ملف الاختبار الآخر: " + cleanupOther.error.message);
-    } else {
-      log("تم حذف ملف الاختبار الآخر.");
-    }
-  }
-
-  log("\nانتهى الاختبار.");
-}
-</script>
+  </script>
 
 </body>
 </html>
