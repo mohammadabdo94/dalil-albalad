@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -58,6 +57,7 @@ button,.contact a{
   align-items:center;
   border-bottom:1px solid #eee;
   padding:13px 0;
+  scroll-margin-top:18px;
 }
 .product:last-child{border:0}
 .product img{
@@ -129,6 +129,53 @@ button:disabled{opacity:.5;cursor:not-allowed}
   line-height:1.9;
 }
 .error{color:#b42318}
+
+/* تمييز المنتج الذي وصل إليه الزبون من بطاقة العرض */
+.product.selected-offer{
+  border:2px solid #d7ad55;
+  border-radius:13px;
+  padding:13px;
+  margin:10px 0;
+  background:#fffaf0;
+  box-shadow:0 4px 15px #d7ad5525;
+}
+.offer-badge{
+  display:inline-block;
+  background:#f3d994;
+  color:#172b4d;
+  border-radius:20px;
+  padding:4px 9px;
+  font-size:11px;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+.offer-prices{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-top:5px;
+}
+.offer-old-price{
+  color:#999;
+  text-decoration:line-through;
+  font-size:13px;
+}
+.offer-new-price{
+  color:#16834b;
+  font-weight:bold;
+  font-size:17px;
+}
+.offer-selected-note{
+  background:#fff8e8;
+  border:1px solid #ead49f;
+  color:#72551c;
+  border-radius:9px;
+  padding:10px;
+  margin:10px 0;
+  line-height:1.7;
+}
+
 footer{text-align:center;color:#777;padding:20px}
 </style>
 </head>
@@ -210,12 +257,17 @@ footer{text-align:center;color:#777;padding:20px}
 const SUPABASE_URL =
   "https://gidmqmcgnebkoajfjbhv.supabase.co";
 
-/* ضع هنا المفتاح العام publishable أو anon فقط */
-const SUPABASE_KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+const SUPABASE_KEY =
+  "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+
+/* قراءة معرف المتجر والمنتج من الرابط */
+const urlParams = new URLSearchParams(location.search);
 
 const STORE_ID =
-  new URLSearchParams(location.search).get("store_id")
+  urlParams.get("store_id")
   || "7859cc44-2bd9-4c48-9089-872350af871d";
+
+const PRODUCT_ID = urlParams.get("product_id") || "";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -224,6 +276,7 @@ const db = window.supabase.createClient(
 
 let store = null;
 let products = [];
+let storeOffers = [];
 let cart = {};
 
 /* حماية عرض النصوص */
@@ -242,6 +295,34 @@ function money(value){
   return Number(value).toLocaleString("ar-SY") + " ل.س";
 }
 
+/* الحصول على العرض الساري للمنتج */
+function getProductOffer(productId){
+  return storeOffers.find(offer =>
+    offer.product_id === productId &&
+    offer.store_id === STORE_ID
+  ) || null;
+}
+
+/* تحديد السعر الذي سيظهر للزبون */
+function getProductPrice(product){
+  const offer = getProductOffer(product.id);
+
+  if(
+    offer &&
+    Number(offer.offer_price) > 0 &&
+    Number(offer.offer_price) < Number(product.price)
+  ){
+    return Number(offer.offer_price);
+  }
+
+  return Number(product.price);
+}
+
+/* هل المنتج لديه عرض صالح؟ */
+function hasValidOffer(product){
+  return getProductPrice(product) < Number(product.price);
+}
+
 /* رقم الهاتف بصيغة مناسبة للاتصال */
 function phoneNumber(value){
   let number = String(value || "").replace(/\D/g,"");
@@ -255,25 +336,43 @@ function phoneNumber(value){
   return number;
 }
 
-/* تحميل بيانات المتجر والمنتجات */
+/* تحميل بيانات المتجر والعروض والمنتجات */
 async function loadStore(){
 
   const container = document.getElementById("products");
 
   try{
-    const {data,error} = await db.rpc(
-      "get_public_store_catalog",
-      {p_store_id:STORE_ID}
-    );
 
-    if(error) throw error;
+    const [catalogResult,offersResult] = await Promise.all([
 
-    if(!data || !data.length){
+      db.rpc(
+        "get_public_store_catalog",
+        {p_store_id:STORE_ID}
+      ),
+
+      db.rpc("get_public_daily_offers")
+    ]);
+
+    if(catalogResult.error){
+      throw catalogResult.error;
+    }
+
+    if(!catalogResult.data || !catalogResult.data.length){
       throw new Error("المتجر غير موجود أو غير نشط.");
     }
 
-    store = data[0];
+    store = catalogResult.data[0];
     products = store.products || [];
+
+    /* العروض خدمة إضافية؛ إذا تعذر تحميلها يبقى المتجر متاحاً */
+    if(offersResult.error){
+      console.error("تعذر تحميل العروض:",offersResult.error);
+      storeOffers = [];
+    }else{
+      storeOffers = (offersResult.data || []).filter(offer =>
+        offer.store_id === STORE_ID
+      );
+    }
 
     document.getElementById("storeName").textContent =
       store.store_name;
@@ -302,6 +401,27 @@ async function loadStore(){
 
     renderProducts();
 
+    /* الوصول تلقائياً إلى المنتج المحدد في الرابط */
+    if(PRODUCT_ID){
+      const selectedProduct = products.find(
+        product => product.id === PRODUCT_ID
+      );
+
+      if(selectedProduct){
+        requestAnimationFrame(() => {
+          const productElement =
+            document.getElementById("product-" + PRODUCT_ID);
+
+          if(productElement){
+            productElement.scrollIntoView({
+              behavior:"smooth",
+              block:"center"
+            });
+          }
+        });
+      }
+    }
+
   }catch(error){
     container.innerHTML =
       '<p class="error">تعذر تحميل المتجر: ' +
@@ -319,7 +439,22 @@ function renderProducts(){
     return;
   }
 
-  container.innerHTML = products.map(product => {
+  const selectedProductExists = PRODUCT_ID
+    ? products.some(product => product.id === PRODUCT_ID)
+    : true;
+
+  let selectedNotice = "";
+
+  if(PRODUCT_ID && !selectedProductExists){
+    selectedNotice = `
+      <div class="offer-selected-note">
+        المنتج المطلوب غير متاح حالياً في هذا المتجر.
+        يمكنك تصفح بقية المنتجات.
+      </div>
+    `;
+  }
+
+  container.innerHTML = selectedNotice + products.map(product => {
 
     const image = product.image_url
       ? '<img src="' + escapeHTML(product.image_url) +
@@ -327,14 +462,43 @@ function renderProducts(){
         '" onerror="this.style.display=\'none\'">'
       : '<div style="width:95px;height:95px;background:#eee;border-radius:10px"></div>';
 
+    const isSelected = PRODUCT_ID === product.id;
+    const hasOffer = hasValidOffer(product);
+    const currentPrice = getProductPrice(product);
+
+    const productClass = isSelected
+      ? "product selected-offer"
+      : "product";
+
+    const offerLabel = isSelected
+      ? '<span class="offer-badge">★ هذا المنتج عليه عرض</span>'
+      : hasOffer
+        ? '<span class="offer-badge">عرض يومي</span>'
+        : "";
+
+    const priceHTML = hasOffer
+      ? `
+        <div class="offer-prices">
+          <span class="offer-old-price">${money(product.price)}</span>
+          <span class="offer-new-price">${money(currentPrice)}</span>
+        </div>
+      `
+      : `<div class="price">${money(product.price)}</div>`;
+
     return `
-      <div class="product">
+      <div class="${productClass}" id="product-${escapeHTML(product.id)}">
         ${image}
+
         <div class="product-info">
+          ${offerLabel}
+
           <h3>${escapeHTML(product.name)}</h3>
+
           <div>${escapeHTML(product.description || "")}</div>
-          <div class="price">${money(product.price)}</div>
-          <button class="add" onclick="addToCart('${product.id}')">
+
+          ${priceHTML}
+
+          <button class="add" onclick="addToCart('${escapeHTML(product.id)}')">
             إضافة إلى السلة
           </button>
         </div>
@@ -371,7 +535,7 @@ function changeQuantity(id,amount){
   renderCart();
 }
 
-/* عرض السلة */
+/* عرض السلة مع تطبيق سعر العرض */
 function renderCart(){
 
   const container = document.getElementById("cartItems");
@@ -391,20 +555,38 @@ function renderCart(){
     const product = products.find(p => p.id === id);
     if(!product) return "";
 
-    total += Number(product.price) * quantity;
+    const unitPrice = getProductPrice(product);
+    const lineTotal = unitPrice * quantity;
+
+    total += lineTotal;
+
+    const offer = hasValidOffer(product);
 
     return `
       <div class="cart-item">
         <div>
           <strong>${escapeHTML(product.name)}</strong>
-          <div>${money(product.price * quantity)}</div>
+
+          <div>
+            ${offer
+              ? `<span class="offer-old-price">${money(product.price * quantity)}</span><br>`
+              : ""
+            }
+            <span>${money(lineTotal)}</span>
+          </div>
+
+          ${offer
+            ? '<small style="color:#16834b">تم تطبيق سعر العرض</small>'
+            : ""
+          }
         </div>
+
         <div class="qty">
           <button type="button"
-            onclick="changeQuantity('${id}',1)">+</button>
+            onclick="changeQuantity('${escapeHTML(id)}',1)">+</button>
           ${quantity}
           <button type="button"
-            onclick="changeQuantity('${id}',-1)">−</button>
+            onclick="changeQuantity('${escapeHTML(id)}',-1)">−</button>
         </div>
       </div>
     `;
