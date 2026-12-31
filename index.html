@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -40,8 +39,6 @@
       width:min(100% - 28px,1050px);
       margin:auto;
     }
-
-    /* رأس الصفحة - ارتفاع مخفّض */
 
     header {
       background:linear-gradient(135deg,var(--navy),#21385e);
@@ -216,6 +213,17 @@
       overflow:hidden;
       box-shadow:var(--shadow);
       scroll-snap-align:start;
+      cursor:pointer;
+      transition:transform .18s, box-shadow .18s;
+    }
+
+    .offer-card:active {
+      transform:scale(.98);
+    }
+
+    .offer-card:focus-visible {
+      outline:3px solid var(--gold);
+      outline-offset:3px;
     }
 
     .offer-image {
@@ -1050,6 +1058,20 @@ async function openStore(id,source = "") {
   location.href = "store.html?store_id=" + encodeURIComponent(id);
 }
 
+/* فتح المتجر مباشرة على المنتج صاحب العرض */
+async function openOffer(storeId,productId) {
+  if (!storeId || !productId) {
+    alert("تعذر فتح العرض لعدم توفر بيانات المتجر أو المنتج.");
+    return;
+  }
+
+  await recordActivity(storeId,"view");
+
+  location.href =
+    "store.html?store_id=" + encodeURIComponent(storeId) +
+    "&product_id=" + encodeURIComponent(productId);
+}
+
 function openCategory(id) {
   const section = sections.find(item => item.id === id);
   if (!section) return;
@@ -1240,8 +1262,20 @@ function renderOffers() {
     const oldPrice = offer.original_price ?? "";
     const storeName = offer.store_name || offer.store || "";
 
+    const storeId = offer.store_id || "";
+    const productId = offer.product_id || "";
+    const canOpen = Boolean(storeId && productId);
+
     return `
-      <article class="offer-card">
+      <article
+        class="offer-card"
+        ${canOpen
+          ? `role="link" tabindex="0"
+             onclick="openOffer('${escapeHTML(storeId)}','${escapeHTML(productId)}')"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openOffer('${escapeHTML(storeId)}','${escapeHTML(productId)}')}"`
+          : 'aria-disabled="true"'
+        }>
+
         <div class="offer-image">
           ${image
             ? `<img src="${escapeHTML(image)}"
@@ -1264,12 +1298,12 @@ function renderOffers() {
 
           <div class="prices">
             ${price !== ""
-              ? `<span class="new-price">السعر بعد العرض: ${escapeHTML(price)}</span>`
+              ? `<span class="new-price">السعر بعد العرض: ${escapeHTML(price)} ل.س</span>`
               : ""
             }
 
             ${oldPrice !== ""
-              ? `<span class="old-price">السعر السابق: ${escapeHTML(oldPrice)}</span>`
+              ? `<span class="old-price">السعر السابق: ${escapeHTML(oldPrice)} ل.س</span>`
               : ""
             }
           </div>
