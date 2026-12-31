@@ -92,9 +92,7 @@
       font-size: 13px;
     }
 
-    .welcome {
-      margin-top: 27px;
-    }
+    .welcome { margin-top: 27px; }
 
     .welcome h2 {
       margin: 0 0 5px;
@@ -119,7 +117,7 @@
     }
 
     .search span {
-      font-size: 20px;
+      font-size: 23px;
       color: var(--gold);
     }
 
@@ -133,7 +131,7 @@
       font-size: 14px;
     }
 
-    main { padding: 25px 0 40px; }
+    main { padding: 20px 0 40px; }
 
     .section-heading {
       display: flex;
@@ -153,6 +151,157 @@
       color: var(--muted);
       font-size: 12px;
     }
+
+    /* العروض اليومية */
+
+    .offers-section {
+      margin: 0 -14px 28px;
+      padding: 0 14px;
+    }
+
+    .offers-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 5px 0 13px;
+    }
+
+    .offers-heading h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .offers-heading span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .offers-wrapper {
+      position: relative;
+    }
+
+    .offers-track {
+      display: flex;
+      flex-direction: row;
+      direction: ltr;
+      gap: 13px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 3px 1px 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .offers-track::-webkit-scrollbar { display: none; }
+
+    .offer-card {
+      direction: rtl;
+      flex: 0 0 clamp(260px, 78vw, 340px);
+      min-width: 0;
+      background: white;
+      border: 1px solid #eadfc8;
+      border-radius: 19px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      scroll-snap-align: start;
+    }
+
+    .offer-image {
+      height: 145px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, #101c35, #263d62);
+    }
+
+    .offer-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .offer-placeholder {
+      font-size: 58px;
+      color: var(--gold-light);
+      filter: drop-shadow(0 5px 10px #0005);
+    }
+
+    .offer-label {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--gold);
+      color: var(--navy);
+      border-radius: 20px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .offer-info { padding: 13px 14px 15px; }
+
+    .offer-info h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .offer-info p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 4px 0 9px;
+    }
+
+    .prices {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .new-price {
+      color: #188452;
+      font-weight: 900;
+      font-size: 17px;
+    }
+
+    .old-price {
+      color: #999;
+      text-decoration: line-through;
+      font-size: 12px;
+    }
+
+    .offer-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .offer-arrow {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      background: white;
+      color: var(--navy);
+      cursor: pointer;
+      font-size: 18px;
+      display: grid;
+      place-items: center;
+    }
+
+    .offer-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* الأقسام */
 
     .categories {
       display: grid;
@@ -175,14 +324,15 @@
     .category-card:active { transform: scale(.97); }
 
     .category-icon {
-      width: 53px;
-      height: 53px;
-      margin: 0 auto 8px;
+      width: 55px;
+      height: 55px;
+      margin: 0 auto 9px;
       display: grid;
       place-items: center;
       border-radius: 17px;
-      background: #f8f2e5;
-      font-size: 27px;
+      background: linear-gradient(145deg, #fbf5e8, #f1e4c7);
+      border: 1px solid #eadbb9;
+      font-size: 28px;
     }
 
     .category-card h3 {
@@ -197,73 +347,20 @@
       margin: 3px 0 0;
     }
 
-    .offers {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .offer-card, .store-card {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-
-    .offer-image {
-      height: 120px;
-      background: #e9edf4;
-      display: grid;
-      place-items: center;
-      color: var(--muted);
-      font-size: 30px;
-      overflow: hidden;
-    }
-
-    .offer-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .offer-info, .store-info { padding: 11px; }
-
-    .offer-info h3, .store-info h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-    }
-
-    .offer-info p, .store-info p {
-      color: var(--muted);
-      font-size: 12px;
-      margin: 4px 0;
-    }
-
-    .prices {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 7px;
-      font-size: 13px;
-    }
-
-    .new-price {
-      color: #188452;
-      font-weight: 900;
-    }
-
-    .old-price {
-      color: #999;
-      text-decoration: line-through;
-      font-size: 11px;
-    }
+    /* المتاجر */
 
     .stores {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
+    }
+
+    .store-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
     }
 
     .store-cover {
@@ -294,8 +391,22 @@
 
     .store-cover .store-symbol {
       color: var(--gold-light);
-      font-size: 32px;
+      font-size: 34px;
       z-index: 1;
+    }
+
+    .store-info { padding: 11px; }
+
+    .store-info h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .store-info p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 4px 0;
     }
 
     .store-info button {
@@ -368,13 +479,18 @@
 
     @media (min-width: 650px) {
       .categories { grid-template-columns: repeat(3, 1fr); }
-      .offers, .stores { grid-template-columns: repeat(3, 1fr); }
+      .stores { grid-template-columns: repeat(3, 1fr); }
       .welcome h2 { font-size: 29px; }
     }
 
     @media (min-width: 900px) {
       .categories { grid-template-columns: repeat(5, 1fr); }
-      .offers, .stores { grid-template-columns: repeat(4, 1fr); }
+      .stores { grid-template-columns: repeat(4, 1fr); }
+      .offers-section {
+        margin-left: 0;
+        margin-right: 0;
+        padding: 0;
+      }
     }
   </style>
 </head>
@@ -410,6 +526,26 @@
 
 <main class="container">
 
+  <!-- العروض اليومية في أعلى الصفحة -->
+  <section class="offers-section" id="offersSection">
+    <div class="offers-heading">
+      <h2>🔥 العروض اليومية</h2>
+      <span>اسحب لمشاهدة المزيد ←</span>
+    </div>
+
+    <div class="offers-wrapper">
+      <div id="offers" class="offers-track">
+        <div class="loading">جاري تحميل العروض...</div>
+      </div>
+
+      <div class="offer-controls">
+        <button class="offer-arrow" onclick="scrollOffers(1)" aria-label="العرض التالي">‹</button>
+        <span class="offer-hint">اسحب يميناً أو يساراً</span>
+        <button class="offer-arrow" onclick="scrollOffers(-1)" aria-label="العرض السابق">›</button>
+      </div>
+    </div>
+  </section>
+
   <div id="homeView">
 
     <div class="section-heading">
@@ -419,15 +555,6 @@
 
     <div id="categories" class="categories">
       <div class="loading">جاري تحميل الأقسام...</div>
-    </div>
-
-    <div class="section-heading">
-      <h2>🔥 العروض اليومية</h2>
-      <small>أحدث عروض المتاجر</small>
-    </div>
-
-    <div id="offers" class="offers">
-      <div class="loading">جاري تحميل العروض...</div>
     </div>
 
     <div class="section-heading">
@@ -568,7 +695,6 @@ async function loadData() {
 
 function renderCategories() {
   const roots = sections.filter(section => !section.parent_id);
-
   const container = document.getElementById("categories");
 
   if (!roots.length) {
@@ -663,6 +789,9 @@ function openCategory(id) {
 
   document.getElementById("storesTitle").textContent =
     children.length ? "المتاجر المتاحة" : "المتاجر ومقدمو الخدمة";
+
+  const back = document.querySelector("#categoryView .back-button");
+  back.onclick = showHome;
 }
 
 function openSubcategory(id) {
@@ -706,16 +835,35 @@ function renderFeaturedStores() {
     .map(renderStoreCard).join("");
 }
 
+function offerIcon(offer) {
+  const text = (
+    (offer.product_name || offer.name || offer.title || "") + " " +
+    (offer.store_name || offer.store || "")
+  ).toLowerCase();
+
+  if (text.includes("شاورما")) return "🌯";
+  if (text.includes("مشوي") || text.includes("مشاوي")) return "🍖";
+  if (text.includes("كريسبي") || text.includes("كرسبي")) return "🍗";
+  if (text.includes("فروج") || text.includes("دجاج")) return "🍗";
+  if (text.includes("لحم") || text.includes("لحمة")) return "🥩";
+  if (text.includes("بيتزا")) return "🍕";
+  if (text.includes("حلويات") || text.includes("كيك")) return "🍰";
+  if (text.includes("قهوة")) return "☕";
+  if (text.includes("عصير")) return "🧃";
+
+  return "🎁";
+}
+
 function renderOffers() {
   const container = document.getElementById("offers");
 
   if (!offers.length) {
     container.innerHTML =
-      '<div class="empty">لا توجد عروض يومية حالياً. تابعنا لتشاهد أحدث العروض.</div>';
+      '<div class="empty">لا توجد عروض يومية حالياً.</div>';
     return;
   }
 
-  container.innerHTML = offers.slice(0, 8).map(offer => {
+  container.innerHTML = offers.slice(0, 12).map(offer => {
     const name = offer.product_name || offer.name || offer.title || "عرض خاص";
     const image = offer.image_url || offer.product_image_url || offer.product_image || "";
     const price = offer.offer_price ?? offer.price ?? "";
@@ -726,16 +874,22 @@ function renderOffers() {
       <article class="offer-card">
         <div class="offer-image">
           ${image
-            ? `<img src="${escapeHTML(image)}" alt="">`
-            : "🔥"
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(name)}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
+            : ""
           }
+          <span class="offer-placeholder" ${image ? 'style="display:none"' : ""}>
+            ${offerIcon(offer)}
+          </span>
+          <span class="offer-label">عرض يومي</span>
         </div>
+
         <div class="offer-info">
           <h3>${escapeHTML(name)}</h3>
           <p>${escapeHTML(storeName)}</p>
+
           <div class="prices">
             <span class="new-price">${escapeHTML(price)}</span>
-            ${oldPrice
+            ${oldPrice !== ""
               ? `<span class="old-price">${escapeHTML(oldPrice)}</span>`
               : ""
             }
@@ -746,11 +900,26 @@ function renderOffers() {
   }).join("");
 }
 
+function scrollOffers(direction) {
+  const track = document.getElementById("offers");
+  const card = track.querySelector(".offer-card");
+  if (!card) return;
+
+  const amount = card.getBoundingClientRect().width + 13;
+
+  track.scrollBy({
+    left: direction * amount,
+    behavior: "smooth"
+  });
+}
+
 document.getElementById("searchInput").addEventListener("input", event => {
   const query = event.target.value.trim().toLowerCase();
 
   if (!query) {
-    showHome();
+    document.getElementById("homeView").hidden = false;
+    document.getElementById("categoryView").hidden = true;
+    document.getElementById("searchView").hidden = true;
     return;
   }
 
@@ -773,12 +942,16 @@ document.getElementById("searchInput").addEventListener("input", event => {
     ${matchedSections.map(section => `
       <div class="category-card"
            onclick="openCategory('${section.id}')">
-        <div class="category-icon">📁</div>
+        <div class="category-icon">
+          ${icons[section.name] || "📁"}
+        </div>
         <h3>${escapeHTML(section.name)}</h3>
         <p>قسم</p>
       </div>
     `).join("")}
+
     ${matchedStores.map(renderStoreCard).join("")}
+
     ${!matchedSections.length && !matchedStores.length
       ? '<div class="empty">لم نجد نتائج مطابقة لبحثك.</div>'
       : ""
