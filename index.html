@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -185,13 +186,13 @@
       display:flex;
       flex-direction:row;
       direction:ltr;
-      gap:13px;
+      gap:11px;
       overflow-x:auto;
       overflow-y:hidden;
       scroll-behavior:smooth;
       scroll-snap-type:x mandatory;
       scrollbar-width:none;
-      padding:3px 1px 12px;
+      padding:3px 1px 10px;
       -webkit-overflow-scrolling:touch;
     }
 
@@ -200,20 +201,27 @@
       display:none;
     }
 
+    /* بطاقة عرض أفقية ومختصرة */
+
     .offer-card {
       direction:rtl;
-      flex:0 0 clamp(260px,78vw,340px);
+      flex:0 0 clamp(270px,82vw,340px);
       min-width:0;
+      min-height:112px;
+      display:flex;
+      flex-direction:row;
       background:white;
       border:1px solid #eadfc8;
-      border-radius:19px;
+      border-radius:16px;
       overflow:hidden;
       box-shadow:var(--shadow);
       scroll-snap-align:start;
     }
 
     .offer-image {
-      height:145px;
+      flex:0 0 105px;
+      width:105px;
+      min-height:112px;
       position:relative;
       display:grid;
       place-items:center;
@@ -224,58 +232,69 @@
     .offer-image img {
       width:100%;
       height:100%;
+      min-height:112px;
       object-fit:cover;
+      position:absolute;
+      inset:0;
     }
 
     .offer-placeholder {
-      font-size:58px;
+      font-size:40px;
       color:var(--gold-light);
       filter:drop-shadow(0 5px 10px #0005);
     }
 
     .offer-label {
       position:absolute;
-      top:10px;
-      right:10px;
+      top:7px;
+      right:6px;
       background:var(--gold);
       color:var(--navy);
       border-radius:20px;
-      padding:4px 11px;
-      font-size:11px;
+      padding:3px 7px;
+      font-size:9px;
       font-weight:900;
     }
 
-    .offer-info { padding:13px 14px 15px; }
+    .offer-info {
+      flex:1;
+      min-width:0;
+      padding:10px 11px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
 
     .offer-info h3 {
       margin:0;
-      font-size:15px;
+      font-size:14px;
       font-weight:900;
+      line-height:1.5;
     }
 
     .offer-info p {
       color:var(--muted);
-      font-size:12px;
-      margin:4px 0 9px;
+      font-size:11px;
+      margin:3px 0 7px;
     }
 
     .prices {
       display:flex;
-      align-items:center;
-      flex-wrap:wrap;
-      gap:8px;
+      flex-direction:column;
+      align-items:flex-start;
+      gap:2px;
     }
 
     .new-price {
       color:#188452;
       font-weight:900;
-      font-size:15px;
+      font-size:13px;
     }
 
     .old-price {
       color:#999;
       text-decoration:line-through;
-      font-size:12px;
+      font-size:11px;
     }
 
     .offer-controls,
@@ -288,8 +307,8 @@
     }
 
     .offer-arrow {
-      width:34px;
-      height:34px;
+      width:32px;
+      height:32px;
       border:1px solid var(--border);
       border-radius:50%;
       background:white;
@@ -305,7 +324,7 @@
       color:var(--muted);
     }
 
-    /* الأقسام الرئيسية وأغلفتها */
+    /* الأقسام الرئيسية */
 
     .categories {
       display:grid;
@@ -325,9 +344,7 @@
       transition:.2s;
     }
 
-    .category-card:active {
-      transform:scale(.97);
-    }
+    .category-card:active { transform:scale(.97); }
 
     .category-card.main-category {
       padding:0;
@@ -360,11 +377,7 @@
       content:"";
       position:absolute;
       inset:0;
-      background:linear-gradient(
-        to top,
-        rgba(16,28,53,.45),
-        transparent 65%
-      );
+      background:linear-gradient(to top,rgba(16,28,53,.45),transparent 65%);
       pointer-events:none;
     }
 
@@ -377,9 +390,7 @@
       font-size:42px;
     }
 
-    .category-content {
-      padding:10px 7px 13px;
-    }
+    .category-content { padding:10px 7px 13px; }
 
     .category-card.main-category h3 {
       font-size:14px;
@@ -392,7 +403,7 @@
       margin:3px 0 0;
     }
 
-    /* المتاجر */
+    /* المتاجر داخل الأقسام */
 
     .stores {
       display:grid;
@@ -426,6 +437,7 @@
       height:150px;
       border:1px solid #d7ad5540;
       border-radius:50%;
+      pointer-events:none;
     }
 
     .store-cover img {
@@ -433,6 +445,7 @@
       height:100%;
       object-fit:cover;
       position:absolute;
+      inset:0;
     }
 
     .store-cover .store-symbol {
@@ -468,7 +481,7 @@
       cursor:pointer;
     }
 
-    /* المتاجر الأكثر بحثاً */
+    /* الأكثر زيارة - بطاقات أفقية */
 
     .featured-section {
       margin:0 -14px 28px;
@@ -496,28 +509,53 @@
 
     .featured-track .store-card {
       direction:rtl;
-      flex:0 0 clamp(260px,78vw,340px);
+      flex:0 0 clamp(270px,82vw,340px);
+      display:flex;
+      flex-direction:row;
+      min-height:112px;
       scroll-snap-align:start;
     }
 
-    .featured-track .store-cover { height:145px; }
+    .featured-track .store-cover {
+      flex:0 0 105px;
+      width:105px;
+      height:auto;
+      min-height:112px;
+    }
 
-    .featured-track .store-info { padding:13px 14px 15px; }
+    .featured-track .store-info {
+      flex:1;
+      min-width:0;
+      padding:10px 11px;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+    }
 
-    .featured-track .store-info h3 { font-size:15px; }
+    .featured-track .store-info h3 { font-size:14px; }
 
-    .featured-track .store-info p { min-height:24px; }
+    .featured-track .store-info p {
+      font-size:11px;
+      margin:3px 0;
+      min-height:0;
+    }
+
+    .featured-track .store-info button {
+      margin-top:5px;
+      padding:6px;
+      font-size:11px;
+    }
 
     .featured-rank {
       position:absolute;
-      top:10px;
-      right:10px;
+      top:7px;
+      right:5px;
       z-index:2;
       background:var(--gold);
       color:var(--navy);
       border-radius:20px;
-      padding:4px 10px;
-      font-size:11px;
+      padding:3px 7px;
+      font-size:9px;
       font-weight:900;
     }
 
@@ -626,7 +664,6 @@
 
 <main class="container">
 
-  <!-- العروض اليومية: تظهر في الرئيسية فقط -->
   <section class="offers-section" id="offersSection">
     <div class="offers-heading">
       <h2>🔥 العروض اليومية</h2>
@@ -657,12 +694,11 @@
       <div class="loading">جاري تحميل الأقسام...</div>
     </div>
 
-    <!-- المتاجر الأكثر بحثاً -->
     <section class="featured-section">
       <div class="featured-heading">
         <div>
-          <h2>⭐ متاجر وخدمات مميزة</h2>
-          <small>مرتبة حسب بحث الزبائن وزياراتهم</small>
+          <h2>⭐ الأكثر زيارة</h2>
+          <small>المتاجر التي تحظى بأكبر عدد من الزيارات</small>
         </div>
       </div>
 
@@ -692,7 +728,7 @@
 
     <div id="subcategories" class="categories"></div>
 
-    <div class="section-heading">
+    <div class="section-heading" id="storesHeading">
       <h2 id="storesTitle">المتاجر ومقدمو الخدمة</h2>
     </div>
 
@@ -759,6 +795,22 @@ const categoryDescriptions = {
   "تكاسي الطلب والأجرة":"خدمات النقل والتوصيل"
 };
 
+/* الأقسام التي تعرض المتاجر مباشرة دون أقسام فرعية */
+const directDisplaySections = [
+  "المطاعم",
+  "الخدمات العامة",
+  "تكاسي الطلب والأجرة"
+];
+
+/* ترتيب الأقسام الرئيسية */
+const categoryOrder = {
+  "المطاعم":1,
+  "اللحومات":2,
+  "الخدمات الصحية":3,
+  "تكاسي الطلب والأجرة":4,
+  "الخدمات العامة":5
+};
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -767,6 +819,12 @@ function escapeHTML(value) {
     '"':"&quot;",
     "'":"&#39;"
   })[char]);
+}
+
+function isDirectDisplaySection(section) {
+  return directDisplaySections.includes(
+    String(section.name || "").trim()
+  );
 }
 
 /* الانتقال بين الرئيسية والأقسام */
@@ -846,10 +904,20 @@ async function loadData() {
   renderOffers();
 }
 
-/* الأقسام الرئيسية */
+/* الأقسام الرئيسية وترتيبها */
 
 function renderCategories() {
-  const roots = sections.filter(section => !section.parent_id);
+  const roots = sections
+    .filter(section => !section.parent_id)
+    .sort((a,b) => {
+      const orderA = categoryOrder[String(a.name || "").trim()] ?? 999;
+      const orderB = categoryOrder[String(b.name || "").trim()] ?? 999;
+
+      if (orderA !== orderB) return orderA - orderB;
+
+      return Number(a.sort_order || 0) - Number(b.sort_order || 0);
+    });
+
   const container = document.getElementById("categories");
 
   if (!roots.length) {
@@ -887,7 +955,6 @@ function renderCategories() {
 
         <div class="category-content">
           <h3>${escapeHTML(section.name)}</h3>
-
           <p>${escapeHTML(
             section.description ||
             categoryDescriptions[section.name] ||
@@ -900,7 +967,18 @@ function renderCategories() {
   }).join("");
 }
 
+/* المتاجر التابعة للقسم */
+
 function getStoresForSection(sectionId) {
+  const parentSection = sections.find(section => section.id === sectionId);
+
+  if (!parentSection) return [];
+
+  /* الأقسام المتفق عليها تعرض المتاجر التابعة لها مباشرة */
+  if (isDirectDisplaySection(parentSection)) {
+    return stores.filter(store => store.section_id === sectionId);
+  }
+
   const childIds = sections
     .filter(section => section.parent_id === sectionId)
     .map(section => section.id);
@@ -989,7 +1067,7 @@ async function openStore(id,source = "") {
   location.href = "store.html?store_id=" + encodeURIComponent(id);
 }
 
-/* الأقسام والمتاجر التابعة لها */
+/* فتح القسم الرئيسي */
 
 function openCategory(id) {
   const section = sections.find(item => item.id === id);
@@ -998,40 +1076,56 @@ function openCategory(id) {
   document.getElementById("homeView").hidden = true;
   document.getElementById("searchView").hidden = true;
   document.getElementById("categoryView").hidden = false;
-
   document.getElementById("offersSection").hidden = true;
 
   document.getElementById("categoryTitle").textContent = section.name;
   document.getElementById("categoryDescription").textContent =
     section.description || categoryDescriptions[section.name] || "";
 
-  const children = sections.filter(item => item.parent_id === id);
+  /* الأقسام المباشرة لا تعرض أي أقسام فرعية */
+  const children = isDirectDisplaySection(section)
+    ? []
+    : sections.filter(item => item.parent_id === id);
 
-  document.getElementById("subcategories").innerHTML =
-    children.map(child => `
-      <div class="category-card"
-           onclick="openSubcategory('${child.id}')">
-        <div class="category-icon">📂</div>
-        <h3>${escapeHTML(child.name)}</h3>
-        <p>تصفح المتاجر</p>
-      </div>
-    `).join("");
+  const subcategories = document.getElementById("subcategories");
 
-  const sectionStores = getStoresForSection(id);
+  subcategories.innerHTML = children.map(child => `
+    <div class="category-card"
+         onclick="openSubcategory('${child.id}')">
+      <div class="category-icon">📂</div>
+      <h3>${escapeHTML(child.name)}</h3>
+      <p>تصفح المتاجر</p>
+    </div>
+  `).join("");
 
-  document.getElementById("categoryStores").innerHTML =
-    sectionStores.length
-      ? sectionStores.map(store => renderStoreCard(store)).join("")
-      : '<div class="empty">لا توجد متاجر مفعّلة في هذا القسم حالياً.</div>';
+  const storesHeading = document.getElementById("storesHeading");
+  const categoryStores = document.getElementById("categoryStores");
 
-  document.getElementById("storesTitle").textContent =
-    children.length ? "المتاجر المتاحة" : "المتاجر ومقدمو الخدمة";
+  if (children.length) {
+    /* إذا كان للقسم أقسام فرعية، نعرضها أولاً */
+    storesHeading.hidden = true;
+    categoryStores.innerHTML = "";
+  } else {
+    storesHeading.hidden = false;
+
+    const sectionStores = getStoresForSection(id);
+
+    categoryStores.innerHTML =
+      sectionStores.length
+        ? sectionStores.map(store => renderStoreCard(store)).join("")
+        : '<div class="empty">لا توجد متاجر مفعّلة في هذا القسم حالياً.</div>';
+
+    document.getElementById("storesTitle").textContent =
+      "المتاجر ومقدمو الخدمة";
+  }
 
   const back = document.querySelector("#categoryView .back-button");
   back.onclick = showHome;
 
   window.scrollTo({top:0,behavior:"smooth"});
 }
+
+/* فتح القسم الفرعي */
 
 function openSubcategory(id) {
   const section = sections.find(item => item.id === id);
@@ -1044,6 +1138,7 @@ function openSubcategory(id) {
     section.description || "";
 
   document.getElementById("subcategories").innerHTML = "";
+  document.getElementById("storesHeading").hidden = false;
 
   const sectionStores = stores.filter(store =>
     store.section_id === id
@@ -1069,7 +1164,7 @@ function openSubcategory(id) {
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-/* ترتيب المتاجر حسب البحث والزيارات */
+/* الأكثر زيارة */
 
 function renderFeaturedStores() {
   const container = document.getElementById("featuredStores");
@@ -1084,17 +1179,17 @@ function renderFeaturedStores() {
     const statsA = storeStats[a.id] || {};
     const statsB = storeStats[b.id] || {};
 
-    const searchesA = statsA.search_count || 0;
-    const searchesB = statsB.search_count || 0;
-
     const viewsA = statsA.view_count || 0;
     const viewsB = statsB.view_count || 0;
 
-    if (searchesB !== searchesA) {
-      return searchesB - searchesA;
+    const searchesA = statsA.search_count || 0;
+    const searchesB = statsB.search_count || 0;
+
+    if (viewsB !== viewsA) {
+      return viewsB - viewsA;
     }
 
-    return viewsB - viewsA;
+    return searchesB - searchesA;
   });
 
   container.innerHTML = sortedStores.slice(0,12).map((store,index) => `
@@ -1107,7 +1202,7 @@ function renderFeaturedStores() {
             : `<span class="store-symbol">✦</span>`
         }
         <span class="featured-rank">
-          ${index === 0 ? "الأكثر بحثاً" : "متجر مميز"}
+          ${index === 0 ? "الأكثر زيارة" : "متجر مميز"}
         </span>
       </div>
 
@@ -1220,7 +1315,7 @@ function scrollOffers(direction) {
   const card = track.querySelector(".offer-card");
   if (!card) return;
 
-  const amount = card.getBoundingClientRect().width + 13;
+  const amount = card.getBoundingClientRect().width + 11;
 
   track.scrollBy({
     left:direction * amount,
@@ -1233,7 +1328,7 @@ function scrollFeatured(direction) {
   const card = track.querySelector(".store-card");
   if (!card) return;
 
-  const amount = card.getBoundingClientRect().width + 13;
+  const amount = card.getBoundingClientRect().width + 11;
 
   track.scrollBy({
     left:direction * amount,
