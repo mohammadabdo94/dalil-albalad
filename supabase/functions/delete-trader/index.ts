@@ -38,7 +38,6 @@ function respond(
 }
 
 // لا نعتبر أي خطأ 404 دليلاً على حذف حساب Auth.
-// يجب أن يكون رمز الخطأ تحديداً user_not_found.
 function isAuthUserNotFound(error: unknown): boolean {
   if (typeof error !== "object" || error === null) {
     return false;
@@ -101,6 +100,7 @@ async function releaseLease(
 
 /**
  * جرد جميع ملفات متجر واحد في حاوية واحدة.
+ * يستخدم listV2 ومؤشر nextCursor.
  * لا يتم حذف أي ملف هنا.
  */
 async function collectStoreFiles(
@@ -109,58 +109,69 @@ async function collectStoreFiles(
   storeId: string,
   ensureLease: () => Promise<void>,
 ): Promise<StorageFile[]> {
-  const folders = [storeId];
   const files: StorageFile[] = [];
+  const seenFiles = new Set<string>();
 
-  while (folders.length > 0) {
-    const currentPath = folders.pop()!;
-    let offset = 0;
+  let cursor: string | undefined;
 
-    while (true) {
-      await ensureLease();
+  while (true) {
+    await ensureLease();
 
-      const { data: entries, error } = await adminClient.storage
-        .from(bucket)
-        .list(currentPath, {
-          limit: PAGE_SIZE,
-          offset,
-          sortBy: {
-            column: "name",
-            order: "asc",
-          },
-        });
+    const { data, error } = await adminClient.storage
+      .from(bucket)
+      .listV2({
+        prefix: `${storeId}/`,
+        limit: PAGE_SIZE,
+        with_delimiter: false,
+        ...(cursor ? { cursor } : {}),
+      });
 
-      if (error) {
-        throw new Error(
-          `Storage listing failed in ${bucket}/${currentPath}: ${error.message}`,
-        );
-      }
-
-      if (!entries) {
-        throw new Error(
-          `Storage listing returned no data in ${bucket}/${currentPath}`,
-        );
-      }
-
-      for (const entry of entries) {
-        const path = `${currentPath}/${entry.name}`;
-
-        if (entry.id === null) {
-          folders.push(path);
-        } else {
-          files.push({
-            bucket,
-            path,
-          });
-        }
-      }
-
-      if (entries.length < PAGE_SIZE) {
-        break;
-      }
-
-      offset += PAGE_SIZE;
+    if (error) {
+      throw new Error(
+        `Storage listing failed in ${bucket}/${storeId}: ${error.message}`,
+      );
     }
+
+    if (!data) {
+      throw new Error(
+        `Storage listing returned no data in ${bucket}/${storeId}`,
+      );
+    }
+
+    for (const entry of data.objects ?? []) {
+      if (
+        typeof entry.name !== "string" ||
+        !entry.name.startsWith(`${storeId}/`)
+      ) {
+        throw new Error(
+          `Unexpected Storage path returned in ${bucket}: ${String(entry.name)}`,
+        );
+      }
+
+      if (!seenFiles.has(entry.name)) {
+        seenFiles.add(entry.name);
+
+        files.push({
+          bucket,
+          path: entry.name,
+        });
+      }
+    }
+
+    if (!data.hasNext) {
+      break;
+    }
+
+    if (
+      !data.nextCursor ||
+      data.nextCursor === cursor
+    ) {
+      throw new Error(
+        `Storage pagination cursor is missing or repeated in ${bucket}/${storeId}`,
+      );
+    }
+
+    cursor = data.nextCursor;
   }
 
   return files;
@@ -175,6 +186,7 @@ async function collectAllTraderFiles(
   ensureLease: () => Promise<void>,
 ): Promise<StorageFile[]> {
   const allFiles: StorageFile[] = [];
+  const seen = new Set<string>();
 
   for (const storeId of storeIds) {
     for (const bucket of BUCKETS) {
@@ -187,7 +199,14 @@ async function collectAllTraderFiles(
         ensureLease,
       );
 
-      allFiles.push(...files);
+      for (const file of files) {
+        const key = `${file.bucket}:${file.path}`;
+
+        if (!seen.has(key)) {
+          seen.add(key);
+          allFiles.push(file);
+        }
+      }
     }
   }
 
@@ -197,8 +216,8 @@ async function collectAllTraderFiles(
 /**
  * حذف الملفات بعد اكتمال الجرد.
  *
- * يتم تحديث deletedCount مباشرة بعد نجاح كل عملية حذف،
- * حتى لا نفقد العدد إذا فشل تجديد الحجز أو حدث خطأ لاحق.
+ * لا يزيد العداد إلا بناءً على أسماء الملفات
+ * التي أعادتها Supabase بعد عملية الحذف.
  */
 async function deleteCollectedFiles(
   adminClient: ReturnType<typeof createClient>,
@@ -222,14 +241,18 @@ async function deleteCollectedFiles(
 
     for (const file of batch) {
       const paths = bucketGroups.get(file.bucket) ?? [];
-      paths.push(file.path);
+
+      if (!paths.includes(file.path)) {
+        paths.push(file.path);
+      }
+
       bucketGroups.set(file.bucket, paths);
     }
 
     for (const [bucket, paths] of bucketGroups) {
       await ensureLease();
 
-      const { error } = await adminClient.storage
+      const { data, error } = await adminClient.storage
         .from(bucket)
         .remove(paths);
 
@@ -239,8 +262,39 @@ async function deleteCollectedFiles(
         );
       }
 
-      // لا نزيد العدد إلا بعد نجاح عملية الحذف.
-      progress.deletedCount += paths.length;
+      if (!Array.isArray(data)) {
+        throw new Error(
+          `Storage deletion returned an invalid result in ${bucket}`,
+        );
+      }
+
+      const expectedPaths = new Set(paths);
+      const confirmedPaths = new Set<string>();
+
+      for (const removedFile of data) {
+        if (
+          removedFile &&
+          typeof removedFile.name === "string" &&
+          expectedPaths.has(removedFile.name)
+        ) {
+          confirmedPaths.add(removedFile.name);
+        }
+      }
+
+      // نسجل الملفات التي أكدت Supabase حذفها فقط.
+      progress.deletedCount += confirmedPaths.size;
+
+      if (confirmedPaths.size !== expectedPaths.size) {
+        const missingPaths = paths.filter(
+          (path) => !confirmedPaths.has(path),
+        );
+
+        throw new Error(
+          `Storage deletion confirmation incomplete in ${bucket}. ` +
+          `Requested: ${paths.length}, confirmed: ${confirmedPaths.size}. ` +
+          `Unconfirmed paths: ${missingPaths.slice(0, 10).join(", ")}`,
+        );
+      }
     }
   }
 }
@@ -593,7 +647,6 @@ Deno.serve(async (req: Request) => {
       }
 
       // المرحلة الثالثة: حذف الملفات
-      // يحتفظ progress بالعدد حتى لو فشل أي إجراء لاحق.
       const deletionProgress: DeletionProgress = {
         deletedCount: 0,
       };
