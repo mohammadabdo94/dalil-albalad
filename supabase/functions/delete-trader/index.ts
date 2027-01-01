@@ -43,20 +43,18 @@ function respond(
   });
 }
 
+// لا نعتبر أي خطأ 404 دليلاً على حذف حساب Auth.
+// يجب أن يكون رمز الخطأ تحديداً user_not_found.
 function isAuthUserNotFound(error: unknown): boolean {
   if (typeof error !== "object" || error === null) {
     return false;
   }
 
   const authError = error as {
-    status?: number;
     code?: string;
   };
 
-  return (
-    authError.status === 404 ||
-    authError.code === "user_not_found"
-  );
+  return authError.code === "user_not_found";
 }
 
 async function renewLease(
@@ -76,7 +74,9 @@ async function renewLease(
 
   if (error || !data?.success) {
     throw new Error(
-      `Could not renew deletion lease: ${error?.message || "Unknown error"}`,
+      `Could not renew deletion lease: ${
+        error?.message || "Unknown error"
+      }`,
     );
   }
 }
@@ -98,7 +98,9 @@ async function releaseLease(
 
   if (error || !data?.success) {
     throw new Error(
-      `Could not release deletion lease: ${error?.message || "Unknown error"}`,
+      `Could not release deletion lease: ${
+        error?.message || "Unknown error"
+      }`,
     );
   }
 }
@@ -171,7 +173,7 @@ async function collectStoreFiles(
 }
 
 /**
- * جرد كل ملفات جميع المتاجر والحاويات قبل بدء الحذف.
+ * جرد جميع ملفات جميع المتاجر والحاويات قبل الحذف.
  */
 async function collectAllTraderFiles(
   adminClient: ReturnType<typeof createClient>,
@@ -200,7 +202,7 @@ async function collectAllTraderFiles(
 
 /**
  * حذف الملفات بعد اكتمال الجرد.
- * يحتفظ بعدد الدفعات التي نجح حذفها حتى عند حدوث فشل.
+ * يحتفظ بعدد الملفات التي حذفتها الدفعات الناجحة.
  */
 async function deleteCollectedFiles(
   adminClient: ReturnType<typeof createClient>,
@@ -400,7 +402,10 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // إعادة المحاولة بعد حذف Auth سابقاً
+    /*
+     * إعادة المحاولة بعد حذف Auth سابقاً.
+     * لا نعتبر الأخطاء المؤقتة دليلاً على حذف الحساب.
+     */
     if (!trader) {
       const {
         data: authData,
@@ -477,7 +482,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // إنشاء رمز حجز فريد لهذه العملية
+    // رمز حجز فريد للعملية الحالية
     const leaseToken = crypto.randomUUID();
 
     // المرحلة الأولى: تجهيز الحذف وحجز العملية
@@ -503,9 +508,7 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      if (
-        message.includes("already in progress")
-      ) {
+      if (message.includes("already in progress")) {
         return respond(409, {
           error: "Another deletion operation is already in progress",
           retry_later: true,
@@ -521,9 +524,7 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      if (
-        message.includes("Unauthorized administrator")
-      ) {
+      if (message.includes("Unauthorized administrator")) {
         return respond(403, {
           error: "Administrator authorization failed",
         });
@@ -539,7 +540,6 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // أصبح الحجز ملكاً لهذه العملية
     let deletionCompleted = false;
     let deletedFiles = 0;
 
@@ -553,7 +553,7 @@ Deno.serve(async (req: Request) => {
     };
 
     try {
-      // استخدام قائمة المتاجر التي أعادتها دالة التحضير
+      // استخدام المتاجر التي أعادتها دالة التحضير فقط
       if (
         !Array.isArray(prepared.store_ids) ||
         !prepared.store_ids.every(
@@ -574,7 +574,7 @@ Deno.serve(async (req: Request) => {
       await ensureLease();
 
       // المرحلة الثانية: جرد جميع الملفات
-      // لا حذف قبل اكتمال الجرد بالكامل
+      // لا يبدأ الحذف قبل اكتمال الجرد بالكامل
       let allFiles: StorageFile[];
 
       try {
@@ -627,7 +627,7 @@ Deno.serve(async (req: Request) => {
 
       await ensureLease();
 
-      // المرحلة الرابعة: حذف المتاجر المسجلة في خطة التحضير فقط
+      // المرحلة الرابعة: حذف المتاجر المسجلة في خطة التحضير
       let deletedStores: { id: string }[] = [];
 
       if (storeIds.length > 0) {
@@ -658,6 +658,20 @@ Deno.serve(async (req: Request) => {
         }
 
         deletedStores = data ?? [];
+
+        // التأكد من حذف جميع المتاجر المسجلة في الخطة
+        if (deletedStores.length !== storeIds.length) {
+          return respond(502, {
+            success: false,
+            deletion_pending: true,
+            partial_deletion: true,
+            trader_id: traderId,
+            stores_deleted: deletedStores.length,
+            expected_stores: storeIds.length,
+            files_deleted: deletedFiles,
+            error: "Not all planned stores were deleted. Retry after investigation.",
+          });
+        }
       }
 
       await ensureLease();
@@ -698,8 +712,8 @@ Deno.serve(async (req: Request) => {
         message: "Trader and all associated stores deleted successfully",
       });
     } finally {
-      // تحرير الحجز عند الفشل أو التوقف الطبيعي
-      // بعد نجاح حذف Auth يكون profile قد حُذف تلقائياً
+      // تحرير الحجز عند الفشل.
+      // إذا انقطع التنفيذ فجأة تنتهي صلاحية الحجز تلقائياً.
       if (!deletionCompleted) {
         try {
           await releaseLease(
