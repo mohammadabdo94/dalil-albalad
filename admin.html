@@ -57,6 +57,7 @@ button{
 }
 button.secondary{background:#263650}
 button.danger{background:#b83d3d}
+button.success{background:#16834b}
 button:disabled{
   opacity:.6;
   cursor:not-allowed
@@ -97,6 +98,32 @@ hr{
   border-top:1px solid #e1e5eb;
   margin:20px 0
 }
+.trader-store{
+  background:#f7f8fa;
+  border-radius:8px;
+  padding:10px;
+  margin:8px 0
+}
+.trader-actions{
+  display:flex;
+  gap:8px;
+  margin-top:12px
+}
+.trader-actions button{
+  flex:1
+}
+.stat{
+  display:inline-block;
+  background:#f0f2f6;
+  padding:6px 10px;
+  border-radius:7px;
+  margin:4px 2px;
+  font-size:13px
+}
+.warning{
+  color:#a66b12;
+  font-weight:bold
+}
 </style>
 </head>
 
@@ -116,11 +143,11 @@ hr{
 <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
 </section>
 
-<!-- إدارة التجار -->
+<!-- إنشاء التاجر -->
 
 <section class="panel">
 
-<h2>👤 إدارة التجار</h2>
+<h2>👤 إنشاء تاجر جديد</h2>
 
 <p class="muted">
 إنشاء حساب جديد للتاجر وربطه بمتجره والقسم التابع له.
@@ -152,10 +179,8 @@ placeholder="الاسم الكامل للتاجر"
 
 <h3>بيانات المتجر</h3>
 
-<input
-id="storeName"
-placeholder="اسم المتجر"
->
+<label for="storeName">اسم المتجر</label>
+<input id="storeName" placeholder="اسم المتجر">
 
 <label for="storeMainSection">القسم الرئيسي</label>
 <select id="storeMainSection">
@@ -190,6 +215,30 @@ placeholder="عنوان المتجر (اختياري)"
 <button id="createTraderBtn" style="width:100%">
 إنشاء حساب التاجر والمتجر
 </button>
+
+</section>
+
+<!-- إدارة حالات التجار -->
+
+<section class="panel">
+
+<h2>⚙️ إدارة التجار وحالات الحسابات</h2>
+
+<p class="muted">
+عرض جميع التجار ومتاجرهم وعدد طلباتهم، مع إمكانية تعطيل الحساب مؤقتاً أو إعادة تفعيله.
+</p>
+
+<div class="row">
+<button id="loadTradersBtn" class="secondary">
+تحديث قائمة التجار
+</button>
+</div>
+
+<div id="tradersMessage" class="message"></div>
+
+<div id="tradersList">
+جارٍ تحميل قائمة التجار...
+</div>
 
 </section>
 
@@ -309,6 +358,7 @@ const $ = id => document.getElementById(id);
 
 let editingId = null;
 let traderSections = [];
+let tradersLoading = false;
 
 /* رسائل النظام */
 
@@ -327,6 +377,12 @@ function traderMessage(text,error=false){
 function resetPasswordMessage(text,error=false){
   $("resetPasswordMessage").textContent = text;
   $("resetPasswordMessage").style.color =
+    error ? "#b83d3d" : "#16834b";
+}
+
+function tradersMessage(text,error=false){
+  $("tradersMessage").textContent = text;
+  $("tradersMessage").style.color =
     error ? "#b83d3d" : "#16834b";
 }
 
@@ -349,14 +405,15 @@ async function checkAdmin(){
     error:profileError
   } = await supabase
     .from("profiles")
-    .select("full_name,role")
+    .select("full_name,role,is_active")
     .eq("id",session.user.id)
     .maybeSingle();
 
   if(
     profileError ||
     !profile ||
-    profile.role !== "admin"
+    profile.role !== "admin" ||
+    profile.is_active !== true
   ){
     await supabase.auth.signOut();
     location.replace("admin-login.html");
@@ -371,6 +428,432 @@ async function checkAdmin(){
     "تم التحقق من صلاحيات المدير العام";
 
   return true;
+}
+
+/* استخراج تفاصيل أخطاء الوظائف */
+
+async function getFunctionError(error){
+
+  let details =
+    error?.message ||
+    "حدث خطأ أثناء الاتصال بالخادم.";
+
+  let body = null;
+
+  if(
+    error?.context &&
+    typeof error.context.clone === "function"
+  ){
+
+    try{
+      body = await error.context.clone().json();
+
+      if(body?.error){
+        details = body.error;
+      }
+    }catch{}
+
+  }
+
+  return {details,body};
+}
+
+/* تحميل قائمة التجار */
+
+async function loadTraders(){
+
+  if(tradersLoading){
+    return;
+  }
+
+  tradersLoading = true;
+
+  const button = $("loadTradersBtn");
+
+  button.disabled = true;
+  button.textContent = "جارٍ التحديث...";
+
+  $("tradersList").textContent =
+    "جارٍ تحميل التجار والمتاجر والطلبات...";
+
+  tradersMessage("");
+
+  try{
+
+    /*
+      تحميل حسابات التجار
+    */
+
+    const {
+      data:traders,
+      error:tradersError
+    } = await supabase
+      .from("profiles")
+      .select("id,username,full_name,is_active,created_at")
+      .eq("role","trader")
+      .order("created_at",{ascending:false});
+
+    if(tradersError){
+      throw new Error(
+        "تعذر تحميل التجار: " + tradersError.message
+      );
+    }
+
+    /*
+      تحميل المتاجر
+    */
+
+    const {
+      data:stores,
+      error:storesError
+    } = await supabase
+      .from("stores")
+      .select("id,owner_user_id,name,is_active");
+
+    if(storesError){
+      throw new Error(
+        "تعذر تحميل المتاجر: " + storesError.message
+      );
+    }
+
+    /*
+      تحميل ارتباطات الطلبات
+      نستخدم store_id فقط لحساب العدد.
+    */
+
+    const {
+      data:orders,
+      error:ordersError
+    } = await supabase
+      .from("orders")
+      .select("store_id");
+
+    if(ordersError){
+      throw new Error(
+        "تعذر تحميل أعداد الطلبات: " + ordersError.message
+      );
+    }
+
+    const storeList = stores || [];
+    const orderList = orders || [];
+    const traderList = traders || [];
+
+    /*
+      حساب عدد الطلبات لكل متجر
+    */
+
+    const orderCounts = {};
+
+    orderList.forEach(order=>{
+
+      if(!order.store_id){
+        return;
+      }
+
+      orderCounts[order.store_id] =
+        (orderCounts[order.store_id] || 0) + 1;
+
+    });
+
+    /*
+      ربط المتاجر بالتجار
+    */
+
+    const storesByOwner = {};
+
+    storeList.forEach(store=>{
+
+      if(!storesByOwner[store.owner_user_id]){
+        storesByOwner[store.owner_user_id] = [];
+      }
+
+      storesByOwner[store.owner_user_id].push(store);
+
+    });
+
+    /*
+      عرض القائمة
+    */
+
+    const container = $("tradersList");
+    container.replaceChildren();
+
+    if(traderList.length === 0){
+
+      container.textContent =
+        "لا يوجد تجار مسجلون حالياً.";
+
+      return;
+    }
+
+    traderList.forEach(trader=>{
+
+      const traderStores =
+        storesByOwner[trader.id] || [];
+
+      const totalOrders = traderStores.reduce(
+        (total,store)=>{
+          return total + (orderCounts[store.id] || 0);
+        },
+        0
+      );
+
+      const card = document.createElement("div");
+      card.className = "item";
+
+      const title = document.createElement("h3");
+      title.textContent =
+        trader.full_name || "تاجر بدون اسم";
+
+      const username = document.createElement("p");
+      username.className = "muted";
+      username.textContent =
+        "اسم المستخدم: " + (trader.username || "غير محدد");
+
+      const state = document.createElement("p");
+      state.className =
+        trader.is_active ? "active" : "inactive";
+
+      state.textContent =
+        trader.is_active
+          ? "● الحساب نشط"
+          : "● الحساب معطّل";
+
+      const stats = document.createElement("div");
+
+      const storeStat = document.createElement("span");
+      storeStat.className = "stat";
+      storeStat.textContent =
+        "عدد المتاجر: " + traderStores.length;
+
+      const orderStat = document.createElement("span");
+      orderStat.className = "stat";
+      orderStat.textContent =
+        "عدد الطلبات: " + totalOrders;
+
+      stats.append(storeStat,orderStat);
+
+      const storesTitle = document.createElement("p");
+      storesTitle.className = "muted";
+      storesTitle.textContent = "المتاجر التابعة للتاجر:";
+
+      card.append(
+        title,
+        username,
+        state,
+        stats,
+        storesTitle
+      );
+
+      if(traderStores.length === 0){
+
+        const noStores = document.createElement("p");
+        noStores.className = "muted";
+        noStores.textContent =
+          "لا توجد متاجر مرتبطة بهذا الحساب.";
+
+        card.appendChild(noStores);
+
+      }else{
+
+        traderStores.forEach(store=>{
+
+          const storeBox = document.createElement("div");
+          storeBox.className = "trader-store";
+
+          const storeName = document.createElement("strong");
+          storeName.textContent = store.name;
+
+          const storeState = document.createElement("p");
+          storeState.className =
+            store.is_active ? "active" : "inactive";
+
+          storeState.textContent =
+            store.is_active
+              ? "المتجر نشط"
+              : "المتجر متوقف";
+
+          const storeOrders = document.createElement("p");
+          storeOrders.className = "muted";
+          storeOrders.textContent =
+            "الطلبات المرتبطة بهذا المتجر: " +
+            (orderCounts[store.id] || 0);
+
+          storeBox.append(
+            storeName,
+            storeState,
+            storeOrders
+          );
+
+          card.appendChild(storeBox);
+
+        });
+
+      }
+
+      /*
+        زر تغيير حالة التاجر
+      */
+
+      const actions = document.createElement("div");
+      actions.className = "trader-actions";
+
+      const toggle = document.createElement("button");
+
+      toggle.textContent =
+        trader.is_active
+          ? "تعطيل التاجر مؤقتاً"
+          : "إعادة تفعيل التاجر";
+
+      toggle.className =
+        trader.is_active ? "danger" : "success";
+
+      toggle.addEventListener("click",()=>{
+        changeTraderStatus(trader);
+      });
+
+      actions.appendChild(toggle);
+      card.appendChild(actions);
+
+      container.appendChild(card);
+
+    });
+
+    tradersMessage(
+      "تم تحميل " + traderList.length +
+      " تاجر بنجاح."
+    );
+
+  }catch(error){
+
+    $("tradersList").textContent =
+      "تعذر تحميل قائمة التجار.";
+
+    tradersMessage(error.message,true);
+
+  }finally{
+
+    tradersLoading = false;
+
+    button.disabled = false;
+    button.textContent = "تحديث قائمة التجار";
+
+  }
+}
+
+/* تعطيل أو تفعيل التاجر */
+
+async function changeTraderStatus(trader){
+
+  const nextStatus = !trader.is_active;
+
+  const actionText =
+    nextStatus ? "إعادة تفعيل" : "تعطيل";
+
+  const confirmation = confirm(
+    "هل أنت متأكد من " + actionText +
+    " حساب التاجر: " +
+    (trader.full_name || trader.username) +
+    "؟\n\n" +
+    "لن يتم حذف أي متجر أو منتج أو عرض أو طلب أو صورة."
+  );
+
+  if(!confirmation){
+    return;
+  }
+
+  const buttons =
+    $("tradersList").querySelectorAll("button");
+
+  buttons.forEach(button=>{
+    button.disabled = true;
+  });
+
+  tradersMessage(
+    "جارٍ تنفيذ عملية " + actionText +
+    "، يرجى الانتظار..."
+  );
+
+  try{
+
+    const {data,error} =
+      await supabase.functions.invoke(
+        "set-trader-status",
+        {
+          body:{
+            trader_id:trader.id,
+            is_active:nextStatus
+          }
+        }
+      );
+
+    if(error){
+
+      const result = await getFunctionError(error);
+
+      /*
+        قد تنجح قاعدة البيانات بينما تفشل مزامنة Auth.
+        نعرض الحقيقة ولا ندّعي فشل كل العملية.
+      */
+
+      if(result.body?.auth_sync_pending){
+
+        await loadTraders();
+
+        tradersMessage(
+          "تم تحديث قاعدة البيانات، لكن مزامنة حالة تسجيل الدخول لم تكتمل. " +
+          "يمكن إعادة تنفيذ العملية نفسها لمحاولة المزامنة مرة أخرى.",
+          true
+        );
+
+        return;
+      }
+
+      throw new Error(result.details);
+    }
+
+    if(!data || !data.success){
+
+      if(data?.auth_sync_pending){
+
+        await loadTraders();
+
+        tradersMessage(
+          "تم تحديث قاعدة البيانات، لكن مزامنة Auth ما زالت معلّقة. أعد المحاولة للمزامنة.",
+          true
+        );
+
+        return;
+      }
+
+      throw new Error(
+        data?.error || "لم يتم تغيير حالة التاجر."
+      );
+    }
+
+    tradersMessage(
+      data.message ||
+      (
+        nextStatus
+          ? "تم تفعيل التاجر بنجاح."
+          : "تم تعطيل التاجر بنجاح."
+      )
+    );
+
+    await loadTraders();
+
+  }catch(error){
+
+    tradersMessage(
+      "تعذر تغيير حالة التاجر: " + error.message,
+      true
+    );
+
+    buttons.forEach(button=>{
+      button.disabled = false;
+    });
+
+  }
 }
 
 /* تحميل الأقسام الرئيسية والفرعية */
@@ -616,30 +1099,10 @@ async function createTrader(){
 
     if(error){
 
-      let details =
-        error.message ||
-        "تعذر الاتصال بوظيفة إنشاء التاجر.";
-
-      if(
-        error.context &&
-        typeof error.context.clone === "function"
-      ){
-
-        try{
-
-          const responseBody =
-            await error.context.clone().json();
-
-          if(responseBody.error){
-            details = responseBody.error;
-          }
-
-        }catch{}
-
-      }
+      const result = await getFunctionError(error);
 
       traderMessage(
-        "فشل إنشاء الحساب: " + details,
+        "فشل إنشاء الحساب: " + result.details,
         true
       );
 
@@ -674,6 +1137,8 @@ async function createTrader(){
     $("storeDescription").value = "";
     $("storePhone").value = "";
     $("storeAddress").value = "";
+
+    await loadTraders();
 
   }catch(error){
 
@@ -753,30 +1218,10 @@ async function resetTraderPassword(){
 
     if(error){
 
-      let details =
-        error.message ||
-        "تعذر الاتصال بوظيفة إعادة التعيين.";
-
-      if(
-        error.context &&
-        typeof error.context.clone === "function"
-      ){
-
-        try{
-
-          const responseBody =
-            await error.context.clone().json();
-
-          if(responseBody.error){
-            details = responseBody.error;
-          }
-
-        }catch{}
-
-      }
+      const result = await getFunctionError(error);
 
       resetPasswordMessage(
-        "فشلت إعادة التعيين: " + details,
+        "فشلت إعادة التعيين: " + result.details,
         true
       );
 
@@ -1068,6 +1513,11 @@ $("resetTraderPasswordBtn").addEventListener(
   resetTraderPassword
 );
 
+$("loadTradersBtn").addEventListener(
+  "click",
+  loadTraders
+);
+
 $("saveBtn").addEventListener(
   "click",
   saveSection
@@ -1090,8 +1540,11 @@ $("logoutBtn").addEventListener(
 
 if(await checkAdmin()){
 
-  await loadSections();
-  await loadTraderSections();
+  await Promise.all([
+    loadSections(),
+    loadTraderSections(),
+    loadTraders()
+  ]);
 
 }
 
