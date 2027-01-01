@@ -21,6 +21,9 @@ function respond(
   });
 }
 
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -51,7 +54,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // التحقق من جلسة المستخدم الذي أرسل الطلب.
+    // التحقق من جلسة المستخدم الذي طلب العملية
     const userClient = createClient(
       supabaseUrl,
       anonKey,
@@ -77,7 +80,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // عميل إداري يعمل داخل الخادم فقط.
+    // عميل إداري يعمل داخل الخادم فقط
     const adminClient = createClient(
       supabaseUrl,
       serviceRoleKey,
@@ -89,15 +92,13 @@ Deno.serve(async (req: Request) => {
       },
     );
 
-    // التحقق من أن المنفذ مدير عام نشط.
-    const {
-      data: adminProfile,
-      error: adminError,
-    } = await adminClient
-      .from("profiles")
-      .select("role, is_active")
-      .eq("id", user.id)
-      .maybeSingle();
+    // التحقق من أن المنفذ مدير عام نشط
+    const { data: adminProfile, error: adminError } =
+      await adminClient
+        .from("profiles")
+        .select("role, is_active")
+        .eq("id", user.id)
+        .maybeSingle();
 
     if (
       adminError ||
@@ -110,7 +111,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    let body;
+    // قراءة البيانات
+    let body: Record<string, unknown>;
 
     try {
       body = await req.json();
@@ -123,10 +125,7 @@ Deno.serve(async (req: Request) => {
     const traderId = String(body.trader_id ?? "").trim();
     const isActive = body.is_active;
 
-    if (
-      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-        .test(traderId)
-    ) {
+    if (!UUID_REGEX.test(traderId)) {
       return respond(400, {
         error: "Invalid trader ID",
       });
@@ -134,19 +133,17 @@ Deno.serve(async (req: Request) => {
 
     if (typeof isActive !== "boolean") {
       return respond(400, {
-        error: "is_active must be true or false",
+        error: "is_active must be a boolean",
       });
     }
 
-    // جلب حساب التاجر والتأكد من نوعه.
-    const {
-      data: trader,
-      error: traderError,
-    } = await adminClient
-      .from("profiles")
-      .select("id, role, is_active, full_name")
-      .eq("id", traderId)
-      .maybeSingle();
+    // التأكد من وجود التاجر وأنه تاجر وليس مديراً
+    const { data: traderProfile, error: traderError } =
+      await adminClient
+        .from("profiles")
+        .select("id, role, is_active")
+        .eq("id", traderId)
+        .maybeSingle();
 
     if (traderError) {
       return respond(500, {
@@ -154,191 +151,83 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    if (!trader || trader.role !== "trader") {
+    if (!traderProfile || traderProfile.role !== "trader") {
       return respond(404, {
         error: "Trader account not found",
       });
     }
 
-    // جلب جميع متاجر التاجر.
+    // التأكد من وجود حساب Auth
     const {
-      data: stores,
-      error: storesError,
-    } = await adminClient
-      .from("stores")
-      .select("id, is_active, paused_by_trader_deactivation")
-      .eq("owner_user_id", traderId);
+      data: authUserData,
+      error: authUserError,
+    } = await adminClient.auth.admin.getUserById(traderId);
 
-    if (storesError || !stores) {
-      return respond(500, {
-        error: "Could not retrieve trader stores",
+    if (authUserError || !authUserData?.user) {
+      return respond(404, {
+        error: "Trader authentication account not found",
       });
     }
 
-    // التغييرات التي سنحتاج إلى التراجع عنها عند الفشل.
-    let changedStoreIds: string[] = [];
-    let profileChanged = false;
-    let authChanged = false;
+    // تحديث قاعدة البيانات ذرياً:
+    // حالة الحساب والمتاجر تتغير معاً أو لا يتغير أي منهما.
+    const { data: result, error: rpcError } =
+      await adminClient.rpc("set_trader_status_atomic", {
+        p_trader_id: traderId,
+        p_is_active: isActive,
+        p_admin_id: user.id,
+      });
 
-    // استعادة حالة الحساب والمتاجر عند فشل العملية.
-    async function rollback() {
-      if (changedStoreIds.length > 0) {
-        const { error } = await adminClient
-          .from("stores")
-          .update({
-            is_active: !isActive,
-            paused_by_trader_deactivation: isActive,
-          })
-          .in("id", changedStoreIds);
-
-        if (error) {
-          console.error("Store rollback failed:", error.message);
-        }
-      }
-
-      if (profileChanged) {
-        const { error } = await adminClient
-          .from("profiles")
-          .update({ is_active: !isActive })
-          .eq("id", traderId);
-
-        if (error) {
-          console.error("Profile rollback failed:", error.message);
-        }
-      }
-
-      if (authChanged) {
-        const { error } =
-          await adminClient.auth.admin.updateUserById(
-            traderId,
-            {
-              ban_duration: isActive ? "876000h" : "none",
-            },
-          );
-
-        if (error) {
-          console.error("Auth rollback failed:", error.message);
-        }
-      }
-    }
-
-    // أولاً: تغيير حالة Auth.
-    const {
-      error: authUpdateError,
-    } = await adminClient.auth.admin.updateUserById(
-      traderId,
-      {
-        ban_duration: isActive ? "none" : "876000h",
-      },
-    );
-
-    if (authUpdateError) {
+    if (rpcError || !result?.success) {
       return respond(500, {
-        error: "Could not update authentication status",
+        error: "Could not update trader database status",
       });
     }
 
-    authChanged = true;
+    // مزامنة حالة الحظر في Auth بعد نجاح قاعدة البيانات.
+    // إذا فشلت هذه الخطوة تبقى حماية قاعدة البيانات فعالة،
+    // ويمكن إعادة إرسال الطلب للمزامنة دون تكرار تغيير المتاجر.
+    const { error: banError } =
+      await adminClient.auth.admin.updateUserById(
+        traderId,
+        {
+          ban_duration: isActive ? "none" : "876000h",
+        },
+      );
 
-    if (isActive) {
-      // إعادة تشغيل المتاجر التي أوقفناها بسبب تعطيل التاجر فقط.
-      const pausedIds = stores
-        .filter(
-          (store) =>
-            store.paused_by_trader_deactivation === true,
-        )
-        .map((store) => store.id);
+    if (banError) {
+      console.error(
+        "Trader Auth status synchronization failed:",
+        banError.message,
+      );
 
-      if (pausedIds.length > 0) {
-        const { data, error } = await adminClient
-          .from("stores")
-          .update({
-            is_active: true,
-            paused_by_trader_deactivation: false,
-          })
-          .in("id", pausedIds)
-          .eq("paused_by_trader_deactivation", true)
-          .select("id");
-
-        if (error) {
-          await rollback();
-
-          return respond(500, {
-            error: "Could not reactivate trader stores",
-          });
-        }
-
-        changedStoreIds = (data ?? []).map(
-          (store) => store.id,
-        );
-      }
-
-    } else {
-      // إيقاف المتاجر النشطة فقط.
-      // المتاجر المتوقفة يدوياً لا تتغير.
-      const activeIds = stores
-        .filter((store) => store.is_active === true)
-        .map((store) => store.id);
-
-      if (activeIds.length > 0) {
-        const { data, error } = await adminClient
-          .from("stores")
-          .update({
-            is_active: false,
-            paused_by_trader_deactivation: true,
-          })
-          .in("id", activeIds)
-          .eq("is_active", true)
-          .select("id");
-
-        if (error) {
-          await rollback();
-
-          return respond(500, {
-            error: "Could not deactivate trader stores",
-          });
-        }
-
-        changedStoreIds = (data ?? []).map(
-          (store) => store.id,
-        );
-      }
-    }
-
-    // تحديث حالة حساب التاجر.
-    const {
-      error: profileUpdateError,
-    } = await adminClient
-      .from("profiles")
-      .update({ is_active: isActive })
-      .eq("id", traderId)
-      .eq("role", "trader");
-
-    if (profileUpdateError) {
-      await rollback();
-
-      return respond(500, {
-        error: "Could not update trader profile",
+      return respond(502, {
+        success: false,
+        database_updated: true,
+        auth_sync_pending: true,
+        is_active: isActive,
+        message:
+          "Database updated, but authentication status synchronization failed. Retry the same request.",
       });
     }
-
-    profileChanged = true;
 
     return respond(200, {
       success: true,
+      database_updated: true,
+      auth_synced: true,
       trader_id: traderId,
       is_active: isActive,
-      stores_updated: changedStoreIds.length,
+      stores_updated: result.stores_updated ?? 0,
+      unchanged: result.unchanged ?? false,
       message: isActive
-        ? "Trader account reactivated successfully"
-        : "Trader account deactivated successfully",
+        ? "Trader activated successfully"
+        : "Trader deactivated successfully",
     });
-
   } catch (error) {
-    console.error("Set trader status error:", error);
+    console.error("set-trader-status error:", error);
 
     return respond(500, {
-      error: "Unexpected server error",
+      error: "Internal server error",
     });
   }
 });
