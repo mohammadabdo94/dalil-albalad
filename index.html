@@ -685,7 +685,6 @@
   </section>
 
   <div id="homeView">
-
     <div class="section-heading">
       <h2>اكتشف أقسام دليل البلد</h2>
       <small>اختر القسم المناسب</small>
@@ -715,13 +714,12 @@
         </div>
       </div>
     </section>
-
   </div>
 
   <div id="categoryView" hidden>
     <div class="section-heading">
       <h2 id="categoryTitle">القسم</h2>
-      <button class="back-button" onclick="showHome()">رجوع ←</button>
+      <button class="back-button" onclick="goBackFromCategory()">رجوع ←</button>
     </div>
 
     <p id="categoryDescription"
@@ -739,7 +737,7 @@
   <div id="searchView" hidden>
     <div class="section-heading">
       <h2>نتائج البحث</h2>
-      <button class="back-button" onclick="showHome()">رجوع ←</button>
+      <button class="back-button" onclick="goBackFromSearch()">رجوع ←</button>
     </div>
     <div id="searchResults" class="stores"></div>
   </div>
@@ -759,22 +757,19 @@
 const SUPABASE_URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
 const SUPABASE_KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let sections = [];
 let stores = [];
 let offers = [];
 let storeStats = {};
 
-/* حالة الصفحة الحالية لحفظها قبل فتح المتجر */
 let currentView = "home";
 let currentSectionId = null;
 let currentSubcategoryId = null;
 
-const RETURN_CONTEXT_KEY = "dalil_return_context_v1";
+let searchDebounce = null;
+let isRestoringHistory = false;
 
 const icons = {
   "المطاعم":"🍽️",
@@ -819,6 +814,8 @@ const categoryOrder = {
   "الخدمات":5
 };
 
+/* أدوات عامة */
+
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -835,108 +832,75 @@ function isDirectDisplaySection(section) {
   );
 }
 
-/* حفظ سياق الصفحة قبل الانتقال إلى متجر */
-function saveReturnContext() {
-  const searchInput = document.getElementById("searchInput");
+function isDalilState(state) {
+  return Boolean(state && state.app === "dalil" && state.view);
+}
 
-  const context = {
-    view: currentView,
-    sectionId: currentSectionId,
-    subcategoryId: currentSubcategoryId,
-    searchQuery: searchInput ? searchInput.value : "",
-    scrollY: window.scrollY || window.pageYOffset || 0
+function getCurrentState() {
+  if (isDalilState(history.state)) return history.state;
+
+  return {
+    app:"dalil",
+    view:"home"
   };
+}
 
-  try {
-    sessionStorage.setItem(
-      RETURN_CONTEXT_KEY,
-      JSON.stringify(context)
-    );
-  } catch (error) {
-    console.warn("تعذر حفظ مكان التصفح:", error);
+function replaceDalilState(state) {
+  history.replaceState(
+    { ...state, app:"dalil" },
+    "",
+    location.href
+  );
+}
+
+function pushDalilState(state) {
+  history.pushState(
+    { ...state, app:"dalil" },
+    "",
+    location.href
+  );
+}
+
+function initializeHistory() {
+  if (!isDalilState(history.state)) {
+    replaceDalilState({view:"home"});
   }
 }
 
-/* استعادة الصفحة السابقة بعد الرجوع من المتجر */
-function restoreReturnContext() {
-  let context = null;
+/* حفظ موضع التمرير في حالة الصفحة الحالية */
 
-  try {
-    const saved = sessionStorage.getItem(RETURN_CONTEXT_KEY);
+function saveCurrentPosition() {
+  const state = getCurrentState();
 
-    if (!saved) return;
+  replaceDalilState({
+    ...state,
+    scrollY:window.scrollY || window.pageYOffset || 0
+  });
+}
 
-    context = JSON.parse(saved);
+function restoreScroll(position) {
+  const y = Math.max(0, Number(position) || 0);
 
-    /* نحذف السياق بعد قراءته حتى لا يستعاد في زيارة لاحقة */
-    sessionStorage.removeItem(RETURN_CONTEXT_KEY);
-
-  } catch (error) {
-    console.warn("تعذر قراءة مكان التصفح المحفوظ:", error);
-    return;
-  }
-
-  if (!context || typeof context !== "object") return;
-
-  const scrollPosition = Math.max(
-    0,
-    Number(context.scrollY) || 0
-  );
-
-  if (
-    context.view === "category" &&
-    context.sectionId
-  ) {
-    openCategory(context.sectionId);
-
-  } else if (
-    context.view === "subcategory" &&
-    context.subcategoryId
-  ) {
-    if (context.sectionId) {
-      openCategory(context.sectionId);
-    }
-
-    openSubcategory(context.subcategoryId);
-
-  } else if (
-    context.view === "search" &&
-    context.searchQuery
-  ) {
-    const searchInput = document.getElementById("searchInput");
-
-    searchInput.value = context.searchQuery;
-    searchInput.dispatchEvent(
-      new Event("input", { bubbles:true })
-    );
-
-  } else {
-    showHome();
-  }
-
-  /* نعيد موضع التمرير بعد إظهار المحتوى */
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       window.scrollTo({
-        top:scrollPosition,
+        top:y,
         behavior:"instant"
       });
     });
   });
 }
 
-/* إذا أعاد الهاتف الصفحة من الذاكرة المؤقتة فلا حاجة لإعادة بنائها */
-window.addEventListener("pageshow", event => {
-  if (event.persisted) {
-    try {
-      sessionStorage.removeItem(RETURN_CONTEXT_KEY);
-    } catch (error) {
-      console.warn(error);
-    }
-  }
-});
+/* إظهار وإخفاء الواجهات */
 
-function showHome() {
+function hideAllViews() {
+  document.getElementById("homeView").hidden = true;
+  document.getElementById("categoryView").hidden = true;
+  document.getElementById("searchView").hidden = true;
+  document.getElementById("offersSection").hidden = true;
+}
+
+function renderHome(scrollY = 0) {
   currentView = "home";
   currentSectionId = null;
   currentSubcategoryId = null;
@@ -945,10 +909,64 @@ function showHome() {
   document.getElementById("categoryView").hidden = true;
   document.getElementById("searchView").hidden = true;
   document.getElementById("offersSection").hidden = false;
+
   document.getElementById("searchInput").value = "";
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  restoreScroll(scrollY);
 }
+
+function showHome() {
+  const state = getCurrentState();
+
+  if (state.view !== "home") {
+    history.back();
+    return;
+  }
+
+  renderHome(0);
+}
+
+function goBackFromCategory() {
+  const state = getCurrentState();
+
+  if (state.view === "category") {
+    history.back();
+  } else {
+    replaceDalilState({view:"home"});
+    renderHome(0);
+  }
+}
+
+function goBackFromSubcategory() {
+  const state = getCurrentState();
+
+  if (state.view === "subcategory") {
+    history.back();
+  } else if (currentSectionId) {
+    replaceDalilState({
+      view:"category",
+      sectionId:currentSectionId
+    });
+
+    renderCategory(currentSectionId, true, 0);
+  } else {
+    replaceDalilState({view:"home"});
+    renderHome(0);
+  }
+}
+
+function goBackFromSearch() {
+  const state = getCurrentState();
+
+  if (state.view === "search") {
+    history.back();
+  } else {
+    replaceDalilState({view:"home"});
+    renderHome(0);
+  }
+}
+
+/* تحميل البيانات */
 
 async function loadData() {
   const [
@@ -975,6 +993,7 @@ async function loadData() {
 
   if (sectionsResult.error) {
     console.error("Sections:",sectionsResult.error);
+
     document.getElementById("categories").innerHTML =
       '<div class="empty">تعذر تحميل الأقسام حالياً.</div>';
   } else {
@@ -1013,9 +1032,11 @@ async function loadData() {
   renderFeaturedStores();
   renderOffers();
 
-  /* بعد تحميل البيانات كلها نستعيد المكان السابق */
-  restoreReturnContext();
+  /* بعد اكتمال تحميل البيانات نعرض الحالة الموجودة في سجل الهاتف */
+  restoreFromHistory();
 }
+
+/* الأقسام الرئيسية */
 
 function renderCategories() {
   const roots = sections
@@ -1049,22 +1070,16 @@ function renderCategories() {
            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategory('${escapeHTML(section.id)}')}">
 
         <div class="category-cover">
-
           ${image ? `
-            <img
-              src="${image}"
-              alt="${escapeHTML(section.name)}"
-              onerror="
-                this.style.display='none';
-                this.nextElementSibling.style.display='grid';
-              ">
+            <img src="${image}"
+                 alt="${escapeHTML(section.name)}"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
           ` : ""}
 
           <div class="category-fallback"
                style="${image ? "display:none" : ""}">
             ${icon}
           </div>
-
         </div>
 
         <div class="category-content">
@@ -1075,7 +1090,6 @@ function renderCategories() {
             "تصفح الخدمات المتاحة"
           )}</p>
         </div>
-
       </div>
     `;
   }).join("");
@@ -1101,7 +1115,8 @@ function getStoresForSection(sectionId) {
   );
 }
 
-/* بطاقة المتجر كاملة قابلة للضغط */
+/* بطاقات المتاجر */
+
 function renderStoreCard(store, source = "") {
   const cover = store.cover_image_url || "";
   const logo = store.logo_url || "";
@@ -1135,6 +1150,8 @@ function renderStoreCard(store, source = "") {
   `;
 }
 
+/* تسجيل نشاط المتاجر */
+
 function canRecordActivity(storeId,eventType) {
   try {
     const key = "dalil_activity_" + eventType + "_" + storeId;
@@ -1165,13 +1182,14 @@ async function recordActivity(storeId,eventType) {
   }
 }
 
-/* الانتقال فوراً إلى المتجر دون انتظار تسجيل الزيارة */
+/* فتح المتجر */
+
 function openStore(id,source = "") {
   if (!id) return;
 
-  saveReturnContext();
+  /* نخزن موضع القائمة الحالية داخل history.state قبل مغادرة الصفحة */
+  saveCurrentPosition();
 
-  /* تسجيل الإحصائيات بالخلفية دون تعطيل فتح المتجر */
   void recordActivity(id,"view");
 
   if (source === "search") {
@@ -1182,15 +1200,15 @@ function openStore(id,source = "") {
     "store.html?store_id=" + encodeURIComponent(id);
 }
 
-/* فتح المتجر مباشرة على المنتج صاحب العرض */
+/* فتح العرض */
+
 function openOffer(storeId,productId) {
   if (!storeId || !productId) {
     alert("تعذر فتح العرض لعدم توفر بيانات المتجر أو المنتج.");
     return;
   }
 
-  saveReturnContext();
-
+  saveCurrentPosition();
   void recordActivity(storeId,"view");
 
   location.href =
@@ -1198,9 +1216,15 @@ function openOffer(storeId,productId) {
     "&product_id=" + encodeURIComponent(productId);
 }
 
-function openCategory(id) {
+/* رسم القسم الرئيسي دون إنشاء سجل جديد عند استعادة history */
+
+function renderCategory(id, fromHistory = false, scrollY = 0) {
   const section = sections.find(item => item.id === id);
-  if (!section) return;
+
+  if (!section) {
+    renderHome(0);
+    return;
+  }
 
   currentView = "category";
   currentSectionId = id;
@@ -1255,20 +1279,54 @@ function openCategory(id) {
   }
 
   const back = document.querySelector("#categoryView .back-button");
-  back.onclick = showHome;
+  back.onclick = goBackFromCategory;
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  if (fromHistory) {
+    restoreScroll(scrollY);
+  } else {
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
 }
 
-function openSubcategory(id) {
+function openCategory(id, options = {}) {
   const section = sections.find(item => item.id === id);
   if (!section) return;
+
+  if (!options.fromHistory) {
+    pushDalilState({
+      view:"category",
+      sectionId:id,
+      scrollY:0
+    });
+  }
+
+  renderCategory(
+    id,
+    Boolean(options.fromHistory),
+    options.scrollY || 0
+  );
+}
+
+/* رسم القسم الفرعي */
+
+function renderSubcategory(id, fromHistory = false, scrollY = 0) {
+  const section = sections.find(item => item.id === id);
+
+  if (!section) {
+    renderHome(0);
+    return;
+  }
 
   const parent = sections.find(item => item.id === section.parent_id);
 
   currentView = "subcategory";
   currentSubcategoryId = id;
   currentSectionId = parent ? parent.id : null;
+
+  document.getElementById("homeView").hidden = true;
+  document.getElementById("searchView").hidden = true;
+  document.getElementById("categoryView").hidden = false;
+  document.getElementById("offersSection").hidden = true;
 
   document.getElementById("categoryTitle").textContent = section.name;
   document.getElementById("categoryDescription").textContent =
@@ -1290,18 +1348,39 @@ function openSubcategory(id) {
     "المتاجر ومقدمو الخدمة";
 
   const back = document.querySelector("#categoryView .back-button");
-  back.onclick = () => {
-    if (parent) {
-      openCategory(parent.id);
-    } else {
-      showHome();
-    }
-  };
+  back.onclick = goBackFromSubcategory;
 
-  window.scrollTo({top:0,behavior:"smooth"});
+  if (fromHistory) {
+    restoreScroll(scrollY);
+  } else {
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
 }
 
-/* الأكثر زيارة - البطاقة كاملة قابلة للضغط */
+function openSubcategory(id, options = {}) {
+  const section = sections.find(item => item.id === id);
+  if (!section) return;
+
+  const parent = sections.find(item => item.id === section.parent_id);
+
+  if (!options.fromHistory) {
+    pushDalilState({
+      view:"subcategory",
+      sectionId:parent ? parent.id : null,
+      subcategoryId:id,
+      scrollY:0
+    });
+  }
+
+  renderSubcategory(
+    id,
+    Boolean(options.fromHistory),
+    options.scrollY || 0
+  );
+}
+
+/* الأكثر زيارة */
+
 function renderFeaturedStores() {
   const container = document.getElementById("featuredStores");
 
@@ -1361,6 +1440,8 @@ function renderFeaturedStores() {
   `).join("");
 }
 
+/* أيقونة العرض */
+
 function offerIcon(offer) {
   const productText = (
     (offer.product_name || offer.name || offer.title || "")
@@ -1387,6 +1468,8 @@ function offerIcon(offer) {
   return "🍽️";
 }
 
+/* العروض اليومية */
+
 function renderOffers() {
   const container = document.getElementById("offers");
 
@@ -1398,9 +1481,7 @@ function renderOffers() {
 
   container.innerHTML = offers.slice(0,12).map(offer => {
     const name = offer.product_name || offer.name || offer.title || "عرض خاص";
-
     const image = offer.image_url || "";
-
     const price = offer.offer_price ?? offer.price ?? "";
     const oldPrice = offer.original_price ?? "";
     const storeName = offer.store_name || offer.store || "";
@@ -1483,19 +1564,12 @@ function scrollFeatured(direction) {
 }
 
 /* البحث */
-document.getElementById("searchInput").addEventListener("input",event => {
-  const query = event.target.value.trim().toLowerCase();
 
-  if (!query) {
-    currentView = "home";
-    currentSectionId = null;
-    currentSubcategoryId = null;
+function renderSearch(query, fromHistory = false, scrollY = 0) {
+  const normalizedQuery = String(query || "").trim().toLowerCase();
 
-    document.getElementById("homeView").hidden = false;
-    document.getElementById("categoryView").hidden = true;
-    document.getElementById("searchView").hidden = true;
-
-    document.getElementById("offersSection").hidden = false;
+  if (!normalizedQuery) {
+    renderHome(scrollY);
     return;
   }
 
@@ -1503,19 +1577,20 @@ document.getElementById("searchInput").addEventListener("input",event => {
   currentSectionId = null;
   currentSubcategoryId = null;
 
+  document.getElementById("searchInput").value = query;
+
   document.getElementById("homeView").hidden = true;
   document.getElementById("categoryView").hidden = true;
   document.getElementById("searchView").hidden = false;
-
   document.getElementById("offersSection").hidden = true;
 
   const matchedStores = stores.filter(store =>
-    (store.name || "").toLowerCase().includes(query) ||
-    (store.description || "").toLowerCase().includes(query)
+    (store.name || "").toLowerCase().includes(normalizedQuery) ||
+    (store.description || "").toLowerCase().includes(normalizedQuery)
   );
 
   const matchedSections = sections.filter(section =>
-    (section.name || "").toLowerCase().includes(query)
+    (section.name || "").toLowerCase().includes(normalizedQuery)
   );
 
   const results = document.getElementById("searchResults");
@@ -1544,8 +1619,117 @@ document.getElementById("searchInput").addEventListener("input",event => {
       : ""
     }
   `;
+
+  const back = document.querySelector("#searchView .back-button");
+  back.onclick = goBackFromSearch;
+
+  if (fromHistory) {
+    restoreScroll(scrollY);
+  }
+}
+
+/* لا نضيف history entry لكل حرف؛ حالة واحدة للبحث فقط */
+
+document.getElementById("searchInput").addEventListener("input", event => {
+  const query = event.target.value.trim();
+  const state = getCurrentState();
+
+  clearTimeout(searchDebounce);
+
+  if (!query) {
+    if (state.view === "search") {
+      history.back();
+    } else {
+      renderHome(0);
+    }
+    return;
+  }
+
+  searchDebounce = setTimeout(() => {
+    const latestState = getCurrentState();
+
+    if (latestState.view !== "search") {
+      pushDalilState({
+        view:"search",
+        query:query,
+        scrollY:0
+      });
+    } else {
+      replaceDalilState({
+        ...latestState,
+        view:"search",
+        query:query
+      });
+    }
+
+    renderSearch(query);
+  }, 120);
 });
 
+/* استعادة الحالة من سجل المتصفح */
+
+function renderHistoryState(state) {
+  if (!isDalilState(state)) {
+    replaceDalilState({view:"home"});
+    renderHome(0);
+    return;
+  }
+
+  if (state.view === "home") {
+    renderHome(state.scrollY || 0);
+    return;
+  }
+
+  if (state.view === "category" && state.sectionId) {
+    renderCategory(
+      state.sectionId,
+      true,
+      state.scrollY || 0
+    );
+    return;
+  }
+
+  if (state.view === "subcategory" && state.subcategoryId) {
+    renderSubcategory(
+      state.subcategoryId,
+      true,
+      state.scrollY || 0
+    );
+    return;
+  }
+
+  if (state.view === "search") {
+    renderSearch(
+      state.query || "",
+      true,
+      state.scrollY || 0
+    );
+    return;
+  }
+
+  replaceDalilState({view:"home"});
+  renderHome(0);
+}
+
+function restoreFromHistory() {
+  renderHistoryState(getCurrentState());
+}
+
+/* زر الرجوع في الهاتف */
+
+window.addEventListener("popstate", event => {
+  clearTimeout(searchDebounce);
+
+  if (!sections.length) {
+    return;
+  }
+
+  renderHistoryState(event.state);
+});
+
+/* تهيئة سجل التصفح قبل تحميل البيانات */
+
+initializeHistory();
 loadData();
 </script>
 
