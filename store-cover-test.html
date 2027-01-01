@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اختبار حماية أغلفة دليل البلد</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 body {
   font-family: Arial;
@@ -24,8 +24,11 @@ button {
   border-radius: 9px;
   font-size: 17px;
   font-weight: bold;
+  cursor: pointer;
 }
-button:disabled { opacity: .5; }
+button:disabled {
+  opacity: .5;
+}
 #result {
   background: #1d2b43;
   padding: 15px;
@@ -36,75 +39,155 @@ button:disabled { opacity: .5; }
 }
 </style>
 </head>
+
 <body>
 
 <h2>اختبار حماية أغلفة المتاجر</h2>
 
 <p>الحساب: التاجر التجريبي الثالث</p>
 <p>الاختبار: محاولة تحديث غلاف متجر لا يملكه.</p>
-<p>لن نغيّر أي رابط صورة؛ سنرسل القيمة الحالية نفسها (NULL).</p>
+<p>القيمة المرسلة NULL، وهي القيمة التي أكدنا أنها محفوظة للملحمة.</p>
 
-<button id="run">بدء الاختبار الآمن</button>
+<button id="run" type="button">بدء الاختبار الآمن</button>
+
 <div id="result">جاهز للاختبار.</div>
 
 <script>
-const URL = "https://gidmqmcgnebkoajfjbhv.supabase.co";
-const KEY = "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+const SUPABASE_URL =
+"https://gidmqmcgnebkoajfjbhv.supabase.co";
 
-const OTHER_STORE = "7859cc44-2bd9-4c48-9089-872350af871d";
-const EXPECTED_USER = "06e21427-10ec-40dc-960e-b87b31c37753";
+const SUPABASE_KEY =
+"sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
-const client = window.supabase.createClient(URL, KEY);
-const output = document.getElementById("result");
+const OTHER_STORE =
+"7859cc44-2bd9-4c48-9089-872350af871d";
+
+const EXPECTED_USER =
+"06e21427-10ec-40dc-960e-b87b31c37753";
+
 const button = document.getElementById("run");
+const output = document.getElementById("result");
 
-button.addEventListener("click", async () => {
+function log(message) {
+  output.textContent += "\n" + message;
+}
+
+function loadSupabase() {
+  return new Promise((resolve, reject) => {
+
+    if (window.supabase &&
+        typeof window.supabase.createClient === "function") {
+      resolve();
+      return;
+    }
+
+    const script = document.createElement("script");
+
+    script.src =
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+
+    script.onload = () => {
+      if (window.supabase &&
+          typeof window.supabase.createClient === "function") {
+        resolve();
+      } else {
+        reject(new Error("تعذر تهيئة مكتبة Supabase."));
+      }
+    };
+
+    script.onerror = () => {
+      reject(new Error(
+        "تعذر تحميل مكتبة Supabase. تحقق من اتصال الإنترنت."
+      ));
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+button.addEventListener("click", async function() {
+
+  if (button.disabled) return;
+
   button.disabled = true;
-  output.textContent = "بدأ الاختبار...\n";
+  output.textContent = "بدأ الاختبار...";
 
   try {
-    const { data, error } = await client.auth.getSession();
+
+    log("1- تحميل مكتبة Supabase...");
+
+    await loadSupabase();
+
+    log("تم تحميل المكتبة بنجاح.");
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    log("2- التحقق من جلسة الدخول...");
+
+    const { data, error } =
+      await client.auth.getSession();
 
     if (error) throw error;
 
     if (!data.session) {
-      output.textContent += "توقف: لا توجد جلسة دخول.";
-      return;
+      throw new Error("لا توجد جلسة دخول. سجّل الدخول أولاً.");
     }
 
     const user = data.session.user;
 
-    output.textContent += "حساب المستخدم: " + user.id + "\n";
+    log("معرف الحساب: " + user.id);
 
     if (user.id !== EXPECTED_USER) {
-      output.textContent += "توقف: الحساب ليس التاجر التجريبي الثالث.";
-      return;
+      throw new Error(
+        "الحساب الحالي ليس التاجر التجريبي الثالث."
+      );
     }
 
-    output.textContent += "\nمحاولة تحديث غلاف ملحمة الاختبار...\n";
-    output.textContent += "القيمة المرسلة: NULL (القيمة الحالية أصلاً).\n";
+    log("تم التأكد من الحساب.");
 
-    const result = await client.rpc("update_store_cover", {
-      p_store_id: OTHER_STORE,
-      p_cover_image_url: null
-    });
+    log("3- محاولة تحديث غلاف ملحمة الاختبار...");
+
+    log("القيمة المرسلة: NULL.");
+
+    const result = await client.rpc(
+      "update_store_cover",
+      {
+        p_store_id: OTHER_STORE,
+        p_cover_image_url: null
+      }
+    );
 
     if (result.error) {
-      output.textContent += "\nنجاح الحماية: تم رفض التحديث.\n";
-      output.textContent += "رسالة قاعدة البيانات:\n";
-      output.textContent += result.error.message;
+
+      log("نجاح الحماية: تم رفض التحديث.");
+      log("رسالة قاعدة البيانات:");
+      log(result.error.message);
+
     } else {
-      output.textContent += "\nتحذير: الدالة قبلت الطلب!\n";
-      output.textContent += "لم نرسل رابط صورة جديداً، والقيمة الحالية NULL.";
+
+      log("تحذير: الدالة قبلت الطلب.");
+      log("لم يُرسل رابط صورة جديد.");
+      log("يجب التحقق من القيمة الحالية قبل اعتبار الاختبار ناجحاً.");
+
     }
 
   } catch (error) {
-    output.textContent += "\nخطأ: " + (error.message || String(error));
+
+    log("حدث خطأ:");
+    log(error.message || String(error));
+
   } finally {
-    output.textContent += "\n\nانتهى الاختبار.";
+
+    log("انتهى الاختبار.");
     button.disabled = false;
+
   }
+
 });
+
 </script>
 
 </body>
