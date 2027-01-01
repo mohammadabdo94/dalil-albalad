@@ -135,9 +135,25 @@
       font-size: 14px;
     }
 
-    #coverTestMessage {
+    .cover-preview {
+      width: 100%;
+      max-height: 230px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 12px 0;
+      border: 1px solid #eee;
+      display: none;
+    }
+
+    .cover-help {
+      color: #777;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    #coverMessage {
       margin-top: 12px;
-      line-height: 1.7;
+      line-height: 1.8;
       font-size: 14px;
     }
   </style>
@@ -172,17 +188,34 @@
 
       <hr style="border:0;border-top:1px solid #eee;margin:20px 0">
 
-      <h3>اختبار صورة الغلاف</h3>
+      <h3>تغيير صورة غلاف المتجر</h3>
+
       <p class="muted">
-        اختبار مؤقت للتأكد من أن النظام يسمح للتاجر بتحديث غلاف متجره.
-        لن يتم تغيير رابط الصورة الحالي.
+        اختر صورة غلاف جديدة لمتجرك، ويمكنك معاينتها قبل الحفظ.
       </p>
 
-      <button class="action-button" id="testCoverRpcBtn">
-        اختبار صلاحية تحديث الغلاف
+      <img id="coverPreview"
+           class="cover-preview"
+           alt="معاينة غلاف المتجر">
+
+      <div class="field">
+        <label for="coverFile">اختر صورة الغلاف</label>
+        <input
+          type="file"
+          id="coverFile"
+          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+      </div>
+
+      <p class="cover-help">
+        الصيغ المدعومة: JPG وJPEG وPNG وWebP.
+        الحجم الأقصى: 5 ميغابايت.
+      </p>
+
+      <button class="action-button" id="saveCoverBtn">
+        حفظ صورة الغلاف
       </button>
 
-      <p id="coverTestMessage"></p>
+      <p id="coverMessage"></p>
     </div>
 
     <div class="section-card">
@@ -214,8 +247,8 @@
 
       <div class="field">
         <label for="offerPrice">سعر العرض</label>
-        <input id="offerPrice" type="number" min="0.01" step="0.01"
-          placeholder="أدخل سعر العرض">
+        <input id="offerPrice" type="number" min="0.01"
+          step="0.01" placeholder="أدخل سعر العرض">
       </div>
 
       <div class="field">
@@ -255,12 +288,19 @@
   let currentStoreId = null;
   let currentCoverUrl = null;
   let ownProducts = [];
+  let previewObjectUrl = null;
 
   function showOfferMessage(text, isError = false) {
     const box = document.getElementById("offerMessage");
     box.textContent = text;
     box.className = "offer-message " +
       (isError ? "error" : "success-text");
+  }
+
+  function showCoverMessage(text, isError = false) {
+    const box = document.getElementById("coverMessage");
+    box.textContent = text;
+    box.className = isError ? "error" : "success-text";
   }
 
   function formatPrice(value) {
@@ -271,6 +311,7 @@
 
   function setDefaultEndDate() {
     const date = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
     const localDate = new Date(
       date.getTime() - date.getTimezoneOffset() * 60000
     ).toISOString().slice(0, 16);
@@ -364,6 +405,7 @@
       message.hidden = true;
       document.getElementById("dashboard").hidden = false;
 
+      displayCurrentCover();
       setDefaultEndDate();
 
       await loadOwnProducts();
@@ -376,45 +418,194 @@
     }
   }
 
-  async function testCoverRpc() {
-    const button = document.getElementById("testCoverRpcBtn");
-    const result = document.getElementById("coverTestMessage");
+  function displayCurrentCover() {
+    const preview = document.getElementById("coverPreview");
 
-    button.disabled = true;
-    button.textContent = "جارٍ الاختبار...";
-    result.textContent = "";
+    if (previewObjectUrl) {
+      URL.revokeObjectURL(previewObjectUrl);
+      previewObjectUrl = null;
+    }
+
+    if (currentCoverUrl) {
+      preview.src = currentCoverUrl;
+      preview.style.display = "block";
+    } else {
+      preview.removeAttribute("src");
+      preview.style.display = "none";
+    }
+  }
+
+  // معاينة صورة الغلاف المختارة
+  document.getElementById("coverFile").addEventListener(
+    "change",
+    function() {
+      const file = this.files[0];
+      const preview = document.getElementById("coverPreview");
+
+      if (!file) {
+        displayCurrentCover();
+        return;
+      }
+
+      const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ];
+
+      if (!allowedTypes.includes(file.type)) {
+        this.value = "";
+        displayCurrentCover();
+        showCoverMessage(
+          "صيغة الصورة غير مدعومة. اختر JPG أو JPEG أو PNG أو WebP.",
+          true
+        );
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        this.value = "";
+        displayCurrentCover();
+        showCoverMessage(
+          "حجم الصورة أكبر من 5 ميغابايت.",
+          true
+        );
+        return;
+      }
+
+      if (previewObjectUrl) {
+        URL.revokeObjectURL(previewObjectUrl);
+      }
+
+      previewObjectUrl = URL.createObjectURL(file);
+      preview.src = previewObjectUrl;
+      preview.style.display = "block";
+
+      showCoverMessage(
+        "تم اختيار الصورة. اضغط حفظ صورة الغلاف."
+      );
+    }
+  );
+
+  // رفع صورة الغلاف وحفظ رابطها
+  async function saveStoreCover() {
+    const button = document.getElementById("saveCoverBtn");
+    const fileInput = document.getElementById("coverFile");
+    const file = fileInput.files[0];
+
+    let uploadedPath = null;
+    let uploadCompleted = false;
 
     try {
       if (!currentStoreId) {
         throw new Error("لم يتم تحميل بيانات المتجر.");
       }
 
+      if (!file) {
+        throw new Error("يرجى اختيار صورة أولاً.");
+      }
+
+      const allowedTypes = {
+        "image/jpeg": "jpg",
+        "image/png": "png",
+        "image/webp": "webp"
+      };
+
+      if (!allowedTypes[file.type]) {
+        throw new Error("صيغة الصورة غير مدعومة.");
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميغابايت.");
+      }
+
+      button.disabled = true;
+      button.textContent = "جارٍ رفع الصورة...";
+      showCoverMessage("جارٍ رفع صورة الغلاف...");
+
+      const extension = allowedTypes[file.type];
+
+      const filePath =
+        currentStoreId + "/" +
+        Date.now() + "." + extension;
+
+      const { data: uploadData, error: uploadError } =
+        await supabaseClient.storage
+          .from("store-covers")
+          .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type
+          });
+
+      if (uploadError) throw uploadError;
+
+      uploadedPath = uploadData.path;
+      uploadCompleted = true;
+
+      const { data: publicData } =
+        supabaseClient.storage
+          .from("store-covers")
+          .getPublicUrl(uploadedPath);
+
+      const newCoverUrl = publicData.publicUrl;
+
+      if (!newCoverUrl) {
+        throw new Error("تعذر الحصول على رابط الصورة.");
+      }
+
+      button.textContent = "جارٍ حفظ الغلاف...";
+
       const { data, error } = await supabaseClient.rpc(
         "update_store_cover",
         {
           p_store_id: currentStoreId,
-          p_cover_image_url: currentCoverUrl
+          p_cover_image_url: newCoverUrl
         }
       );
 
       if (error) throw error;
 
       if (data !== true) {
-        throw new Error("لم تُرجع الدالة نتيجة النجاح المتوقعة.");
+        throw new Error("لم تؤكد قاعدة البيانات حفظ الغلاف.");
       }
 
-      result.textContent =
-        "نجح الاختبار! الدالة سمحت بتحديث غلاف متجرك.";
-      result.className = "success-text";
+      currentCoverUrl = newCoverUrl;
+      fileInput.value = "";
+
+      displayCurrentCover();
+
+      uploadedPath = null;
+      uploadCompleted = false;
+
+      showCoverMessage(
+        "تم تغيير غلاف متجرك وحفظه بنجاح! 🎉"
+      );
 
     } catch (error) {
-      result.textContent =
-        "فشل الاختبار: " + error.message;
-      result.className = "error";
+
+      if (uploadCompleted && uploadedPath) {
+        const { error: removeError } =
+          await supabaseClient.storage
+            .from("store-covers")
+            .remove([uploadedPath]);
+
+        if (removeError) {
+          console.error(
+            "تعذر حذف الصورة المرفوعة بعد فشل الحفظ:",
+            removeError
+          );
+        }
+      }
+
+      showCoverMessage(
+        "تعذر تغيير الغلاف: " + error.message,
+        true
+      );
 
     } finally {
       button.disabled = false;
-      button.textContent = "اختبار صلاحية تحديث الغلاف";
+      button.textContent = "حفظ صورة الغلاف";
     }
   }
 
@@ -429,8 +620,13 @@
       .order("name");
 
     if (error) {
-      select.innerHTML = '<option value="">تعذر تحميل المنتجات</option>';
-      showOfferMessage("تعذر تحميل المنتجات: " + error.message, true);
+      select.innerHTML =
+        '<option value="">تعذر تحميل المنتجات</option>';
+
+      showOfferMessage(
+        "تعذر تحميل المنتجات: " + error.message,
+        true
+      );
       return;
     }
 
@@ -449,7 +645,9 @@
 
     ownProducts.forEach(product => {
       const option = document.createElement("option");
+
       option.value = product.id;
+
       option.textContent =
         product.name + " — السعر الحالي: " +
         formatPrice(product.price);
@@ -469,12 +667,14 @@
       .order("created_at", { ascending: false });
 
     if (error) {
-      list.textContent = "تعذر تحميل العروض: " + error.message;
+      list.textContent =
+        "تعذر تحميل العروض: " + error.message;
       return;
     }
 
     if (!data || data.length === 0) {
-      list.textContent = "لا توجد عروض مسجلة لمتجرك حالياً.";
+      list.textContent =
+        "لا توجد عروض مسجلة لمتجرك حالياً.";
       return;
     }
 
@@ -489,36 +689,42 @@
       card.className = "offer-item";
 
       const name = document.createElement("strong");
+
       name.textContent = product
         ? product.name
         : "منتج غير موجود ضمن المنتجات المتاحة حالياً";
 
       const original = document.createElement("p");
+
       original.textContent =
         "السعر الأصلي: " + formatPrice(offer.original_price);
 
       const price = document.createElement("p");
+
       price.textContent =
         "سعر العرض: " + formatPrice(offer.offer_price);
 
       const end = document.createElement("p");
+
       end.textContent =
         "ينتهي: " + new Date(offer.ends_at).toLocaleString("ar");
 
       const status = document.createElement("p");
-      status.textContent = offer.is_active ? "العرض مفعّل" : "العرض متوقف";
-      status.className = offer.is_active
-        ? "success-text"
-        : "muted";
+
+      status.textContent =
+        offer.is_active ? "العرض مفعّل" : "العرض متوقف";
+
+      status.className =
+        offer.is_active ? "success-text" : "muted";
 
       const actions = document.createElement("div");
       actions.className = "offer-actions";
 
       const toggle = document.createElement("button");
       toggle.className = "small-btn toggle-btn";
-      toggle.textContent = offer.is_active
-        ? "إيقاف العرض"
-        : "تفعيل العرض";
+
+      toggle.textContent =
+        offer.is_active ? "إيقاف العرض" : "تفعيل العرض";
 
       toggle.addEventListener("click", () =>
         changeOfferStatus(offer.id, !offer.is_active)
@@ -534,11 +740,14 @@
 
       actions.append(toggle, remove);
       card.append(name, original, price, end, status, actions);
+
       list.appendChild(card);
     });
   }
 
   async function addOffer() {
+    const button = document.getElementById("addOfferBtn");
+
     try {
       const productId =
         document.getElementById("offerProduct").value;
@@ -563,7 +772,9 @@
       }
 
       if (offerPrice >= Number(product.price)) {
-        throw new Error("يجب أن يكون سعر العرض أقل من السعر الأصلي.");
+        throw new Error(
+          "يجب أن يكون سعر العرض أقل من السعر الأصلي."
+        );
       }
 
       if (!endValue) {
@@ -574,10 +785,11 @@
       const endsAt = new Date(endValue);
 
       if (endsAt <= startsAt) {
-        throw new Error("يجب أن يكون موعد انتهاء العرض في المستقبل.");
+        throw new Error(
+          "يجب أن يكون موعد انتهاء العرض في المستقبل."
+        );
       }
 
-      const button = document.getElementById("addOfferBtn");
       button.disabled = true;
       button.textContent = "جارٍ إضافة العرض...";
 
@@ -593,22 +805,21 @@
           is_active: true
         });
 
-      button.disabled = false;
-      button.textContent = "إضافة العرض";
-
       if (error) throw error;
 
       document.getElementById("offerPrice").value = "";
       setDefaultEndDate();
 
       showOfferMessage("تمت إضافة العرض بنجاح.");
+
       await loadOwnOffers();
 
     } catch (error) {
-      const button = document.getElementById("addOfferBtn");
+      showOfferMessage(error.message, true);
+
+    } finally {
       button.disabled = false;
       button.textContent = "إضافة العرض";
-      showOfferMessage(error.message, true);
     }
   }
 
@@ -649,6 +860,7 @@
       if (error) throw error;
 
       showOfferMessage("تم حذف العرض.");
+
       await loadOwnOffers();
 
     } catch (error) {
@@ -659,12 +871,12 @@
     }
   }
 
-  document.getElementById("addOfferBtn").addEventListener(
-    "click", addOffer
+  document.getElementById("saveCoverBtn").addEventListener(
+    "click", saveStoreCover
   );
 
-  document.getElementById("testCoverRpcBtn").addEventListener(
-    "click", testCoverRpc
+  document.getElementById("addOfferBtn").addEventListener(
+    "click", addOffer
   );
 
   document.getElementById("productsBtn").addEventListener(
