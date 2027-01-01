@@ -9,20 +9,126 @@
 
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{
   margin:0;
   font-family:Tahoma,Arial,sans-serif;
   background:#f4f5f7;
   color:#222;
 }
-header{
-  background:#172b4d;
+
+/* غلاف المتجر الثابت */
+.store-hero{
+  position:sticky;
+  top:0;
+  z-index:100;
+  height:230px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#172b4d,#263f65);
   color:white;
-  padding:22px 16px;
-  text-align:center;
+  box-shadow:0 3px 14px #0002;
+  transition:height .3s ease;
 }
-header h1{margin:0 0 8px}
-header p{margin:0;color:#dce5f3}
+.hero-image{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:none;
+}
+.hero-overlay{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    180deg,
+    #101d35aa 0%,
+    #101d35bb 55%,
+    #101d35ee 100%
+  );
+}
+.hero-content{
+  position:relative;
+  z-index:2;
+  height:100%;
+  max-width:850px;
+  margin:auto;
+  padding:18px 20px;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  gap:7px;
+  transition:padding .3s ease;
+}
+.hero-brand{
+  position:absolute;
+  top:15px;
+  right:20px;
+  font-size:13px;
+  color:#f3d994;
+  font-weight:bold;
+}
+.hero-content h1{
+  margin:0;
+  font-size:27px;
+  line-height:1.4;
+  text-shadow:0 2px 5px #0008;
+}
+.hero-description{
+  margin:0;
+  font-size:14px;
+  line-height:1.6;
+  color:#f1f3f8;
+  max-width:650px;
+}
+.hero-address{
+  font-size:13px;
+  color:#f3d994;
+  margin-top:1px;
+}
+.hero-contact{
+  display:flex;
+  gap:9px;
+  margin-top:7px;
+  max-width:420px;
+}
+.hero-contact a{
+  flex:1;
+  padding:10px;
+  border-radius:9px;
+  color:white;
+  text-decoration:none;
+  text-align:center;
+  font-size:14px;
+  font-weight:bold;
+}
+.call{background:#16834b}
+.whatsapp{background:#20a85a}
+
+/* شكل الغلاف عند التمرير */
+.store-hero.compact{
+  height:82px;
+}
+.store-hero.compact .hero-content{
+  padding:8px 20px;
+  justify-content:center;
+  gap:0;
+}
+.store-hero.compact .hero-brand{
+  display:none;
+}
+.store-hero.compact .hero-content h1{
+  font-size:19px;
+}
+.store-hero.compact .hero-description,
+.store-hero.compact .hero-address,
+.store-hero.compact .hero-contact{
+  display:none;
+}
+.store-hero.compact .hero-overlay{
+  background:#172b4deF;
+}
+
 .container{
   max-width:850px;
   margin:auto;
@@ -35,30 +141,13 @@ header p{margin:0;color:#dce5f3}
   margin-bottom:16px;
   box-shadow:0 2px 8px #0000000c;
 }
-.contact{
-  display:flex;
-  gap:10px;
-  margin-top:12px;
-}
-button,.contact a{
-  border:0;
-  border-radius:9px;
-  padding:12px;
-  font-size:15px;
-  cursor:pointer;
-  text-decoration:none;
-  text-align:center;
-}
-.contact a{flex:1;color:white}
-.call{background:#16834b}
-.whatsapp{background:#20a85a}
 .product{
   display:flex;
   gap:12px;
   align-items:center;
   border-bottom:1px solid #eee;
   padding:13px 0;
-  scroll-margin-top:18px;
+  scroll-margin-top:100px;
 }
 .product:last-child{border:0}
 .product img{
@@ -76,6 +165,14 @@ button,.contact a{
   color:white;
   margin-top:8px;
   width:100%;
+}
+button{
+  border:0;
+  border-radius:9px;
+  padding:12px;
+  font-size:15px;
+  cursor:pointer;
+  text-align:center;
 }
 .cart-item{
   display:flex;
@@ -190,37 +287,54 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-weight:bold;
   font-size:16px;
 }
-.track-button:active{
-  transform:scale(.98);
+.track-button:active{transform:scale(.98)}
+
+footer{
+  text-align:center;
+  color:#777;
+  padding:20px;
 }
 
-footer{text-align:center;color:#777;padding:20px}
+@media(max-width:480px){
+  .store-hero{height:220px}
+  .hero-content{padding:16px}
+  .hero-brand{right:16px}
+  .hero-content h1{font-size:24px}
+  .store-hero.compact{height:76px}
+  .store-hero.compact .hero-content h1{font-size:18px}
+}
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>دليل البلد</h1>
-  <p id="storeSubtitle">جاري تحميل المتجر...</p>
+<!-- غلاف المتجر -->
+<header class="store-hero" id="storeHero">
+  <img id="storeCover" class="hero-image" alt="غلاف المتجر">
+
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-brand">دليل البلد</div>
+
+    <h1 id="storeName">جاري تحميل المتجر...</h1>
+
+    <p class="hero-description" id="storeDescription"></p>
+
+    <div class="hero-address" id="storeAddress"></div>
+
+    <div class="hero-contact" id="contactButtons" hidden>
+      <a id="callButton" class="call">اتصال مباشر</a>
+      <a id="whatsappButton" class="whatsapp">واتساب</a>
+    </div>
+  </div>
 </header>
 
 <main class="container">
 
   <section class="card">
-    <h2 id="storeName">المتجر</h2>
-    <p id="storeDescription"></p>
-    <div class="contact" id="contactButtons" hidden>
-      <a id="callButton" class="call">اتصال مباشر</a>
-      <a id="whatsappButton" class="whatsapp">واتساب</a>
-    </div>
-  </section>
-
-  <section class="card">
     <h2>منتجات المتجر</h2>
-    <div id="products">
-      جاري تحميل المنتجات...
-    </div>
+    <div id="products">جاري تحميل المنتجات...</div>
   </section>
 
   <section class="card" id="cartSection">
@@ -354,6 +468,43 @@ function phoneNumber(value){
   return number;
 }
 
+/* إعداد صورة الغلاف */
+function setStoreCover(url){
+
+  const image = document.getElementById("storeCover");
+
+  if(!url){
+    image.style.display = "none";
+    return;
+  }
+
+  image.onload = function(){
+    image.style.display = "block";
+  };
+
+  image.onerror = function(){
+    image.style.display = "none";
+  };
+
+  image.src = url;
+}
+
+/* تأثير تصغير الغلاف أثناء النزول */
+function handleHeroScroll(){
+
+  const hero = document.getElementById("storeHero");
+
+  if(window.scrollY > 70){
+    hero.classList.add("compact");
+  }else{
+    hero.classList.remove("compact");
+  }
+}
+
+window.addEventListener("scroll",handleHeroScroll,{
+  passive:true
+});
+
 /* تحميل بيانات المتجر والعروض والمنتجات */
 async function loadStore(){
 
@@ -361,15 +512,22 @@ async function loadStore(){
 
   try{
 
-    const [catalogResult,offersResult] = await Promise.all([
+    const [catalogResult,offersResult,storeInfoResult] =
+      await Promise.all([
 
-      db.rpc(
-        "get_public_store_catalog",
-        {p_store_id:STORE_ID}
-      ),
+        db.rpc(
+          "get_public_store_catalog",
+          {p_store_id:STORE_ID}
+        ),
 
-      db.rpc("get_public_daily_offers")
-    ]);
+        db.rpc("get_public_daily_offers"),
+
+        db.from("stores")
+          .select("cover_image_url,address")
+          .eq("id",STORE_ID)
+          .eq("is_active",true)
+          .maybeSingle()
+      ]);
 
     if(catalogResult.error){
       throw catalogResult.error;
@@ -391,14 +549,28 @@ async function loadStore(){
       );
     }
 
-    document.getElementById("storeName").textContent =
-      store.store_name;
+    /* بيانات الغلاف والعنوان من جدول المتاجر */
+    if(storeInfoResult.error){
+      console.error("تعذر تحميل بيانات الغلاف:",storeInfoResult.error);
+    }
 
-    document.getElementById("storeSubtitle").textContent =
-      store.store_name;
+    const storeInfo = storeInfoResult.data || {};
+
+    setStoreCover(storeInfo.cover_image_url || "");
+
+    document.getElementById("storeName").textContent =
+      store.store_name || "المتجر";
 
     document.getElementById("storeDescription").textContent =
       store.store_description || "";
+
+    document.getElementById("storeAddress").textContent =
+      storeInfo.address
+        ? "📍 " + storeInfo.address
+        : "";
+
+    document.title =
+      (store.store_name || "متجر") + " - دليل البلد";
 
     /* أزرار الاتصال وواتساب */
     const phone = phoneNumber(store.store_phone);
