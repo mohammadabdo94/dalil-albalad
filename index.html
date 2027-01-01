@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -217,9 +218,7 @@
       transition:transform .18s, box-shadow .18s;
     }
 
-    .offer-card:active {
-      transform:scale(.98);
-    }
+    .offer-card:active { transform:scale(.98); }
 
     .offer-card:focus-visible {
       outline:3px solid var(--gold);
@@ -354,6 +353,11 @@
 
     .category-card:active { transform:scale(.97); }
 
+    .category-card:focus-visible {
+      outline:3px solid var(--gold);
+      outline-offset:3px;
+    }
+
     .category-card.main-category {
       padding:0;
       min-height:unset;
@@ -411,7 +415,7 @@
       margin:3px 0 0;
     }
 
-    /* المتاجر داخل الأقسام */
+    /* المتاجر */
 
     .stores {
       display:grid;
@@ -426,6 +430,15 @@
       overflow:hidden;
       box-shadow:var(--shadow);
       min-width:0;
+      cursor:pointer;
+      transition:transform .18s, box-shadow .18s;
+    }
+
+    .store-card:active { transform:scale(.98); }
+
+    .store-card:focus-visible {
+      outline:3px solid var(--gold);
+      outline-offset:3px;
     }
 
     .store-cover {
@@ -476,17 +489,11 @@
       margin:4px 0;
     }
 
-    .store-info button {
-      width:100%;
+    .store-open-hint {
       margin-top:9px;
-      border:0;
-      border-radius:10px;
-      padding:8px;
-      background:var(--navy);
-      color:white;
-      font-weight:700;
-      font-size:12px;
-      cursor:pointer;
+      color:var(--gold);
+      font-weight:800;
+      font-size:11px;
     }
 
     /* الأكثر زيارة */
@@ -546,12 +553,6 @@
       font-size:11px;
       margin:3px 0;
       min-height:0;
-    }
-
-    .featured-track .store-info button {
-      margin-top:5px;
-      padding:6px;
-      font-size:11px;
     }
 
     .featured-rank {
@@ -932,7 +933,10 @@ function renderCategories() {
 
     return `
       <div class="category-card main-category"
-           onclick="openCategory('${section.id}')">
+           role="button"
+           tabindex="0"
+           onclick="openCategory('${escapeHTML(section.id)}')"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategory('${escapeHTML(section.id)}')}">
 
         <div class="category-cover">
 
@@ -987,17 +991,27 @@ function getStoresForSection(sectionId) {
   );
 }
 
+/* بطاقة متجر كاملة قابلة للضغط */
 function renderStoreCard(store, source = "") {
   const cover = store.cover_image_url || "";
   const logo = store.logo_url || "";
 
   return `
-    <article class="store-card">
+    <article
+      class="store-card"
+      role="link"
+      tabindex="0"
+      aria-label="فتح متجر ${escapeHTML(store.name)}"
+      onclick="openStore('${escapeHTML(store.id)}','${escapeHTML(source)}')"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStore('${escapeHTML(store.id)}','${escapeHTML(source)}')}">
+
       <div class="store-cover">
         ${cover
-          ? `<img src="${escapeHTML(cover)}" alt="">`
+          ? `<img src="${escapeHTML(cover)}" alt=""
+               onerror="this.style.display='none'">`
           : logo
-            ? `<img src="${escapeHTML(logo)}" alt="">`
+            ? `<img src="${escapeHTML(logo)}" alt=""
+                 onerror="this.style.display='none'">`
             : `<span class="store-symbol">✦</span>`
         }
       </div>
@@ -1005,10 +1019,7 @@ function renderStoreCard(store, source = "") {
       <div class="store-info">
         <h3>${escapeHTML(store.name)}</h3>
         <p>${escapeHTML(store.description || "متجر في دليل البلد")}</p>
-
-        <button onclick="openStore('${store.id}','${source}')">
-          عرض المتجر
-        </button>
+        <div class="store-open-hint">اضغط لفتح المتجر ←</div>
       </div>
     </article>
   `;
@@ -1093,10 +1104,14 @@ function openCategory(id) {
 
   subcategories.innerHTML = children.map(child => `
     <div class="category-card"
-         onclick="openSubcategory('${child.id}')">
+         role="button"
+         tabindex="0"
+         onclick="openSubcategory('${escapeHTML(child.id)}')"
+         onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSubcategory('${escapeHTML(child.id)}')}">
+
       <div class="category-icon">📂</div>
       <h3>${escapeHTML(child.name)}</h3>
-      <p>تصفح المتاجر</p>
+      <p>اضغط لفتح القسم ←</p>
     </div>
   `).join("");
 
@@ -1163,6 +1178,7 @@ function openSubcategory(id) {
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
+/* الأكثر زيارة - البطاقة كاملة قابلة للضغط */
 function renderFeaturedStores() {
   const container = document.getElementById("featuredStores");
 
@@ -1190,14 +1206,24 @@ function renderFeaturedStores() {
   });
 
   container.innerHTML = sortedStores.slice(0,12).map((store,index) => `
-    <article class="store-card">
+    <article
+      class="store-card"
+      role="link"
+      tabindex="0"
+      aria-label="فتح متجر ${escapeHTML(store.name)}"
+      onclick="openStore('${escapeHTML(store.id)}','featured')"
+      onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openStore('${escapeHTML(store.id)}','featured')}">
+
       <div class="store-cover">
         ${store.cover_image_url
-          ? `<img src="${escapeHTML(store.cover_image_url)}" alt="">`
+          ? `<img src="${escapeHTML(store.cover_image_url)}" alt=""
+               onerror="this.style.display='none'">`
           : store.logo_url
-            ? `<img src="${escapeHTML(store.logo_url)}" alt="">`
+            ? `<img src="${escapeHTML(store.logo_url)}" alt=""
+                 onerror="this.style.display='none'">`
             : `<span class="store-symbol">✦</span>`
         }
+
         <span class="featured-rank">
           ${index === 0 ? "الأكثر زيارة" : "متجر مميز"}
         </span>
@@ -1206,9 +1232,7 @@ function renderFeaturedStores() {
       <div class="store-info">
         <h3>${escapeHTML(store.name)}</h3>
         <p>${escapeHTML(store.description || "متجر في دليل البلد")}</p>
-        <button onclick="openStore('${store.id}','featured')">
-          عرض المتجر
-        </button>
+        <div class="store-open-hint">اضغط لفتح المتجر ←</div>
       </div>
     </article>
   `).join("");
@@ -1252,11 +1276,7 @@ function renderOffers() {
   container.innerHTML = offers.slice(0,12).map(offer => {
     const name = offer.product_name || offer.name || offer.title || "عرض خاص";
 
-    const image =
-      offer.image_url ||
-      offer.product_image_url ||
-      offer.product_image ||
-      "";
+    const image = offer.image_url || "";
 
     const price = offer.offer_price ?? offer.price ?? "";
     const oldPrice = offer.original_price ?? "";
@@ -1339,6 +1359,7 @@ function scrollFeatured(direction) {
   });
 }
 
+/* البحث */
 document.getElementById("searchInput").addEventListener("input",event => {
   const query = event.target.value.trim().toLowerCase();
 
@@ -1371,12 +1392,17 @@ document.getElementById("searchInput").addEventListener("input",event => {
   results.innerHTML = `
     ${matchedSections.map(section => `
       <div class="category-card"
-           onclick="openCategory('${section.id}')">
+           role="button"
+           tabindex="0"
+           onclick="openCategory('${escapeHTML(section.id)}')"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCategory('${escapeHTML(section.id)}')}">
+
         <div class="category-icon">
           ${icons[section.name] || "📁"}
         </div>
+
         <h3>${escapeHTML(section.name)}</h3>
-        <p>قسم</p>
+        <p>اضغط لفتح القسم ←</p>
       </div>
     `).join("")}
 
