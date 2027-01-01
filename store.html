@@ -17,7 +17,7 @@ body{
   color:#222;
 }
 
-/* غلاف المتجر الثابت */
+/* غلاف المتجر */
 .store-hero{
   position:sticky;
   top:0;
@@ -105,7 +105,7 @@ body{
 .call{background:#16834b}
 .whatsapp{background:#20a85a}
 
-/* شكل الغلاف عند التمرير */
+/* الوضع المصغر */
 .store-hero.compact{
   height:82px;
 }
@@ -126,7 +126,7 @@ body{
   display:none;
 }
 .store-hero.compact .hero-overlay{
-  background:#172b4deF;
+  background:#172b4def;
 }
 
 .container{
@@ -228,7 +228,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 .error{color:#b42318}
 
-/* تمييز المنتج القادم من بطاقة العرض */
+/* العروض */
 .product.selected-offer{
   border:2px solid #d7ad55;
   border-radius:13px;
@@ -274,7 +274,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   line-height:1.7;
 }
 
-/* زر متابعة الطلب */
+/* متابعة الطلب */
 .track-button{
   display:block;
   text-align:center;
@@ -308,19 +308,14 @@ footer{
 
 <body>
 
-<!-- غلاف المتجر -->
 <header class="store-hero" id="storeHero">
   <img id="storeCover" class="hero-image" alt="غلاف المتجر">
-
   <div class="hero-overlay"></div>
 
   <div class="hero-content">
     <div class="hero-brand">دليل البلد</div>
-
     <h1 id="storeName">جاري تحميل المتجر...</h1>
-
     <p class="hero-description" id="storeDescription"></p>
-
     <div class="hero-address" id="storeAddress"></div>
 
     <div class="hero-contact" id="contactButtons" hidden>
@@ -366,8 +361,7 @@ footer{
       </select>
 
       <label>ملاحظات إضافية (اختياري)</label>
-      <textarea id="notes" rows="3"
-                maxlength="500"
+      <textarea id="notes" rows="3" maxlength="500"
                 placeholder="أي ملاحظات على الطلب"></textarea>
 
       <button class="submit" id="submitButton" type="submit">
@@ -385,14 +379,12 @@ footer{
 </footer>
 
 <script>
-/* إعداد الاتصال */
 const SUPABASE_URL =
   "https://gidmqmcgnebkoajfjbhv.supabase.co";
 
 const SUPABASE_KEY =
   "sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
 
-/* قراءة معرف المتجر والمنتج من الرابط */
 const urlParams = new URLSearchParams(location.search);
 
 const STORE_ID =
@@ -411,7 +403,6 @@ let products = [];
 let storeOffers = [];
 let cart = {};
 
-/* حماية عرض النصوص */
 function escapeHTML(value){
   return String(value ?? "").replace(/[&<>"']/g, char => ({
     "&":"&amp;",
@@ -422,12 +413,10 @@ function escapeHTML(value){
   })[char]);
 }
 
-/* تنسيق السعر */
 function money(value){
   return Number(value).toLocaleString("ar-SY") + " ل.س";
 }
 
-/* الحصول على العرض الساري للمنتج */
 function getProductOffer(productId){
   return storeOffers.find(offer =>
     offer.product_id === productId &&
@@ -435,7 +424,6 @@ function getProductOffer(productId){
   ) || null;
 }
 
-/* تحديد السعر الذي سيظهر للزبون */
 function getProductPrice(product){
   const offer = getProductOffer(product.id);
 
@@ -450,12 +438,10 @@ function getProductPrice(product){
   return Number(product.price);
 }
 
-/* هل المنتج لديه عرض صالح؟ */
 function hasValidOffer(product){
   return getProductPrice(product) < Number(product.price);
 }
 
-/* رقم الهاتف بصيغة مناسبة للاتصال */
 function phoneNumber(value){
   let number = String(value || "").replace(/\D/g,"");
 
@@ -468,9 +454,8 @@ function phoneNumber(value){
   return number;
 }
 
-/* إعداد صورة الغلاف */
+/* صورة الغلاف */
 function setStoreCover(url){
-
   const image = document.getElementById("storeCover");
 
   if(!url){
@@ -489,14 +474,21 @@ function setStoreCover(url){
   image.src = url;
 }
 
-/* تأثير تصغير الغلاف أثناء النزول */
+/*
+  إصلاح اهتزاز الغلاف:
+  نستخدم عتبتين مختلفتين.
+  التصغير بعد 180 بكسل.
+  العودة للحجم الكامل عند الرجوع إلى أقل من 10 بكسل.
+*/
 function handleHeroScroll(){
 
   const hero = document.getElementById("storeHero");
 
-  if(window.scrollY > 70){
+  if(!hero) return;
+
+  if(window.scrollY > 180){
     hero.classList.add("compact");
-  }else{
+  }else if(window.scrollY < 10){
     hero.classList.remove("compact");
   }
 }
@@ -505,7 +497,7 @@ window.addEventListener("scroll",handleHeroScroll,{
   passive:true
 });
 
-/* تحميل بيانات المتجر والعروض والمنتجات */
+/* تحميل بيانات المتجر */
 async function loadStore(){
 
   const container = document.getElementById("products");
@@ -549,7 +541,6 @@ async function loadStore(){
       );
     }
 
-    /* بيانات الغلاف والعنوان من جدول المتاجر */
     if(storeInfoResult.error){
       console.error("تعذر تحميل بيانات الغلاف:",storeInfoResult.error);
     }
@@ -572,7 +563,6 @@ async function loadStore(){
     document.title =
       (store.store_name || "متجر") + " - دليل البلد";
 
-    /* أزرار الاتصال وواتساب */
     const phone = phoneNumber(store.store_phone);
 
     if(phone){
@@ -590,7 +580,6 @@ async function loadStore(){
 
     renderProducts();
 
-    /* الوصول تلقائياً إلى المنتج المحدد */
     if(PRODUCT_ID){
       const selectedProduct = products.find(
         product => product.id === PRODUCT_ID
@@ -677,16 +666,11 @@ function renderProducts(){
     return `
       <div class="${productClass}" id="product-${escapeHTML(product.id)}">
         ${image}
-
         <div class="product-info">
           ${offerLabel}
-
           <h3>${escapeHTML(product.name)}</h3>
-
           <div>${escapeHTML(product.description || "")}</div>
-
           ${priceHTML}
-
           <button class="add" onclick="addToCart('${escapeHTML(product.id)}')">
             إضافة إلى السلة
           </button>
@@ -724,7 +708,7 @@ function changeQuantity(id,amount){
   renderCart();
 }
 
-/* عرض السلة مع تطبيق سعر العرض */
+/* عرض السلة */
 function renderCart(){
 
   const container = document.getElementById("cartItems");
@@ -755,7 +739,6 @@ function renderCart(){
       <div class="cart-item">
         <div>
           <strong>${escapeHTML(product.name)}</strong>
-
           <div>
             ${offer
               ? `<span class="offer-old-price">${money(product.price * quantity)}</span><br>`
@@ -763,7 +746,6 @@ function renderCart(){
             }
             <span>${money(lineTotal)}</span>
           </div>
-
           ${offer
             ? '<small style="color:#16834b">تم تطبيق سعر العرض</small>'
             : ""
@@ -842,7 +824,6 @@ document.getElementById("orderForm")
 
     const trackingCode = String(order.tracking_code);
 
-    /* إنشاء رابط المتابعة مع رمز الطلب */
     const trackingURL =
       "track-order.html?code=" +
       encodeURIComponent(trackingCode);
@@ -850,11 +831,8 @@ document.getElementById("orderForm")
     result.innerHTML = `
       <div class="success">
         <h2>تم إرسال طلبك بنجاح! 🎉</h2>
-
         <p>شكراً لطلبك من ${escapeHTML(store.store_name)}.</p>
-
         <p><strong>رمز تتبع طلبك:</strong></p>
-
         <p dir="ltr">${escapeHTML(trackingCode)}</p>
 
         <button class="add" type="button"
@@ -862,15 +840,12 @@ document.getElementById("orderForm")
           نسخ رمز التتبع
         </button>
 
-        <a
-          class="track-button"
+        <a class="track-button"
           href="${escapeHTML(trackingURL)}">
           متابعة طلبي
         </a>
 
-        <p>
-          احتفظ برمز التتبع لمتابعة حالة طلبك في أي وقت.
-        </p>
+        <p>احتفظ برمز التتبع لمتابعة حالة طلبك في أي وقت.</p>
       </div>
     `;
 
@@ -891,7 +866,6 @@ document.getElementById("orderForm")
     button.disabled = false;
     button.textContent = "تأكيد وإرسال الطلب";
   }
-
 });
 
 /* نسخ رمز التتبع */
