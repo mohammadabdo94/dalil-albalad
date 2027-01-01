@@ -20,15 +20,9 @@ type StorageFile = {
   path: string;
 };
 
-class StorageDeletionError extends Error {
+type DeletionProgress = {
   deletedCount: number;
-
-  constructor(message: string, deletedCount: number) {
-    super(message);
-    this.name = "StorageDeletionError";
-    this.deletedCount = deletedCount;
-  }
-}
+};
 
 function respond(
   status: number,
@@ -202,15 +196,16 @@ async function collectAllTraderFiles(
 
 /**
  * حذف الملفات بعد اكتمال الجرد.
- * يحتفظ بعدد الملفات التي حذفتها الدفعات الناجحة.
+ *
+ * يتم تحديث deletedCount مباشرة بعد نجاح كل عملية حذف،
+ * حتى لا نفقد العدد إذا فشل تجديد الحجز أو حدث خطأ لاحق.
  */
 async function deleteCollectedFiles(
   adminClient: ReturnType<typeof createClient>,
   files: StorageFile[],
   ensureLease: () => Promise<void>,
-): Promise<number> {
-  let deletedCount = 0;
-
+  progress: DeletionProgress,
+): Promise<void> {
   for (
     let i = 0;
     i < files.length;
@@ -239,17 +234,15 @@ async function deleteCollectedFiles(
         .remove(paths);
 
       if (error) {
-        throw new StorageDeletionError(
+        throw new Error(
           `Storage deletion failed in ${bucket}: ${error.message}`,
-          deletedCount,
         );
       }
 
-      deletedCount += paths.length;
+      // لا نزيد العدد إلا بعد نجاح عملية الحذف.
+      progress.deletedCount += paths.length;
     }
   }
-
-  return deletedCount;
 }
 
 Deno.serve(async (req: Request) => {
@@ -594,21 +587,28 @@ Deno.serve(async (req: Request) => {
           deletion_pending: true,
           partial_deletion: false,
           trader_id: traderId,
+          files_deleted: 0,
           error: "Storage inventory incomplete. No files were deleted. Retry the request.",
         });
       }
 
       // المرحلة الثالثة: حذف الملفات
+      // يحتفظ progress بالعدد حتى لو فشل أي إجراء لاحق.
+      const deletionProgress: DeletionProgress = {
+        deletedCount: 0,
+      };
+
       try {
-        deletedFiles = await deleteCollectedFiles(
+        await deleteCollectedFiles(
           adminClient,
           allFiles,
           ensureLease,
+          deletionProgress,
         );
+
+        deletedFiles = deletionProgress.deletedCount;
       } catch (error) {
-        if (error instanceof StorageDeletionError) {
-          deletedFiles = error.deletedCount;
-        }
+        deletedFiles = deletionProgress.deletedCount;
 
         console.error(
           "Storage cleanup failed:",
