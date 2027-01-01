@@ -153,8 +153,6 @@
       font-size:12px;
     }
 
-    /* العروض اليومية */
-
     .offers-section {
       margin:0 -14px 28px;
       padding:0 14px;
@@ -331,8 +329,6 @@
       color:var(--muted);
     }
 
-    /* الأقسام الرئيسية */
-
     .categories {
       display:grid;
       grid-template-columns:repeat(2,minmax(0,1fr));
@@ -415,8 +411,6 @@
       margin:3px 0 0;
     }
 
-    /* المتاجر */
-
     .stores {
       display:grid;
       grid-template-columns:repeat(2,minmax(0,1fr));
@@ -495,8 +489,6 @@
       font-weight:800;
       font-size:11px;
     }
-
-    /* الأكثر زيارة */
 
     .featured-section {
       margin:0 -14px 28px;
@@ -777,6 +769,13 @@ let stores = [];
 let offers = [];
 let storeStats = {};
 
+/* حالة الصفحة الحالية لحفظها قبل فتح المتجر */
+let currentView = "home";
+let currentSectionId = null;
+let currentSubcategoryId = null;
+
+const RETURN_CONTEXT_KEY = "dalil_return_context_v1";
+
 const icons = {
   "المطاعم":"🍽️",
   "اللحومات":"🥩",
@@ -807,6 +806,7 @@ const categoryDescriptions = {
 const directDisplaySections = [
   "المطاعم",
   "الخدمات العامة",
+  "الخدمات",
   "تكاسي الطلب والأجرة"
 ];
 
@@ -815,7 +815,8 @@ const categoryOrder = {
   "اللحومات":2,
   "الخدمات الصحية":3,
   "تكاسي الطلب والأجرة":4,
-  "الخدمات العامة":5
+  "الخدمات العامة":5,
+  "الخدمات":5
 };
 
 function escapeHTML(value) {
@@ -834,12 +835,118 @@ function isDirectDisplaySection(section) {
   );
 }
 
+/* حفظ سياق الصفحة قبل الانتقال إلى متجر */
+function saveReturnContext() {
+  const searchInput = document.getElementById("searchInput");
+
+  const context = {
+    view: currentView,
+    sectionId: currentSectionId,
+    subcategoryId: currentSubcategoryId,
+    searchQuery: searchInput ? searchInput.value : "",
+    scrollY: window.scrollY || window.pageYOffset || 0
+  };
+
+  try {
+    sessionStorage.setItem(
+      RETURN_CONTEXT_KEY,
+      JSON.stringify(context)
+    );
+  } catch (error) {
+    console.warn("تعذر حفظ مكان التصفح:", error);
+  }
+}
+
+/* استعادة الصفحة السابقة بعد الرجوع من المتجر */
+function restoreReturnContext() {
+  let context = null;
+
+  try {
+    const saved = sessionStorage.getItem(RETURN_CONTEXT_KEY);
+
+    if (!saved) return;
+
+    context = JSON.parse(saved);
+
+    /* نحذف السياق بعد قراءته حتى لا يستعاد في زيارة لاحقة */
+    sessionStorage.removeItem(RETURN_CONTEXT_KEY);
+
+  } catch (error) {
+    console.warn("تعذر قراءة مكان التصفح المحفوظ:", error);
+    return;
+  }
+
+  if (!context || typeof context !== "object") return;
+
+  const scrollPosition = Math.max(
+    0,
+    Number(context.scrollY) || 0
+  );
+
+  if (
+    context.view === "category" &&
+    context.sectionId
+  ) {
+    openCategory(context.sectionId);
+
+  } else if (
+    context.view === "subcategory" &&
+    context.subcategoryId
+  ) {
+    if (context.sectionId) {
+      openCategory(context.sectionId);
+    }
+
+    openSubcategory(context.subcategoryId);
+
+  } else if (
+    context.view === "search" &&
+    context.searchQuery
+  ) {
+    const searchInput = document.getElementById("searchInput");
+
+    searchInput.value = context.searchQuery;
+    searchInput.dispatchEvent(
+      new Event("input", { bubbles:true })
+    );
+
+  } else {
+    showHome();
+  }
+
+  /* نعيد موضع التمرير بعد إظهار المحتوى */
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top:scrollPosition,
+        behavior:"instant"
+      });
+    });
+  });
+}
+
+/* إذا أعاد الهاتف الصفحة من الذاكرة المؤقتة فلا حاجة لإعادة بنائها */
+window.addEventListener("pageshow", event => {
+  if (event.persisted) {
+    try {
+      sessionStorage.removeItem(RETURN_CONTEXT_KEY);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+});
+
 function showHome() {
+  currentView = "home";
+  currentSectionId = null;
+  currentSubcategoryId = null;
+
   document.getElementById("homeView").hidden = false;
   document.getElementById("categoryView").hidden = true;
   document.getElementById("searchView").hidden = true;
   document.getElementById("offersSection").hidden = false;
   document.getElementById("searchInput").value = "";
+
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
@@ -905,6 +1012,9 @@ async function loadData() {
 
   renderFeaturedStores();
   renderOffers();
+
+  /* بعد تحميل البيانات كلها نستعيد المكان السابق */
+  restoreReturnContext();
 }
 
 function renderCategories() {
@@ -991,7 +1101,7 @@ function getStoresForSection(sectionId) {
   );
 }
 
-/* بطاقة متجر كاملة قابلة للضغط */
+/* بطاقة المتجر كاملة قابلة للضغط */
 function renderStoreCard(store, source = "") {
   const cover = store.cover_image_url || "";
   const logo = store.logo_url || "";
@@ -1055,28 +1165,33 @@ async function recordActivity(storeId,eventType) {
   }
 }
 
-async function openStore(id,source = "") {
-  const activities = [
-    recordActivity(id,"view")
-  ];
+/* الانتقال فوراً إلى المتجر دون انتظار تسجيل الزيارة */
+function openStore(id,source = "") {
+  if (!id) return;
+
+  saveReturnContext();
+
+  /* تسجيل الإحصائيات بالخلفية دون تعطيل فتح المتجر */
+  void recordActivity(id,"view");
 
   if (source === "search") {
-    activities.push(recordActivity(id,"search"));
+    void recordActivity(id,"search");
   }
 
-  await Promise.all(activities);
-
-  location.href = "store.html?store_id=" + encodeURIComponent(id);
+  location.href =
+    "store.html?store_id=" + encodeURIComponent(id);
 }
 
 /* فتح المتجر مباشرة على المنتج صاحب العرض */
-async function openOffer(storeId,productId) {
+function openOffer(storeId,productId) {
   if (!storeId || !productId) {
     alert("تعذر فتح العرض لعدم توفر بيانات المتجر أو المنتج.");
     return;
   }
 
-  await recordActivity(storeId,"view");
+  saveReturnContext();
+
+  void recordActivity(storeId,"view");
 
   location.href =
     "store.html?store_id=" + encodeURIComponent(storeId) +
@@ -1086,6 +1201,10 @@ async function openOffer(storeId,productId) {
 function openCategory(id) {
   const section = sections.find(item => item.id === id);
   if (!section) return;
+
+  currentView = "category";
+  currentSectionId = id;
+  currentSubcategoryId = null;
 
   document.getElementById("homeView").hidden = true;
   document.getElementById("searchView").hidden = true;
@@ -1146,6 +1265,10 @@ function openSubcategory(id) {
   if (!section) return;
 
   const parent = sections.find(item => item.id === section.parent_id);
+
+  currentView = "subcategory";
+  currentSubcategoryId = id;
+  currentSectionId = parent ? parent.id : null;
 
   document.getElementById("categoryTitle").textContent = section.name;
   document.getElementById("categoryDescription").textContent =
@@ -1364,6 +1487,10 @@ document.getElementById("searchInput").addEventListener("input",event => {
   const query = event.target.value.trim().toLowerCase();
 
   if (!query) {
+    currentView = "home";
+    currentSectionId = null;
+    currentSubcategoryId = null;
+
     document.getElementById("homeView").hidden = false;
     document.getElementById("categoryView").hidden = true;
     document.getElementById("searchView").hidden = true;
@@ -1371,6 +1498,10 @@ document.getElementById("searchInput").addEventListener("input",event => {
     document.getElementById("offersSection").hidden = false;
     return;
   }
+
+  currentView = "search";
+  currentSectionId = null;
+  currentSubcategoryId = null;
 
   document.getElementById("homeView").hidden = true;
   document.getElementById("categoryView").hidden = true;
