@@ -1,5 +1,4 @@
 
-
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -9,15 +8,14 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const TARGET_TRADER_ID =
-  "542e028d-6502-4432-8f20-7d6e2efca128";
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const TARGET_STORE_ID =
-  "cfd5944a-2222-4d13-97da-ab98c73e5aae";
+const BUCKETS = ["product-images", "store-covers"];
+const PAGE_SIZE = 1000;
+const DELETE_BATCH_SIZE = 100;
 
-const TARGET_USERNAME = "hhddhdhdhh";
-
-function respond(status: number, body: object) {
+function respond(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -25,6 +23,75 @@ function respond(status: number, body: object) {
       "Content-Type": "application/json",
     },
   });
+}
+
+async function deleteStoreFiles(
+  adminClient: ReturnType<typeof createClient>,
+  bucket: string,
+  storeId: string,
+) {
+  const folders = [storeId];
+  const files: string[] = [];
+
+  // جرد المجلدات والملفات بصورة تكرارية
+  while (folders.length > 0) {
+    const currentPath = folders.pop()!;
+
+    let offset = 0;
+
+    while (true) {
+      const { data: entries, error } = await adminClient.storage
+        .from(bucket)
+        .list(currentPath, {
+          limit: PAGE_SIZE,
+          offset,
+          sortBy: { column: "name", order: "asc" },
+        });
+
+      if (error) {
+        throw new Error(
+          `Storage listing failed in ${bucket}: ${error.message}`,
+        );
+      }
+
+      if (!entries || entries.length === 0) {
+        break;
+      }
+
+      for (const entry of entries) {
+        const path = `${currentPath}/${entry.name}`;
+
+        if (entry.id === null) {
+          folders.push(path);
+        } else {
+          files.push(path);
+        }
+      }
+
+      if (entries.length < PAGE_SIZE) {
+        break;
+      }
+
+      offset += PAGE_SIZE;
+    }
+  }
+
+  // حذف الملفات على دفعات
+  for (let i = 0; i < files.length; i += DELETE_BATCH_SIZE) {
+    const batch = files.slice(i, i + DELETE_BATCH_SIZE);
+
+    const { error } = await adminClient.storage
+      .from(bucket)
+      .remove(batch);
+
+    if (error) {
+      throw new Error(
+        `Storage deletion failed in ${bucket}: ${error.message}`,
+      );
+    }
+  }
+
+  return files.length;
 }
 
 Deno.serve(async (req: Request) => {
@@ -36,18 +103,22 @@ Deno.serve(async (req: Request) => {
     return respond(405, { error: "Method not allowed" });
   }
 
+  let traderId = "";
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
-    const serviceKey =
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const serviceRoleKey = Deno.env.get(
+      "SUPABASE_SERVICE_ROLE_KEY",
+    );
 
-    if (!supabaseUrl || !anonKey || !serviceKey) {
+    if (!supabaseUrl || !anonKey || !serviceRoleKey) {
       return respond(500, {
         error: "Server configuration is incomplete",
       });
     }
 
+    // التحقق من جلسة المدير
     const authorization = req.headers.get("Authorization");
 
     if (!authorization) {
@@ -56,19 +127,15 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const userClient = createClient(
-      supabaseUrl,
-      anonKey,
-      {
-        global: {
-          headers: { Authorization: authorization },
-        },
-        auth: {
-          autoRefreshToken: false,
-          persistSession: false,
-        },
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: {
+        headers: { Authorization: authorization },
       },
-    );
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+      },
+    });
 
     const {
       data: { user },
@@ -76,12 +143,15 @@ Deno.serve(async (req: Request) => {
     } = await userClient.auth.getUser();
 
     if (userError || !user) {
-      return respond(401, { error: "Invalid session" });
+      return respond(401, {
+        error: "Invalid session",
+      });
     }
 
+    // العميل الإداري داخل الخادم فقط
     const adminClient = createClient(
       supabaseUrl,
-      serviceKey,
+      serviceRoleKey,
       {
         auth: {
           autoRefreshToken: false,
@@ -90,187 +160,244 @@ Deno.serve(async (req: Request) => {
       },
     );
 
-    // التحقق من أن المنفذ مدير عام.
+    // التحقق من المدير العام النشط
     const { data: adminProfile, error: adminError } =
       await adminClient
         .from("profiles")
-        .select("role")
+        .select("role, is_active")
         .eq("id", user.id)
         .maybeSingle();
 
-    if (adminError || adminProfile?.role !== "admin") {
+    if (
+      adminError ||
+      !adminProfile ||
+      adminProfile.role !== "admin" ||
+      adminProfile.is_active !== true
+    ) {
       return respond(403, {
-        error: "Administrator access required",
+        error: "Active administrator access required",
       });
     }
 
-    // هذه النسخة مخصصة لحساب الاختبار المحدد فقط.
+    // قراءة الطلب
+    let body: Record<string, unknown>;
+
+    try {
+      body = await req.json();
+    } catch {
+      return respond(400, {
+        error: "Invalid request body",
+      });
+    }
+
+    traderId = String(body.trader_id ?? "").trim();
+
+    if (!UUID_REGEX.test(traderId)) {
+      return respond(400, {
+        error: "Invalid trader ID",
+      });
+    }
+
+    // التحقق من الحساب المستهدف
     const { data: trader, error: traderError } =
       await adminClient
         .from("profiles")
-        .select("id, username, role")
-        .eq("id", TARGET_TRADER_ID)
+        .select("id, role, deletion_pending")
+        .eq("id", traderId)
         .maybeSingle();
 
-    if (
-      traderError ||
-      !trader ||
-      trader.role !== "trader" ||
-      trader.username !== TARGET_USERNAME
-    ) {
-      return respond(404, {
-        error: "Target trader verification failed",
+    if (traderError) {
+      return respond(500, {
+        error: "Could not verify trader account",
       });
     }
 
-    // التأكد من ملكية المتجر.
+    // دعم إعادة المحاولة إذا اكتمل حذف Auth سابقاً
+    // ولم يصل رد النجاح إلى المستدعي
+    if (!trader) {
+      const { data: authData, error: authError } =
+        await adminClient.auth.admin.getUserById(traderId);
+
+      if (
+        authError &&
+        !authData?.user
+      ) {
+        return respond(200, {
+          success: true,
+          already_deleted: true,
+          trader_id: traderId,
+          message: "Trader was already deleted",
+        });
+      }
+
+      return respond(409, {
+        error: "Trader profile is missing but Auth account still exists",
+      });
+    }
+
+    if (trader.role !== "trader") {
+      return respond(403, {
+        error: "Target account is not a trader",
+      });
+    }
+
+    // التأكد من وجود حساب Auth
+    const { data: authData, error: authError } =
+      await adminClient.auth.admin.getUserById(traderId);
+
+    if (authError || !authData?.user) {
+      return respond(409, {
+        error: "Trader authentication account is missing",
+      });
+    }
+
+    // المرحلة الأولى: قفل الحساب والمتاجر وفحص الطلبات
+    const { data: prepared, error: prepareError } =
+      await adminClient.rpc("prepare_trader_deletion", {
+        p_trader_id: traderId,
+        p_admin_id: user.id,
+      });
+
+    if (prepareError || !prepared?.success) {
+      const message = prepareError?.message || "";
+
+      if (message.includes("associated orders")) {
+        return respond(409, {
+          error: "Deletion blocked: trader has associated orders",
+          deletion_started: false,
+        });
+      }
+
+      if (
+        message.includes("Trader account not found") ||
+        message.includes("Trader authentication account not found")
+      ) {
+        return respond(404, {
+          error: "Trader account not found",
+        });
+      }
+
+      if (message.includes("Unauthorized administrator")) {
+        return respond(403, {
+          error: "Administrator authorization failed",
+        });
+      }
+
+      console.error("Deletion preparation failed:", message);
+
+      return respond(500, {
+        error: "Could not prepare trader deletion",
+      });
+    }
+
+    // جلب جميع المتاجر التابعة للتاجر
     const { data: stores, error: storesError } =
       await adminClient
         .from("stores")
         .select("id")
-        .eq("id", TARGET_STORE_ID)
-        .eq("owner_user_id", TARGET_TRADER_ID);
+        .eq("owner_user_id", traderId);
 
-    if (
-      storesError ||
-      !stores ||
-      stores.length !== 1
-    ) {
-      return respond(409, {
-        error: "Target store verification failed",
+    if (storesError || !stores) {
+      return respond(502, {
+        success: false,
+        deletion_pending: true,
+        partial_deletion: false,
+        error: "Could not retrieve trader stores. Retry the request.",
       });
     }
 
-    // لا نحذف أي حساب لديه طلبات.
-    const { count: ordersCount, error: ordersError } =
-      await adminClient
-        .from("orders")
-        .select("id", {
-          count: "exact",
-          head: true,
-        })
-        .eq("store_id", TARGET_STORE_ID);
+    const storeIds = stores.map((store) => store.id);
 
-    if (ordersError || ordersCount !== 0) {
-      return respond(409, {
-        error: "Deletion blocked: store has orders or order check failed",
-        orders_count: ordersCount,
-      });
-    }
+    let deletedFiles = 0;
 
-    // فحص المنتجات والعروض قبل الحذف.
-    const { count: productsCount, error: productsError } =
-      await adminClient
-        .from("products")
-        .select("id", {
-          count: "exact",
-          head: true,
-        })
-        .eq("store_id", TARGET_STORE_ID);
+    // المرحلة الثانية: تنظيف ملفات جميع المتاجر
+    for (const storeId of storeIds) {
+      for (const bucket of BUCKETS) {
+        try {
+          deletedFiles += await deleteStoreFiles(
+            adminClient,
+            bucket,
+            storeId,
+          );
+        } catch (error) {
+          console.error(
+            "Storage cleanup failed:",
+            error instanceof Error ? error.message : error,
+          );
 
-    const { count: offersCount, error: offersError } =
-      await adminClient
-        .from("daily_offers")
-        .select("id", {
-          count: "exact",
-          head: true,
-        })
-        .eq("store_id", TARGET_STORE_ID);
-
-    if (
-      productsError ||
-      offersError ||
-      productsCount !== 0 ||
-      offersCount !== 0
-    ) {
-      return respond(409, {
-        error: "Deletion blocked: products or offers exist, or checks failed",
-        products_count: productsCount,
-        offers_count: offersCount,
-      });
-    }
-
-    // فحص ملفات المتجر في مخازن الصور المعروفة.
-    const buckets = ["product-images", "store-covers"];
-
-    for (const bucket of buckets) {
-      const { data: files, error: storageError } =
-        await adminClient.storage
-          .from(bucket)
-          .list(TARGET_STORE_ID, {
-            limit: 100,
-            offset: 0,
+          return respond(502, {
+            success: false,
+            deletion_pending: true,
+            partial_deletion: true,
+            trader_id: traderId,
+            error: "Storage cleanup incomplete. Retry the same request.",
           });
-
-      if (storageError) {
-        return respond(500, {
-          error: "Could not verify store storage files",
-          bucket,
-        });
-      }
-
-      if (files && files.length > 0) {
-        return respond(409, {
-          error: "Deletion blocked: storage files require review",
-          bucket,
-          files_count: files.length,
-        });
+        }
       }
     }
 
-    // حذف المتجر أولاً بسبب علاقة الملكية مع حساب Auth.
+    // المرحلة الثالثة: حذف المتاجر
+    // الطلبات لا تحذف، وقاعدة البيانات تمنع حذف متجر له طلبات
     const { data: deletedStores, error: storeDeleteError } =
       await adminClient
         .from("stores")
         .delete()
-        .eq("id", TARGET_STORE_ID)
-        .eq("owner_user_id", TARGET_TRADER_ID)
+        .eq("owner_user_id", traderId)
         .select("id");
 
-    if (
-      storeDeleteError ||
-      !deletedStores ||
-      deletedStores.length !== 1
-    ) {
+    if (storeDeleteError) {
       console.error(
         "Store deletion failed:",
-        storeDeleteError?.message,
+        storeDeleteError.message,
       );
 
-      return respond(500, {
-        error: "Could not delete the target store",
+      return respond(502, {
+        success: false,
+        deletion_pending: true,
+        partial_deletion: true,
+        trader_id: traderId,
+        error: "Could not delete trader stores. Retry the request.",
       });
     }
 
-    // حذف حساب Auth، ويحذف profiles تلقائياً بعلاقة CASCADE.
+    // المرحلة الرابعة: حذف حساب Auth
+    // ملف profiles يحذف تلقائياً بعلاقة CASCADE
     const { error: authDeleteError } =
-      await adminClient.auth.admin.deleteUser(
-        TARGET_TRADER_ID,
-      );
+      await adminClient.auth.admin.deleteUser(traderId);
 
     if (authDeleteError) {
       console.error(
-        "Auth deletion failed after store deletion:",
+        "Auth deletion failed:",
         authDeleteError.message,
       );
 
-      return respond(500, {
-        error: "Store deleted, but trader account deletion failed. Manual recovery is required.",
+      return respond(502, {
+        success: false,
+        deletion_pending: true,
         partial_deletion: true,
+        stores_deleted: deletedStores?.length ?? 0,
+        files_deleted: deletedFiles,
+        trader_id: traderId,
+        error: "Stores and files were deleted, but Auth deletion failed. Retry the request.",
       });
     }
 
     return respond(200, {
       success: true,
-      message: "Test trader and store deleted successfully",
-      trader_id: TARGET_TRADER_ID,
-      store_id: TARGET_STORE_ID,
+      trader_id: traderId,
+      stores_deleted: deletedStores?.length ?? 0,
+      files_deleted: deletedFiles,
+      buckets_processed: BUCKETS,
+      orders_deleted: 0,
+      message: "Trader and all associated stores deleted successfully",
     });
-
   } catch (error) {
-    console.error("Delete trader error:", error);
+    console.error("delete-trader error:", error);
 
     return respond(500, {
+      success: false,
+      deletion_pending: Boolean(traderId),
+      trader_id: traderId || undefined,
       error: "Unexpected server error",
     });
   }
