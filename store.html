@@ -29,6 +29,103 @@ body{
   box-shadow:0 3px 14px #0002;
   transition:height .3s ease;
 }
+
+/* الغلاف الافتراضي */
+.default-cover{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(ellipse at 15% 15%,#d6ad5520,transparent 45%),
+    radial-gradient(ellipse at 85% 85%,#d6ad5518,transparent 45%),
+    linear-gradient(135deg,#101d35,#1b3458 55%,#263f65);
+}
+
+.default-cover::before,
+.default-cover::after{
+  content:"";
+  position:absolute;
+  width:230px;
+  height:230px;
+  border:1px solid #d6ad5538;
+  border-radius:50%;
+  transform:rotate(35deg);
+}
+
+.default-cover::before{
+  top:-145px;
+  right:-65px;
+  box-shadow:
+    0 0 0 15px #d6ad5509,
+    0 0 0 30px #d6ad5510,
+    0 0 0 45px #d6ad5509;
+}
+
+.default-cover::after{
+  bottom:-165px;
+  left:-75px;
+  box-shadow:
+    0 0 0 15px #d6ad5509,
+    0 0 0 30px #d6ad5510,
+    0 0 0 45px #d6ad5509;
+}
+
+.default-pattern{
+  position:absolute;
+  inset:0;
+  opacity:.12;
+  background-image:
+    linear-gradient(45deg,transparent 48%,#d6ad55 49%,#d6ad55 50%,transparent 51%),
+    linear-gradient(-45deg,transparent 48%,#d6ad55 49%,#d6ad55 50%,transparent 51%);
+  background-size:42px 42px;
+  mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);
+}
+
+.default-symbol{
+  position:absolute;
+  top:25px;
+  left:25px;
+  width:75px;
+  height:75px;
+  border:1px solid #d6ad5570;
+  border-radius:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#ffffff08;
+  box-shadow:0 5px 25px #0002;
+  transform:rotate(-7deg);
+}
+
+.default-symbol svg{
+  width:40px;
+  height:40px;
+  stroke:#e7c77f;
+  stroke-width:1.6;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+.default-gold-line{
+  position:absolute;
+  bottom:0;
+  right:0;
+  left:0;
+  height:3px;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    #d6ad55,
+    #f3d994,
+    #d6ad55,
+    transparent
+  );
+}
+
 .hero-image{
   position:absolute;
   inset:0;
@@ -37,6 +134,7 @@ body{
   object-fit:cover;
   display:none;
 }
+
 .hero-overlay{
   position:absolute;
   inset:0;
@@ -47,6 +145,7 @@ body{
     #101d35ee 100%
   );
 }
+
 .hero-content{
   position:relative;
   z-index:2;
@@ -60,6 +159,7 @@ body{
   gap:7px;
   transition:padding .3s ease;
 }
+
 .hero-brand{
   position:absolute;
   top:15px;
@@ -68,12 +168,14 @@ body{
   color:#f3d994;
   font-weight:bold;
 }
+
 .hero-content h1{
   margin:0;
   font-size:27px;
   line-height:1.4;
   text-shadow:0 2px 5px #0008;
 }
+
 .hero-description{
   margin:0;
   font-size:14px;
@@ -81,17 +183,20 @@ body{
   color:#f1f3f8;
   max-width:650px;
 }
+
 .hero-address{
   font-size:13px;
   color:#f3d994;
   margin-top:1px;
 }
+
 .hero-contact{
   display:flex;
   gap:9px;
   margin-top:7px;
   max-width:420px;
 }
+
 .hero-contact a{
   flex:1;
   padding:10px;
@@ -102,6 +207,7 @@ body{
   font-size:14px;
   font-weight:bold;
 }
+
 .call{background:#16834b}
 .whatsapp{background:#20a85a}
 
@@ -109,24 +215,41 @@ body{
 .store-hero.compact{
   height:82px;
 }
+
 .store-hero.compact .hero-content{
   padding:8px 20px;
   justify-content:center;
   gap:0;
 }
+
 .store-hero.compact .hero-brand{
   display:none;
 }
+
 .store-hero.compact .hero-content h1{
   font-size:19px;
 }
+
 .store-hero.compact .hero-description,
 .store-hero.compact .hero-address,
 .store-hero.compact .hero-contact{
   display:none;
 }
+
 .store-hero.compact .hero-overlay{
   background:#172b4def;
+}
+
+.store-hero.compact .default-symbol{
+  width:48px;
+  height:48px;
+  top:17px;
+  left:15px;
+}
+
+.store-hero.compact .default-symbol svg{
+  width:27px;
+  height:27px;
 }
 
 .container{
@@ -134,6 +257,7 @@ body{
   margin:auto;
   padding:16px;
 }
+
 .card{
   background:white;
   border-radius:14px;
@@ -141,6 +265,7 @@ body{
   margin-bottom:16px;
   box-shadow:0 2px 8px #0000000c;
 }
+
 .product{
   display:flex;
   gap:12px;
@@ -149,7 +274,9 @@ body{
   padding:13px 0;
   scroll-margin-top:100px;
 }
+
 .product:last-child{border:0}
+
 .product img{
   width:95px;
   height:95px;
@@ -157,15 +284,18 @@ body{
   border-radius:10px;
   background:#eee;
 }
+
 .product-info{flex:1;min-width:0}
 .product-info h3{margin:0 0 7px;font-size:17px}
 .price{color:#16834b;font-weight:bold}
+
 .add{
   background:#172b4d;
   color:white;
   margin-top:8px;
   width:100%;
 }
+
 button{
   border:0;
   border-radius:9px;
@@ -174,6 +304,7 @@ button{
   cursor:pointer;
   text-align:center;
 }
+
 .cart-item{
   display:flex;
   justify-content:space-between;
@@ -182,12 +313,14 @@ button{
   padding:10px 0;
   border-bottom:1px solid #eee;
 }
+
 .qty button{
   padding:5px 11px;
   background:#e9edf4;
   color:#172b4d;
   font-weight:bold;
 }
+
 input,textarea,select{
   width:100%;
   padding:13px;
@@ -197,7 +330,9 @@ input,textarea,select{
   font-size:15px;
   background:white;
 }
+
 label{font-weight:bold;font-size:14px}
+
 .submit{
   width:100%;
   background:#16834b;
@@ -205,13 +340,16 @@ label{font-weight:bold;font-size:14px}
   font-weight:bold;
   padding:15px;
 }
+
 button:disabled{opacity:.5;cursor:not-allowed}
+
 .total{
   font-size:19px;
   font-weight:bold;
   color:#16834b;
   margin:15px 0;
 }
+
 .notice{
   padding:12px;
   border-radius:9px;
@@ -219,6 +357,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   margin:10px 0;
   line-height:1.7;
 }
+
 .success{
   background:#e8f7ed;
   border:1px solid #a9dfb8;
@@ -226,6 +365,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   border-radius:12px;
   line-height:1.9;
 }
+
 .error{color:#b42318}
 
 /* العروض */
@@ -237,6 +377,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   background:#fffaf0;
   box-shadow:0 4px 15px #d7ad5525;
 }
+
 .offer-badge{
   display:inline-block;
   background:#f3d994;
@@ -247,6 +388,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-weight:bold;
   margin-bottom:7px;
 }
+
 .offer-prices{
   display:flex;
   flex-wrap:wrap;
@@ -254,16 +396,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
   gap:8px;
   margin-top:5px;
 }
+
 .offer-old-price{
   color:#999;
   text-decoration:line-through;
   font-size:13px;
 }
+
 .offer-new-price{
   color:#16834b;
   font-weight:bold;
   font-size:17px;
 }
+
 .offer-selected-note{
   background:#fff8e8;
   border:1px solid #ead49f;
@@ -287,6 +432,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   font-weight:bold;
   font-size:16px;
 }
+
 .track-button:active{transform:scale(.98)}
 
 footer{
@@ -302,6 +448,12 @@ footer{
   .hero-content h1{font-size:24px}
   .store-hero.compact{height:76px}
   .store-hero.compact .hero-content h1{font-size:18px}
+  .default-symbol{
+    width:60px;
+    height:60px;
+    top:20px;
+    left:18px;
+  }
 }
 </style>
 </head>
@@ -309,7 +461,27 @@ footer{
 <body>
 
 <header class="store-hero" id="storeHero">
+
+  <!-- الغلاف الافتراضي -->
+  <div class="default-cover" id="defaultCover">
+    <div class="default-pattern"></div>
+
+    <div class="default-symbol">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M8 21L24 8l16 13"/>
+        <path d="M12 19v20h24V19"/>
+        <path d="M19 39V26h10v13"/>
+        <path d="M18 18h12"/>
+        <path d="M24 13v5"/>
+      </svg>
+    </div>
+
+    <div class="default-gold-line"></div>
+  </div>
+
+  <!-- صورة الغلاف الخاصة -->
   <img id="storeCover" class="hero-image" alt="غلاف المتجر">
+
   <div class="hero-overlay"></div>
 
   <div class="hero-content">
@@ -323,6 +495,7 @@ footer{
       <a id="whatsappButton" class="whatsapp">واتساب</a>
     </div>
   </div>
+
 </header>
 
 <main class="container">
@@ -454,29 +627,43 @@ function phoneNumber(value){
   return number;
 }
 
-/* صورة الغلاف */
+/* إدارة الغلاف الافتراضي والخاص */
 function setStoreCover(url){
-  const image = document.getElementById("storeCover");
 
-  if(!url){
+  const image = document.getElementById("storeCover");
+  const defaultCover = document.getElementById("defaultCover");
+
+  // الحالة الافتراضية: لا يوجد غلاف خاص
+  function showDefaultCover(){
     image.style.display = "none";
+    image.removeAttribute("src");
+    defaultCover.style.display = "flex";
+  }
+
+  // إذا لم يوجد رابط غلاف خاص
+  if(!url || !String(url).trim()){
+    showDefaultCover();
     return;
   }
 
+  // عند نجاح تحميل الصورة يظهر الغلاف الخاص
   image.onload = function(){
     image.style.display = "block";
+    defaultCover.style.display = "none";
   };
 
+  // إذا كانت الصورة محذوفة أو تعذر تحميلها
+  // نعود تلقائياً إلى الغلاف الافتراضي
   image.onerror = function(){
-    image.style.display = "none";
+    showDefaultCover();
   };
 
+  image.style.display = "none";
   image.src = url;
 }
 
 /*
   إصلاح اهتزاز الغلاف:
-  نستخدم عتبتين مختلفتين.
   التصغير بعد 180 بكسل.
   العودة للحجم الكامل عند الرجوع إلى أقل من 10 بكسل.
 */
@@ -547,6 +734,7 @@ async function loadStore(){
 
     const storeInfo = storeInfoResult.data || {};
 
+    // إظهار الغلاف الخاص أو الافتراضي تلقائياً
     setStoreCover(storeInfo.cover_image_url || "");
 
     document.getElementById("storeName").textContent =
