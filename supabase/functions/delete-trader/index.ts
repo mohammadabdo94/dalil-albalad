@@ -21,7 +21,12 @@ type StorageFile = {
 };
 
 type DeletionProgress = {
-  deletedCount: number;
+  phase: string;
+  filesDiscovered: number;
+  filesDeleted: number;
+  storesExpected: number;
+  storesDeleted: number;
+  authDeleted: boolean;
 };
 
 function respond(
@@ -37,17 +42,23 @@ function respond(
   });
 }
 
-// لا نعتبر أي خطأ 404 دليلاً على حذف حساب Auth.
+function progressDetails(progress: DeletionProgress) {
+  return {
+    phase: progress.phase,
+    files_discovered: progress.filesDiscovered,
+    files_deleted: progress.filesDeleted,
+    stores_expected: progress.storesExpected,
+    stores_deleted: progress.storesDeleted,
+    auth_deleted: progress.authDeleted,
+  };
+}
+
 function isAuthUserNotFound(error: unknown): boolean {
   if (typeof error !== "object" || error === null) {
     return false;
   }
 
-  const authError = error as {
-    code?: string;
-  };
-
-  return authError.code === "user_not_found";
+  return (error as { code?: string }).code === "user_not_found";
 }
 
 async function renewLease(
@@ -98,11 +109,6 @@ async function releaseLease(
   }
 }
 
-/**
- * جرد جميع ملفات متجر واحد في حاوية واحدة.
- * يستخدم listV2 ومؤشر nextCursor.
- * لا يتم حذف أي ملف هنا.
- */
 async function collectStoreFiles(
   adminClient: ReturnType<typeof createClient>,
   bucket: string,
@@ -150,7 +156,6 @@ async function collectStoreFiles(
 
       if (!seenFiles.has(entry.name)) {
         seenFiles.add(entry.name);
-
         files.push({
           bucket,
           path: entry.name,
@@ -162,10 +167,7 @@ async function collectStoreFiles(
       break;
     }
 
-    if (
-      !data.nextCursor ||
-      data.nextCursor === cursor
-    ) {
+    if (!data.nextCursor || data.nextCursor === cursor) {
       throw new Error(
         `Storage pagination cursor is missing or repeated in ${bucket}/${storeId}`,
       );
@@ -177,9 +179,6 @@ async function collectStoreFiles(
   return files;
 }
 
-/**
- * جرد جميع ملفات جميع المتاجر والحاويات قبل الحذف.
- */
 async function collectAllTraderFiles(
   adminClient: ReturnType<typeof createClient>,
   storeIds: string[],
@@ -213,12 +212,6 @@ async function collectAllTraderFiles(
   return allFiles;
 }
 
-/**
- * حذف الملفات بعد اكتمال الجرد.
- *
- * لا يزيد العداد إلا بناءً على أسماء الملفات
- * التي أعادتها Supabase بعد عملية الحذف.
- */
 async function deleteCollectedFiles(
   adminClient: ReturnType<typeof createClient>,
   files: StorageFile[],
@@ -232,11 +225,7 @@ async function deleteCollectedFiles(
   ) {
     await ensureLease();
 
-    const batch = files.slice(
-      i,
-      i + DELETE_BATCH_SIZE,
-    );
-
+    const batch = files.slice(i, i + DELETE_BATCH_SIZE);
     const bucketGroups = new Map<string, string[]>();
 
     for (const file of batch) {
@@ -281,8 +270,8 @@ async function deleteCollectedFiles(
         }
       }
 
-      // نسجل الملفات التي أكدت Supabase حذفها فقط.
-      progress.deletedCount += confirmedPaths.size;
+      // تحديث التقدم مباشرة بعد تأكيد Supabase للحذف.
+      progress.filesDeleted += confirmedPaths.size;
 
       if (confirmedPaths.size !== expectedPaths.size) {
         const missingPaths = paths.filter(
@@ -314,6 +303,15 @@ Deno.serve(async (req: Request) => {
 
   let traderId = "";
 
+  const progress: DeletionProgress = {
+    phase: "initializing",
+    filesDiscovered: 0,
+    filesDeleted: 0,
+    storesExpected: 0,
+    storesDeleted: 0,
+    authDeleted: false,
+  };
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
@@ -324,15 +322,16 @@ Deno.serve(async (req: Request) => {
     if (!supabaseUrl || !anonKey || !serviceRoleKey) {
       return respond(500, {
         error: "Server configuration is incomplete",
+        ...progressDetails(progress),
       });
     }
 
-    // التحقق من جلسة المدير
     const authorization = req.headers.get("Authorization");
 
     if (!authorization) {
       return respond(401, {
         error: "Authorization required",
+        ...progressDetails(progress),
       });
     }
 
@@ -360,10 +359,10 @@ Deno.serve(async (req: Request) => {
     if (userError || !user) {
       return respond(401, {
         error: "Invalid session",
+        ...progressDetails(progress),
       });
     }
 
-    // العميل الإداري داخل الخادم فقط
     const adminClient = createClient(
       supabaseUrl,
       serviceRoleKey,
@@ -375,7 +374,6 @@ Deno.serve(async (req: Request) => {
       },
     );
 
-    // التحقق من المدير العام النشط
     const {
       data: adminProfile,
       error: adminError,
@@ -393,10 +391,10 @@ Deno.serve(async (req: Request) => {
     ) {
       return respond(403, {
         error: "Active administrator access required",
+        ...progressDetails(progress),
       });
     }
 
-    // قراءة الطلب
     let body: Record<string, unknown>;
 
     try {
@@ -409,6 +407,7 @@ Deno.serve(async (req: Request) => {
       ) {
         return respond(400, {
           error: "Invalid request body",
+          ...progressDetails(progress),
         });
       }
 
@@ -416,12 +415,14 @@ Deno.serve(async (req: Request) => {
     } catch {
       return respond(400, {
         error: "Invalid request body",
+        ...progressDetails(progress),
       });
     }
 
     if (typeof body.trader_id !== "string") {
       return respond(400, {
         error: "Trader ID is required",
+        ...progressDetails(progress),
       });
     }
 
@@ -430,10 +431,12 @@ Deno.serve(async (req: Request) => {
     if (!UUID_REGEX.test(traderId)) {
       return respond(400, {
         error: "Invalid trader ID",
+        ...progressDetails(progress),
       });
     }
 
-    // التحقق من حساب التاجر
+    progress.phase = "verifying_trader";
+
     const {
       data: trader,
       error: traderError,
@@ -446,20 +449,16 @@ Deno.serve(async (req: Request) => {
     if (traderError) {
       return respond(500, {
         error: "Could not verify trader account",
+        trader_id: traderId,
+        ...progressDetails(progress),
       });
     }
 
-    /*
-     * إعادة المحاولة بعد حذف Auth سابقاً.
-     * لا نعتبر الأخطاء المؤقتة دليلاً على حذف الحساب.
-     */
     if (!trader) {
       const {
         data: authData,
         error: authError,
-      } = await adminClient.auth.admin.getUserById(
-        traderId,
-      );
+      } = await adminClient.auth.admin.getUserById(traderId);
 
       if (authError) {
         if (isAuthUserNotFound(authError)) {
@@ -468,6 +467,7 @@ Deno.serve(async (req: Request) => {
             already_deleted: true,
             trader_id: traderId,
             message: "Trader was already deleted",
+            ...progressDetails(progress),
           });
         }
 
@@ -478,38 +478,45 @@ Deno.serve(async (req: Request) => {
 
         return respond(502, {
           error: "Could not verify Auth account. Retry safely.",
+          trader_id: traderId,
+          ...progressDetails(progress),
         });
       }
 
       if (authData?.user) {
         return respond(409, {
           error: "Trader profile is missing but Auth account still exists",
+          trader_id: traderId,
+          ...progressDetails(progress),
         });
       }
 
       return respond(502, {
         error: "Could not confirm Auth account deletion",
+        trader_id: traderId,
+        ...progressDetails(progress),
       });
     }
 
     if (trader.role !== "trader") {
       return respond(403, {
         error: "Target account is not a trader",
+        trader_id: traderId,
+        ...progressDetails(progress),
       });
     }
 
-    // التأكد من وجود حساب Auth
     const {
       data: authData,
       error: authError,
-    } = await adminClient.auth.admin.getUserById(
-      traderId,
-    );
+    } = await adminClient.auth.admin.getUserById(traderId);
 
     if (authError) {
       if (isAuthUserNotFound(authError)) {
         return respond(409, {
           error: "Trader profile exists but Auth account is missing",
+          trader_id: traderId,
+          ...progressDetails(progress),
         });
       }
 
@@ -520,19 +527,23 @@ Deno.serve(async (req: Request) => {
 
       return respond(502, {
         error: "Could not verify trader Auth account. Retry.",
+        trader_id: traderId,
+        ...progressDetails(progress),
       });
     }
 
     if (!authData?.user) {
       return respond(409, {
         error: "Trader authentication account is missing",
+        trader_id: traderId,
+        ...progressDetails(progress),
       });
     }
 
-    // رمز حجز فريد للعملية الحالية
     const leaseToken = crypto.randomUUID();
 
-    // المرحلة الأولى: تجهيز الحذف وحجز العملية
+    progress.phase = "preparing_deletion";
+
     const {
       data: prepared,
       error: prepareError,
@@ -552,6 +563,8 @@ Deno.serve(async (req: Request) => {
         return respond(409, {
           error: "Deletion blocked: trader has associated orders",
           deletion_started: false,
+          trader_id: traderId,
+          ...progressDetails(progress),
         });
       }
 
@@ -559,6 +572,8 @@ Deno.serve(async (req: Request) => {
         return respond(409, {
           error: "Another deletion operation is already in progress",
           retry_later: true,
+          trader_id: traderId,
+          ...progressDetails(progress),
         });
       }
 
@@ -568,12 +583,16 @@ Deno.serve(async (req: Request) => {
       ) {
         return respond(404, {
           error: "Trader account not found",
+          trader_id: traderId,
+          ...progressDetails(progress),
         });
       }
 
       if (message.includes("Unauthorized administrator")) {
         return respond(403, {
           error: "Administrator authorization failed",
+          trader_id: traderId,
+          ...progressDetails(progress),
         });
       }
 
@@ -584,11 +603,12 @@ Deno.serve(async (req: Request) => {
 
       return respond(500, {
         error: "Could not prepare trader deletion",
+        trader_id: traderId,
+        ...progressDetails(progress),
       });
     }
 
     let deletionCompleted = false;
-    let deletedFiles = 0;
 
     const ensureLease = async () => {
       await renewLease(
@@ -600,7 +620,6 @@ Deno.serve(async (req: Request) => {
     };
 
     try {
-      // استخدام المتاجر التي أعادتها دالة التحضير فقط
       if (
         !Array.isArray(prepared.store_ids) ||
         !prepared.store_ids.every(
@@ -618,10 +637,12 @@ Deno.serve(async (req: Request) => {
         ...new Set(prepared.store_ids as string[]),
       ];
 
+      progress.storesExpected = storeIds.length;
+
       await ensureLease();
 
-      // المرحلة الثانية: جرد جميع الملفات
-      // لا يبدأ الحذف قبل اكتمال الجرد بالكامل
+      progress.phase = "inventorying_storage";
+
       let allFiles: StorageFile[];
 
       try {
@@ -630,58 +651,56 @@ Deno.serve(async (req: Request) => {
           storeIds,
           ensureLease,
         );
+
+        progress.filesDiscovered = allFiles.length;
       } catch (error) {
         console.error(
           "Storage inventory failed:",
           error instanceof Error ? error.message : error,
         );
 
+        progress.phase = "storage_inventory_failed";
+
         return respond(502, {
           success: false,
           deletion_pending: true,
           partial_deletion: false,
           trader_id: traderId,
-          files_deleted: 0,
           error: "Storage inventory incomplete. No files were deleted. Retry the request.",
+          ...progressDetails(progress),
         });
       }
 
-      // المرحلة الثالثة: حذف الملفات
-      const deletionProgress: DeletionProgress = {
-        deletedCount: 0,
-      };
+      progress.phase = "deleting_storage";
 
       try {
         await deleteCollectedFiles(
           adminClient,
           allFiles,
           ensureLease,
-          deletionProgress,
+          progress,
         );
-
-        deletedFiles = deletionProgress.deletedCount;
       } catch (error) {
-        deletedFiles = deletionProgress.deletedCount;
-
         console.error(
           "Storage cleanup failed:",
           error instanceof Error ? error.message : error,
         );
 
+        progress.phase = "storage_deletion_failed";
+
         return respond(502, {
           success: false,
           deletion_pending: true,
-          partial_deletion: deletedFiles > 0,
+          partial_deletion: progress.filesDeleted > 0,
           trader_id: traderId,
-          files_deleted: deletedFiles,
           error: "Storage cleanup incomplete. Retry the same request.",
+          ...progressDetails(progress),
         });
       }
 
       await ensureLease();
 
-      // المرحلة الرابعة: حذف المتاجر المسجلة في خطة التحضير
-      let deletedStores: { id: string }[] = [];
+      progress.phase = "deleting_stores";
 
       if (storeIds.length > 0) {
         const {
@@ -705,36 +724,34 @@ Deno.serve(async (req: Request) => {
             deletion_pending: true,
             partial_deletion: true,
             trader_id: traderId,
-            files_deleted: deletedFiles,
             error: "Could not delete trader stores. Retry the request.",
+            ...progressDetails(progress),
           });
         }
 
-        deletedStores = data ?? [];
+        progress.storesDeleted = data?.length ?? 0;
 
-        // التأكد من حذف جميع المتاجر المسجلة في الخطة
-        if (deletedStores.length !== storeIds.length) {
+        if (progress.storesDeleted !== progress.storesExpected) {
+          progress.phase = "store_deletion_incomplete";
+
           return respond(502, {
             success: false,
             deletion_pending: true,
             partial_deletion: true,
             trader_id: traderId,
-            stores_deleted: deletedStores.length,
-            expected_stores: storeIds.length,
-            files_deleted: deletedFiles,
             error: "Not all planned stores were deleted. Retry after investigation.",
+            ...progressDetails(progress),
           });
         }
       }
 
       await ensureLease();
 
-      // المرحلة الخامسة: حذف حساب Auth
+      progress.phase = "deleting_auth";
+
       const {
         error: authDeleteError,
-      } = await adminClient.auth.admin.deleteUser(
-        traderId,
-      );
+      } = await adminClient.auth.admin.deleteUser(traderId);
 
       if (authDeleteError) {
         console.error(
@@ -742,31 +759,31 @@ Deno.serve(async (req: Request) => {
           authDeleteError.message,
         );
 
+        progress.phase = "auth_deletion_failed";
+
         return respond(502, {
           success: false,
           deletion_pending: true,
           partial_deletion: true,
-          stores_deleted: deletedStores.length,
-          files_deleted: deletedFiles,
           trader_id: traderId,
           error: "Stores and files were deleted, but Auth deletion failed. Retry the request.",
+          ...progressDetails(progress),
         });
       }
 
+      progress.authDeleted = true;
+      progress.phase = "completed";
       deletionCompleted = true;
 
       return respond(200, {
         success: true,
         trader_id: traderId,
-        stores_deleted: deletedStores.length,
-        files_deleted: deletedFiles,
         buckets_processed: BUCKETS,
         orders_deleted: 0,
         message: "Trader and all associated stores deleted successfully",
+        ...progressDetails(progress),
       });
     } finally {
-      // تحرير الحجز عند الفشل.
-      // إذا انقطع التنفيذ فجأة تنتهي صلاحية الحجز تلقائياً.
       if (!deletionCompleted) {
         try {
           await releaseLease(
@@ -791,11 +808,14 @@ Deno.serve(async (req: Request) => {
       error,
     );
 
+    progress.phase = "unexpected_error";
+
     return respond(500, {
       success: false,
       deletion_pending: Boolean(traderId),
       trader_id: traderId || undefined,
       error: "Unexpected server error. Check deletion status before retrying.",
+      ...progressDetails(progress),
     });
   }
 });
