@@ -136,16 +136,80 @@ function traderMessage(text,error=false){$("traderMessage").textContent=text;$("
 function resetPasswordMessage(text,error=false){$("resetPasswordMessage").textContent=text;$("resetPasswordMessage").style.color=error?"#b83d3d":"#16834b";}
 function tradersMessage(text,error=false){$("tradersMessage").textContent=text;$("tradersMessage").style.color=error?"#b83d3d":"#16834b";}
 
+/*
+  التحقق من المدير:
+  - لا نسجل الخروج عند فشل مؤقت في قراءة profiles.
+  - نسجل الخروج فقط إذا ثبت أن الحساب ليس مديراً أو أنه غير نشط.
+*/
 async function checkAdmin(){
-  const {data:{session},error}=await supabase.auth.getSession();
-  if(error||!session){location.replace("admin-login.html");return false;}
-  const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,role,is_active").eq("id",session.user.id).maybeSingle();
-  if(profileError||!profile||profile.role!=="admin"||profile.is_active!==true){
-    await supabase.auth.signOut();location.replace("admin-login.html");return false;
+  $("status").textContent="جارٍ التحقق من جلسة المدير...";
+  $("status").style.color="#697586";
+
+  try{
+    let {data:{session},error}=await supabase.auth.getSession();
+
+    if(error){
+      $("status").textContent="تعذر قراءة جلسة الدخول: "+error.message;
+      $("status").style.color="#b83d3d";
+      return false;
+    }
+
+    if(!session){
+      const refreshed=await supabase.auth.refreshSession();
+      if(refreshed.error){
+        $("status").textContent="لا توجد جلسة صالحة. يرجى تسجيل الدخول مجدداً: "+refreshed.error.message;
+        $("status").style.color="#b83d3d";
+        location.replace("admin-login.html");
+        return false;
+      }
+      session=refreshed.data.session;
+    }
+
+    if(!session){
+      $("status").textContent="لم يتم العثور على جلسة دخول. يرجى تسجيل الدخول.";
+      $("status").style.color="#b83d3d";
+      location.replace("admin-login.html");
+      return false;
+    }
+
+    const {data:profile,error:profileError}=await supabase
+      .from("profiles")
+      .select("id,full_name,role,is_active")
+      .eq("id",session.user.id)
+      .maybeSingle();
+
+    if(profileError){
+      $("status").textContent="تعذر التحقق من بيانات المدير بسبب خطأ في قراءة الملف الشخصي: "+profileError.message+" — لم يتم تسجيل خروجك.";
+      $("status").style.color="#b83d3d";
+      return false;
+    }
+
+    if(!profile){
+      $("status").textContent="لم يتم العثور على ملف لهذا الحساب في جدول profiles. تحقق من أن حساب الدخول هو حساب المدير.";
+      $("status").style.color="#b83d3d";
+      await supabase.auth.signOut();
+      location.replace("admin-login.html");
+      return false;
+    }
+
+    if(profile.role!=="admin" || profile.is_active!==true){
+      $("status").textContent=profile.role!=="admin"?"الحساب الحالي لا يملك صلاحية المدير العام.":"حساب المدير غير نشط.";
+      $("status").style.color="#b83d3d";
+      await supabase.auth.signOut();
+      location.replace("admin-login.html");
+      return false;
+    }
+
+    $("adminName").textContent="أهلاً "+(profile.full_name||"مدير دليل البلد");
+    $("status").textContent="تم التحقق من صلاحيات المدير العام بنجاح.";
+    $("status").style.color="#16834b";
+    return true;
+
+  }catch(error){
+    $("status").textContent="حدث خطأ أثناء التحقق من المدير: "+(error.message||error);
+    $("status").style.color="#b83d3d";
+    return false;
   }
-  $("adminName").textContent="أهلاً "+(profile.full_name||"مدير دليل البلد");
-  $("status").textContent="تم التحقق من صلاحيات المدير العام";
-  return true;
 }
 
 async function getFunctionError(error){
@@ -212,12 +276,10 @@ function renderTraderList(sectionId,sectionName,storesBySection,storesByOwner,tr
   const wrap=makeElement("div");
   const ids=sectionTraderIds(sectionId,storesBySection);
   const uniqueTraders=ids.map(id=>tradersById[id]).filter(Boolean);
-
   const search=makeElement("input","trader-search");
   search.type="search";
   search.placeholder="ابحث باسم التاجر أو اسم المستخدم أو المتجر...";
   wrap.appendChild(search);
-
   const results=makeElement("div");
   wrap.appendChild(results);
 
@@ -226,14 +288,9 @@ function renderTraderList(sectionId,sectionName,storesBySection,storesByOwner,tr
     const q=filter.trim().toLocaleLowerCase("ar");
     const filtered=uniqueTraders.filter(trader=>{
       const traderStores=storesByOwner[trader.id]||[];
-      const haystack=[
-        trader.full_name||"",
-        trader.username||"",
-        ...traderStores.map(s=>s.name||"")
-      ].join(" ").toLocaleLowerCase("ar");
+      const haystack=[trader.full_name||"",trader.username||"",...traderStores.map(s=>s.name||"")].join(" ").toLocaleLowerCase("ar");
       return haystack.includes(q);
     });
-
     if(filtered.length===0){
       results.appendChild(makeElement("div","empty-section",q?"لا توجد نتائج مطابقة للبحث.":"لا يوجد تجار مرتبطون بهذا القسم حالياً."));
       return;
@@ -259,29 +316,24 @@ function renderSectionNode(section,childrenByParent,storesBySection,storesByOwne
   head.append(label,meta,arrow);
   const body=makeElement("div",isRoot?"section-tree-body":"subsection-body");
   body.hidden=true;
-
   head.addEventListener("click",()=>{
     body.hidden=!body.hidden;
     arrow.textContent=body.hidden?"＋":"−";
   });
 
   if(directIds.length){
-    const directTitle=makeElement("p","muted",children.length?"التجار المرتبطون بهذا القسم مباشرة:":"تجار هذا القسم:");
-    body.appendChild(directTitle);
+    body.appendChild(makeElement("p","muted",children.length?"التجار المرتبطون بهذا القسم مباشرة:":"تجار هذا القسم:"));
     body.appendChild(renderTraderList(section.id,section.name,storesBySection,storesByOwner,tradersById,orderCounts));
   }
-
   if(children.length){
     if(directIds.length)body.appendChild(makeElement("hr"));
     children.forEach(child=>{
       body.appendChild(renderSectionNode(child,childrenByParent,storesBySection,storesByOwner,tradersById,orderCounts,level+1));
     });
   }
-
   if(!directIds.length&&!children.length){
     body.appendChild(makeElement("div","empty-section","لا يوجد تجار في هذا القسم حالياً."));
   }
-
   wrapper.append(head,body);
   return wrapper;
 }
@@ -316,18 +368,12 @@ async function loadTraders(){
 
     const tradersById={};
     traders.forEach(t=>tradersById[t.id]=t);
-
     const storesByOwner={};
     const storesBySection={};
     stores.forEach(store=>{
-      if(store.owner_user_id){
-        (storesByOwner[store.owner_user_id] ||= []).push(store);
-      }
-      if(store.section_id){
-        (storesBySection[store.section_id] ||= []).push(store);
-      }
+      if(store.owner_user_id)(storesByOwner[store.owner_user_id] ||= []).push(store);
+      if(store.section_id)(storesBySection[store.section_id] ||= []).push(store);
     });
-
     const orderCounts={};
     orders.forEach(order=>{
       if(order.store_id)orderCounts[order.store_id]=(orderCounts[order.store_id]||0)+1;
@@ -343,9 +389,9 @@ async function loadTraders(){
         roots.push(section);
       }
     });
-
-    roots.sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)||a.name.localeCompare(b.name,"ar"));
-    Object.values(childrenByParent).forEach(list=>list.sort((a,b)=>(a.sort_order??0)-(b.sort_order??0)||a.name.localeCompare(b.name,"ar")));
+    const sortSections=(a,b)=>(a.sort_order??0)-(b.sort_order??0)||a.name.localeCompare(b.name,"ar");
+    roots.sort(sortSections);
+    Object.values(childrenByParent).forEach(list=>list.sort(sortSections));
 
     if(!traders.length){
       container.textContent="لا يوجد تجار مسجلون حالياً.";
@@ -361,13 +407,10 @@ async function loadTraders(){
       });
     }
 
-    /* حسابات التجار الذين لا يملكون متجراً أو متاجرهم بلا قسم */
-    const unassignedIds=traders
-      .filter(t=>{
-        const traderStores=storesByOwner[t.id]||[];
-        return traderStores.length===0||traderStores.some(s=>!s.section_id||!knownIds.has(s.section_id));
-      })
-      .map(t=>t.id);
+    const unassignedIds=traders.filter(t=>{
+      const traderStores=storesByOwner[t.id]||[];
+      return traderStores.length===0||traderStores.some(s=>!s.section_id||!knownIds.has(s.section_id));
+    }).map(t=>t.id);
 
     if(unassignedIds.length){
       const box=makeElement("div","section-tree");
@@ -380,7 +423,6 @@ async function loadTraders(){
       box.append(head,body);
       container.appendChild(box);
     }
-
     tradersMessage("تم تحميل "+traders.length+" تاجر، والأقسام معروضة حسب ارتباطاتها الفعلية.");
   }catch(error){
     $("tradersList").textContent="تعذر تحميل قائمة التجار.";
@@ -397,11 +439,9 @@ async function changeTraderStatus(trader){
   const nextStatus=!trader.is_active;
   const actionText=nextStatus?"إعادة تفعيل":"تعطيل";
   if(!confirm("هل أنت متأكد من "+actionText+" حساب التاجر: "+(trader.full_name||trader.username)+"؟\n\nلن يتم حذف أي متجر أو منتج أو عرض أو طلب أو صورة."))return;
-
   const buttons=$("tradersList").querySelectorAll("button");
   buttons.forEach(b=>b.disabled=true);
   tradersMessage("جارٍ تنفيذ عملية "+actionText+"، يرجى الانتظار...");
-
   try{
     const {data,error}=await supabase.functions.invoke("set-trader-status",{body:{trader_id:trader.id,is_active:nextStatus}});
     if(error){
@@ -614,7 +654,10 @@ $("resetTraderPasswordBtn").addEventListener("click",resetTraderPassword);
 $("loadTradersBtn").addEventListener("click",loadTraders);
 $("saveBtn").addEventListener("click",saveSection);
 $("cancelBtn").addEventListener("click",clearForm);
-$("logoutBtn").addEventListener("click",async()=>{await supabase.auth.signOut();location.replace("admin-login.html");});
+$("logoutBtn").addEventListener("click",async()=>{
+  await supabase.auth.signOut();
+  location.replace("admin-login.html");
+});
 
 /* بدء تشغيل لوحة المدير */
 if(await checkAdmin()){
