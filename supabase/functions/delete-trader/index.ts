@@ -912,30 +912,6 @@ async function getAuthUser(
   return { exists: Boolean(data?.user) };
 }
 
-async function releaseLeaseIfSafe(
-  admin: AdminClient,
-  state: OperationState,
-): Promise<void> {
-  try {
-    const auth = await getAuthUser(admin, state.traderId);
-    if (!auth.exists) return;
-
-    const { error } = await admin.rpc(
-      "release_trader_deletion_lease",
-      {
-        p_trader_id: state.traderId,
-        p_admin_id: state.adminId,
-        p_lease_token: state.leaseToken,
-      },
-    );
-
-    if (error) {
-      console.error("Lease release failed:", error.message);
-    }
-  } catch (error) {
-    console.error("Lease release verification failed:", error);
-  }
-}
 
 function buildState(
   result: Json,
@@ -1399,7 +1375,6 @@ Deno.serve(async (req: Request) => {
 
   let state: OperationState | null = null;
   let admin: AdminClient | null = null;
-  let shouldReleaseLease = false;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -1490,8 +1465,7 @@ Deno.serve(async (req: Request) => {
 
     const profileExists = Boolean(traderProfile);
 
-    // التعديل: التحقق من وجود traderProfile قبل قراءة role
-    if (traderProfile && traderProfile.role !== "trader") {
+    if (profileExists && traderProfile.role !== "trader") {
       throw new SafeError(
         "The requested account is not a trader",
         409,
@@ -1515,11 +1489,8 @@ Deno.serve(async (req: Request) => {
     }
 
     state = prepared as OperationState;
-    shouldReleaseLease = authStatus.exists;
-
     const result = await runDeletion(admin, state);
 
-    shouldReleaseLease = false;
     return response(result);
   } catch (error) {
     const message = error instanceof Error
@@ -1527,10 +1498,6 @@ Deno.serve(async (req: Request) => {
       : "Unexpected deletion error";
 
     console.error("delete-trader error:", message);
-
-    if (admin && state && shouldReleaseLease) {
-      await releaseLeaseIfSafe(admin, state);
-    }
 
     const statusCode = error instanceof SafeError
       ? error.statusCode
