@@ -216,10 +216,11 @@ async function checkAdmin(){
 async function getFunctionError(error){
   let details=error?.message||"حدث خطأ أثناء الاتصال بالخادم.";
   let body=null;
+  let status=error?.context?.status||null;
   if(error?.context&&typeof error.context.clone==="function"){
     try{body=await error.context.clone().json();if(body?.error)details=body.error;}catch{}
   }
-  return {details,body};
+  return {details,body,status};
 }
 
 /* أدوات بناء واجهة شجرة الأقسام */
@@ -509,50 +510,65 @@ async function deleteTestTrader(trader,traderStores,totalOrders,button){
   if(!accepted)return;
 
   const typed=prompt("للتأكيد النهائي اكتب العبارة كما هي:\n"+confirmationPhrase);
-  if(typed!==confirmationPhrase){
+  if((typed||"").trim()!==confirmationPhrase){
     tradersMessage("تم إلغاء الحذف؛ عبارة التأكيد لم تطابق.");
     return;
   }
 
-  button.disabled=true;
-  button.textContent="جارٍ تنفيذ الحذف الآمن...";
-  tradersMessage("بدأ طلب حذف تاجر الاختبار. لا تغلق الصفحة ولا تعاود الضغط أثناء التنفيذ...");
+  let requestStarted=false;
   let keepDisabled=false;
+  button.disabled=true;
+  button.textContent="جارٍ تجهيز طلب الحذف الآمن...";
+  tradersMessage("تم قبول التأكيد. جارٍ التحقق من جلسة المدير قبل إرسال الطلب...");
 
   try{
+    // نتحقق من جلسة صالحة ونحدّثها إذا قاربت على الانتهاء.
+    let {data:{session},error:sessionError}=await supabase.auth.getSession();
+    if(sessionError)throw new Error("تعذر قراءة جلسة المدير: "+sessionError.message);
+
+    const expiresSoon=!session||!session.access_token||!session.expires_at||session.expires_at<=Math.floor(Date.now()/1000)+60;
+    if(expiresSoon){
+      const refreshed=await supabase.auth.refreshSession();
+      if(refreshed.error)throw new Error("تعذر تجديد جلسة المدير: "+refreshed.error.message);
+      session=refreshed.data.session;
+    }
+
+    if(!session?.access_token){
+      throw new Error("لا توجد جلسة مدير صالحة. سجّل الدخول مجدداً قبل المحاولة.");
+    }
+
+    button.textContent="جارٍ إرسال طلب الحذف الآمن...";
+    tradersMessage("تم التحقق من جلسة المدير. جارٍ الاتصال بوظيفة الحذف؛ لا تغلق الصفحة...");
+    requestStarted=true;
+
     const {data,error}=await supabase.functions.invoke("delete-trader",{
-      body:{trader_id:TEST_DELETE_TRADER_ID}
+      body:{trader_id:TEST_DELETE_TRADER_ID},
+      headers:{Authorization:"Bearer "+session.access_token}
     });
 
     if(error){
       const result=await getFunctionError(error);
-      if(result.body?.resumable){
-        keepDisabled=true;
-        button.textContent="عملية حذف قابلة للاستئناف — لا تعاود الضغط";
-        tradersMessage(
-          "توقفت العملية مع وجود سجل قابل للاستئناف. لا تحاول بدء حذف جديد الآن. الحالة: "+
-          (result.body.status||"غير محددة")+" — رقم العملية: "+
-          (result.body.operation_id||"غير متاح")+" — التفاصيل: "+result.details,
-          true
-        );
-        return;
-      }
-      throw new Error(result.details);
+      keepDisabled=true;
+      button.textContent="نتيجة الطلب غير محسومة — لا تعاود الضغط";
+      tradersMessage(
+        "وصل رد خطأ من وظيفة الحذف"+
+        (result.status?" (HTTP "+result.status+")":"")+
+        ": "+result.details+
+        ". لا تعاود الضغط؛ يجب فحص سجل العملية أولاً.",
+        true
+      );
+      return;
     }
 
     if(!data||data.success!==true){
-      if(data?.resumable){
-        keepDisabled=true;
-        button.textContent="عملية حذف قابلة للاستئناف — لا تعاود الضغط";
-        tradersMessage(
-          "توقفت العملية مع وجود سجل قابل للاستئناف. لا تعاود الضغط. الحالة: "+
-          (data.status||"غير محددة")+" — رقم العملية: "+
-          (data.operation_id||"غير متاح")+" — "+(data.error||"خطأ غير محدد"),
-          true
-        );
-        return;
-      }
-      throw new Error(data?.error||"لم تؤكد وظيفة الحذف نجاح العملية.");
+      keepDisabled=true;
+      button.textContent="نتيجة الطلب غير محسومة — لا تعاود الضغط";
+      tradersMessage(
+        "استجابت وظيفة الحذف دون تأكيد النجاح: "+(data?.error||"رد فارغ أو غير متوقع")+
+        ". لا تعاود الضغط؛ يجب فحص سجل العملية أولاً.",
+        true
+      );
+      return;
     }
 
     const verifiedResult=
@@ -569,14 +585,26 @@ async function deleteTestTrader(trader,traderStores,totalOrders,button){
       return;
     }
 
+    keepDisabled=true;
+    button.textContent="اكتمل الحذف والتحقق";
     await loadTraders();
     tradersMessage("اكتمل حذف تاجر الاختبار والتحقق من حذف حساب Auth والمتجر وملفاته. بقي سجل عملية الحذف والطلبات محفوظاً.");
   }catch(error){
-    tradersMessage("تعذر تأكيد اكتمال حذف تاجر الاختبار: "+error.message+". لا تعاود الضغط قبل مراجعة سجل العملية.",true);
+    const detail=error?.message||String(error);
+    if(requestStarted){
+      // فشل الشبكة بعد بدء الإرسال لا يثبت أن الخادم لم ينفذ الطلب.
+      keepDisabled=true;
+      button.textContent="تعذر التحقق من النتيجة — لا تعاود الضغط";
+      tradersMessage("انقطع التنفيذ أو تعذر استلام النتيجة بعد بدء إرسال الطلب: "+detail+". لا تعاود الضغط؛ افحص سجل العملية أولاً.",true);
+    }else{
+      tradersMessage("لم يُرسل طلب الحذف لأن التحقق من جلسة المدير فشل: "+detail,true);
+    }
   }finally{
     if(!keepDisabled){
       button.disabled=false;
       button.textContent="حذف تاجر الاختبار نهائياً";
+    }else{
+      button.disabled=true;
     }
   }
 }
