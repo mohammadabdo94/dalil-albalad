@@ -235,10 +235,12 @@ function sectionTraderIds(sectionId,storesBySection){
 }
 
 function countTradersInSubtree(section,childrenByParent,storesBySection){
-  const ids=new Set(sectionTraderIds(section.id,storesBySection));
-  (childrenByParent[section.id]||[]).forEach(child=>{
-    countTradersInSubtree(child,childrenByParent,storesBySection).forEach(id=>ids.add(id));
-  });
+  const ids=new Set();
+  function collect(currentSection){
+    sectionTraderIds(currentSection.id,storesBySection).forEach(id=>ids.add(id));
+    (childrenByParent[currentSection.id]||[]).forEach(child=>collect(child));
+  }
+  collect(section);
   return ids.size;
 }
 
