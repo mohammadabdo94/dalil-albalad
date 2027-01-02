@@ -1,5 +1,4 @@
 
-
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const CORS_HEADERS = {
@@ -1491,7 +1490,8 @@ Deno.serve(async (req: Request) => {
 
     const profileExists = Boolean(traderProfile);
 
-    if (profileExists && traderProfile.role !== "trader") {
+    // التعديل: التحقق من وجود traderProfile قبل قراءة role
+    if (traderProfile && traderProfile.role !== "trader") {
       throw new SafeError(
         "The requested account is not a trader",
         409,
