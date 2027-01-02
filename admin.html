@@ -125,6 +125,9 @@ import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 
 const SUPABASE_URL="https://gidmqmcgnebkoajfjbhv.supabase.co";
 const SUPABASE_KEY="sb_publishable_IUpn8v4KycZlFrF_xvoJBw_zNZKdNEm";
+const TEST_DELETE_TRADER_ID="542e028d-6502-4432-8f20-7d6e2efca128";
+const TEST_DELETE_STORE_ID="cfd5944a-2222-4d13-97da-ab98c73e5aae";
+const TEST_DELETE_OPERATION_ID="c6467d7a-b337-48ad-9663-3ba7bce9079c";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
@@ -269,19 +272,22 @@ function createTraderCard(trader,storesByOwner,orderCounts){
   });
 
   const actions=makeElement("div","trader-actions");
-  const toggle=makeElement("button",trader.is_active?"danger":"success",trader.is_active?"تعطيل التاجر مؤقتاً":"إعادة تفعيل التاجر");
-  toggle.addEventListener("click",()=>changeTraderStatus(trader));
+  const isPendingDeletion=trader.deletion_pending===true;
+  const toggle=makeElement("button",trader.is_active?"danger":"success",isPendingDeletion?"الحساب قيد الحذف — إعادة التفعيل متوقفة":(trader.is_active?"تعطيل التاجر مؤقتاً":"إعادة تفعيل التاجر"));
+  toggle.disabled=isPendingDeletion;
+  if(!isPendingDeletion)toggle.addEventListener("click",()=>changeTraderStatus(trader));
   actions.appendChild(toggle);
 
-  // الحذف التجريبي محصور بهوية التاجر والمتجر اللذين وافق المستخدم على اختبارهِما.
-  const TEST_DELETE_TRADER_ID="542e028d-6502-4432-8f20-7d6e2efca128";
-  const TEST_DELETE_STORE_ID="cfd5944a-2222-4d13-97da-ab98c73e5aae";
+  // الحذف التجريبي محصور بهوية التاجر والمتجر وعملية الاستئناف المعتمدة.
   if(trader.id===TEST_DELETE_TRADER_ID){
     const testStoreMatches=traderStores.length===1&&traderStores[0].id===TEST_DELETE_STORE_ID;
     const noOrders=totalOrders===0;
-    const isExpectedActiveTrader=trader.is_active===true;
-    const canRunTest=testStoreMatches&&noOrders&&isExpectedActiveTrader;
-    const remove=makeElement("button","delete-test",canRunTest?"حذف تاجر الاختبار نهائياً":"الحذف التجريبي متوقف — تحقق من بيانات الاختبار");
+    const canStart=trader.is_active===true&&trader.deletion_pending!==true&&noOrders&&testStoreMatches;
+    const canResume=trader.is_active===false&&trader.deletion_pending===true&&
+      testStoreMatches&&traderStores[0].is_active===false&&noOrders;
+    const canRunTest=canStart||canResume;
+    const buttonText=canResume?"استئناف حذف تاجر الاختبار":(canStart?"حذف تاجر الاختبار نهائياً":"الحذف التجريبي متوقف — تحقق من بيانات الاختبار");
+    const remove=makeElement("button","delete-test",buttonText);
     remove.disabled=!canRunTest;
     remove.addEventListener("click",()=>deleteTestTrader(trader,traderStores,totalOrders,remove));
     actions.appendChild(remove);
@@ -367,7 +373,7 @@ async function loadTraders(){
 
   try{
     const [tradersResult,storesResult,ordersResult,sectionsResult]=await Promise.all([
-      supabase.from("profiles").select("id,username,full_name,is_active,created_at").eq("role","trader").order("created_at",{ascending:false}),
+      supabase.from("profiles").select("id,username,full_name,is_active,deletion_pending,created_at").eq("role","trader").order("created_at",{ascending:false}),
       supabase.from("stores").select("id,owner_user_id,section_id,name,is_active"),
       supabase.from("orders").select("store_id"),
       supabase.from("sections").select("id,name,parent_id,is_active,sort_order").order("sort_order",{ascending:true}).order("name",{ascending:true})
@@ -454,6 +460,10 @@ async function loadTraders(){
 
 /* تعطيل أو تفعيل التاجر */
 async function changeTraderStatus(trader){
+  if(trader.deletion_pending===true){
+    tradersMessage("هذا الحساب ضمن عملية حذف معلّقة؛ إعادة تفعيله متوقفة حتى حسم العملية.",true);
+    return;
+  }
   const nextStatus=!trader.is_active;
   const actionText=nextStatus?"إعادة تفعيل":"تعطيل";
   if(!confirm("هل أنت متأكد من "+actionText+" حساب التاجر: "+(trader.full_name||trader.username)+"؟\n\nلن يتم حذف أي متجر أو منتج أو عرض أو طلب أو صورة."))return;
@@ -489,27 +499,31 @@ async function changeTraderStatus(trader){
 
 /* حذف تاجر الاختبار فقط عبر وظيفة الحذف الآمنة المنشورة */
 async function deleteTestTrader(trader,traderStores,totalOrders,button){
-  const TEST_DELETE_TRADER_ID="542e028d-6502-4432-8f20-7d6e2efca128";
-  const TEST_DELETE_STORE_ID="cfd5944a-2222-4d13-97da-ab98c73e5aae";
   const confirmationPhrase="حذف dbhddh";
+  const exactStore=traderStores.length===1&&traderStores[0].id===TEST_DELETE_STORE_ID;
+  const noOrders=totalOrders===0;
+  const canStart=trader.id===TEST_DELETE_TRADER_ID&&exactStore&&noOrders&&trader.is_active===true&&trader.deletion_pending!==true;
+  const canResume=trader.id===TEST_DELETE_TRADER_ID&&exactStore&&noOrders&&
+    trader.is_active===false&&trader.deletion_pending===true&&traderStores[0].is_active===false;
+  const isResume=canResume;
 
-  if(trader.id!==TEST_DELETE_TRADER_ID||traderStores.length!==1||traderStores[0].id!==TEST_DELETE_STORE_ID||totalOrders!==0||trader.is_active!==true){
-    tradersMessage("تم إيقاف الحذف: بيانات التاجر أو المتجر لا تطابق حساب الاختبار المحدد، أو توجد طلبات مرتبطة به.",true);
+  if(!canStart&&!canResume){
+    tradersMessage("تم إيقاف الطلب: بيانات الاختبار أو سجل العملية أو مهلة الحجز لا تسمح بالاستئناف الآمن.",true);
     return;
   }
 
   const storeName=traderStores[0].name||"المتجر التجريبي";
   const accepted=confirm(
-    "تحذير: هذا حذف نهائي لا يمكن التراجع عنه.\n\n"+
+    (isResume?"تنبيه: سيتم استئناف عملية الحذف القديمة نفسها، ولن تُنشأ عملية جديدة.\n\n":"تحذير: هذا حذف نهائي لا يمكن التراجع عنه.\n\n")+
     "التاجر: "+(trader.full_name||trader.username)+"\n"+
     "المتجر: "+storeName+"\n"+
     "سيتم حذف حساب التاجر والمتجر وملفاتهما.\n"+
-    "إذا اكتشف الخادم أي طلب مرتبط، فسيرفض العملية ويحافظ على الطلبات.\n\n"+
+    "إذا اكتشف الخادم أي طلب مرتبط أو ملفات متبقية، فسيتوقف ويحافظ على الطلبات.\n\n"+
     "هل تريد المتابعة؟"
   );
   if(!accepted)return;
 
-  const typed=prompt("للتأكيد النهائي اكتب العبارة كما هي:\n"+confirmationPhrase);
+  const typed=prompt((isResume?"لاستئناف عملية الحذف القديمة اكتب العبارة كما هي:\n":"للتأكيد النهائي اكتب العبارة كما هي:\n")+confirmationPhrase);
   if((typed||"").trim()!==confirmationPhrase){
     tradersMessage("تم إلغاء الحذف؛ عبارة التأكيد لم تطابق.");
     return;
@@ -518,8 +532,8 @@ async function deleteTestTrader(trader,traderStores,totalOrders,button){
   let requestStarted=false;
   let keepDisabled=false;
   button.disabled=true;
-  button.textContent="جارٍ تجهيز طلب الحذف الآمن...";
-  tradersMessage("تم قبول التأكيد. جارٍ التحقق من جلسة المدير قبل إرسال الطلب...");
+  button.textContent=isResume?"جارٍ استئناف عملية الحذف القديمة...":"جارٍ تجهيز طلب الحذف الآمن...";
+  tradersMessage(isResume?"تم تأكيد استئناف العملية القديمة. جارٍ التحقق من جلسة المدير...":"تم قبول التأكيد. جارٍ التحقق من جلسة المدير قبل إرسال الطلب...");
 
   try{
     // نتحقق من جلسة صالحة ونحدّثها إذا قاربت على الانتهاء.
@@ -538,7 +552,7 @@ async function deleteTestTrader(trader,traderStores,totalOrders,button){
     }
 
     button.textContent="جارٍ إرسال طلب الحذف الآمن...";
-    tradersMessage("تم التحقق من جلسة المدير. جارٍ الاتصال بوظيفة الحذف؛ لا تغلق الصفحة...");
+    tradersMessage(isResume?"تم التحقق من جلسة المدير. جارٍ استئناف العملية القديمة c6467d7a-b337-48ad-9663-3ba7bce9079c؛ لا تغلق الصفحة...":"تم التحقق من جلسة المدير. جارٍ الاتصال بوظيفة الحذف؛ لا تغلق الصفحة...");
     requestStarted=true;
 
     const {data,error}=await supabase.functions.invoke("delete-trader",{
