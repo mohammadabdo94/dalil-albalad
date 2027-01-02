@@ -1465,7 +1465,7 @@ Deno.serve(async (req: Request) => {
 
     const profileExists = Boolean(traderProfile);
 
-    if (profileExists && traderProfile.role !== "trader") {
+    if (traderProfile && traderProfile.role !== "trader") {
       throw new SafeError(
         "The requested account is not a trader",
         409,
