@@ -831,8 +831,11 @@ async function deleteStores(
     state.storeIds.filter((id) => !existingSet.has(id)),
   );
 
-  await saveProgress(admin, state, "deleting_stores");
-
+  // Do not write progress with status "deleting_stores" here. The database
+  // RPC only permits entering this phase after Storage verification. Keep the
+  // reconciled counters in memory and persist them atomically when the caller
+  // advances the operation to "deleting_auth". If interrupted, a resume will
+  // re-check which planned stores still exist and reconstruct this counter.
   for (
     let index = 0;
     index < existing.length;
@@ -865,8 +868,6 @@ async function deleteStores(
       batch.filter((id) => !stillSet.has(id)),
     );
 
-    await saveProgress(admin, state, "deleting_stores");
-
     if (stillExisting.length > 0) {
       throw new SafeError(
         `${stillExisting.length} store(s) remain in the current deletion batch.`,
@@ -885,7 +886,6 @@ async function deleteStores(
   }
 
   state.storesDeleted = uniqueStrings(state.storeIds);
-  await saveProgress(admin, state, "deleting_stores");
 }
 
 async function getAuthUser(
