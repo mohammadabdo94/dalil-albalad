@@ -28,6 +28,11 @@ type OperationState = {
   storesExpected: number;
   storesDeleted: string[];
   authDeleted: boolean;
+
+  // True once the Auth account has been verified as absent.
+  // Post-auth recovery must never renew through profiles.
+  authGone: boolean;
+
   lastLeaseRenewal: number;
 };
 
@@ -210,6 +215,13 @@ async function renewLease(
   admin: AdminClient,
   state: OperationState,
 ): Promise<void> {
+  if (state.authGone) {
+    throw new SafeError(
+      "Lease renewal through trader profile is forbidden after Auth deletion.",
+      409,
+    );
+  }
+
   const { data, error } = await admin.rpc(
     "renew_trader_deletion_lease",
     {
@@ -239,13 +251,17 @@ async function ensureLeaseFresh(
   admin: AdminClient,
   state: OperationState,
 ): Promise<void> {
-  if (
-    Date.now() - state.lastLeaseRenewal >=
-    LEASE_RENEW_INTERVAL_MS
-  ) {
-    await renewLease(admin, state);
+  if (!state.authGone) {
+    if (
+      Date.now() - state.lastLeaseRenewal >=
+      LEASE_RENEW_INTERVAL_MS
+    ) {
+      await renewLease(admin, state);
+    }
   }
 
+  // This guard checks the operation token, generation and DB lease.
+  // It does not depend on the trader profile.
   await guardExecution(admin, state);
 }
 
@@ -770,6 +786,7 @@ function buildState(
     storesExpected,
     storesDeleted,
     authDeleted: result.auth_deleted === true,
+    authGone: false,
     lastLeaseRenewal: Date.now(),
   };
 
@@ -866,12 +883,15 @@ async function startOrResume(
       );
     }
 
-    return buildState(
+    const state = buildState(
       result,
       traderId,
       adminId,
       leaseToken,
     );
+
+    state.authGone = true;
+    return state;
   }
 
   const { data: profile, error: profileError } = await admin
@@ -967,6 +987,13 @@ async function runDeletion(
   admin: AdminClient,
   state: OperationState,
 ): Promise<Json> {
+  // On recovery in deleting_auth, determine whether Auth has already
+  // disappeared. If so, all subsequent heartbeats must be guard-only.
+  if (state.status === "deleting_auth") {
+    const authStatus = await getAuthUser(admin, state.traderId);
+    state.authGone = !authStatus.exists;
+  }
+
   await ensureLeaseFresh(admin, state);
 
   if (state.status === "preparing") {
@@ -1097,6 +1124,9 @@ async function runDeletion(
         502,
       );
     }
+
+    // From this point onward, never renew using profiles.
+    state.authGone = true;
 
     const { data: confirmed, error: confirmError } = await admin.rpc(
       "confirm_trader_auth_deletion",
