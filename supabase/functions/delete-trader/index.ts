@@ -13,7 +13,7 @@ const PAGE_SIZE = 1000;
 const DELETE_BATCH_SIZE = 100;
 const LEASE_RENEW_INTERVAL_MS = 4 * 60 * 1000;
 
-type AdminClient = ReturnType<typeof createClient>;
+type AdminClient = ReturnType<typeof createClient<any>>;
 
 type OperationState = {
   operationId: string;
