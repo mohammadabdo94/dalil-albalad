@@ -13,17 +13,12 @@ const PAGE_SIZE = 1000;
 const DELETE_BATCH_SIZE = 100;
 const LEASE_RENEW_INTERVAL_MS = 4 * 60 * 1000;
 
-type Json = Record<string, unknown>;
-
-type FileEntry = {
-  bucket: string;
-  path: string;
-  key: string;
-};
+type AdminClient = ReturnType<typeof createClient>;
 
 type OperationState = {
   operationId: string;
   traderId: string;
+  adminId: string;
   leaseToken: string;
   generation: number;
   status: string;
@@ -33,21 +28,28 @@ type OperationState = {
   storesExpected: number;
   storesDeleted: string[];
   authDeleted: boolean;
+  lastLeaseRenewal: number;
 };
+
+type FileEntry = {
+  bucket: string;
+  path: string;
+  key: string;
+};
+
+type Json = Record<string, unknown>;
 
 class SafeError extends Error {
   statusCode: number;
 
   constructor(message: string, statusCode = 400) {
     super(message);
+    this.name = "SafeError";
     this.statusCode = statusCode;
   }
 }
 
-function response(
-  body: Json,
-  status = 200,
-): Response {
+function response(body: Json, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
@@ -64,63 +66,21 @@ function asObject(value: unknown): Json {
   return value as Json;
 }
 
+function rpcObject(value: unknown): Json {
+  return Array.isArray(value)
+    ? asObject(value[0])
+    : asObject(value);
+}
+
 function asStringArray(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
+
   return [...new Set(
-    value.filter((item): item is string =>
-      typeof item === "string" && item.length > 0
+    value.filter(
+      (item): item is string =>
+        typeof item === "string" && item.length > 0,
     ),
   )];
-}
-
-function rpcObject(value: unknown): Json {
-  if (Array.isArray(value)) {
-    return asObject(value[0]);
-  }
-  return asObject(value);
-}
-
-function isAuthUserMissing(error: unknown): boolean {
-  const e = asObject(error);
-  const message = String(e.message ?? "").toLowerCase();
-  const code = String(e.code ?? "").toLowerCase();
-
-  return (
-    code === "user_not_found" ||
-    code === "404" ||
-    message.includes("user not found") ||
-    message.includes("user does not exist") ||
-    message.includes("not found")
-  );
-}
-
-function makeFileKey(bucket: string, path: string): string {
-  return `${bucket}:${path}`;
-}
-
-function parseFileKey(key: string): FileEntry {
-  const separator = key.indexOf(":");
-
-  if (separator <= 0 || separator === key.length - 1) {
-    throw new SafeError("Invalid stored Storage file reference", 500);
-  }
-
-  const bucket = key.slice(0, separator);
-  const path = key.slice(separator + 1);
-
-  if (!BUCKETS.includes(bucket as typeof BUCKETS[number])) {
-    throw new SafeError("Unknown Storage bucket in operation record", 500);
-  }
-
-  if (
-    path.startsWith("/") ||
-    path.includes("..") ||
-    path.length === 0
-  ) {
-    throw new SafeError("Unsafe Storage path in operation record", 500);
-  }
-
-  return { bucket, path, key };
 }
 
 function uniqueStrings(values: string[]): string[] {
@@ -137,101 +97,90 @@ function isUuid(value: unknown): value is string {
       .test(value);
 }
 
-async function collectStoreFiles(
-  admin: ReturnType<typeof createClient>,
-  bucket: string,
-  storeId: string,
-): Promise<FileEntry[]> {
-  const found: FileEntry[] = [];
-  const pendingFolders = [storeId];
-  const visitedFolders = new Set<string>();
-
-  while (pendingFolders.length > 0) {
-    const currentFolder = pendingFolders.shift()!;
-
-    if (visitedFolders.has(currentFolder)) continue;
-    visitedFolders.add(currentFolder);
-
-    let offset = 0;
-
-    while (true) {
-      const { data, error } = await admin.storage
-        .from(bucket)
-        .list(currentFolder, {
-          limit: PAGE_SIZE,
-          offset,
-          sortBy: { column: "name", order: "asc" },
-        });
-
-      if (error) {
-        throw new SafeError(
-          `Storage inventory failed for ${bucket}/${currentFolder}: ${error.message}`,
-          502,
-        );
-      }
-
-      const entries = data ?? [];
-
-      for (const entry of entries) {
-        if (!entry.name || entry.name === "." || entry.name === "..") {
-          continue;
-        }
-
-        const fullPath = `${currentFolder}/${entry.name}`;
-
-        // Storage folders have no object id and no file metadata.
-        const isFolder =
-          entry.id == null &&
-          entry.metadata == null;
-
-        if (isFolder) {
-          pendingFolders.push(fullPath);
-        } else {
-          found.push({
-            bucket,
-            path: fullPath,
-            key: makeFileKey(bucket, fullPath),
-          });
-        }
-      }
-
-      if (entries.length < PAGE_SIZE) break;
-      offset += PAGE_SIZE;
-    }
-  }
-
-  return found;
+function makeFileKey(bucket: string, path: string): string {
+  return `${bucket}:${path}`;
 }
 
-async function collectAllTraderFiles(
-  admin: ReturnType<typeof createClient>,
-  storeIds: string[],
-): Promise<FileEntry[]> {
-  const all: FileEntry[] = [];
-  const seen = new Set<string>();
+function parseFileKey(key: string): FileEntry {
+  const separator = key.indexOf(":");
 
-  for (const storeId of storeIds) {
-    for (const bucket of BUCKETS) {
-      const files = await collectStoreFiles(
-        admin,
-        bucket,
-        storeId,
-      );
-
-      for (const file of files) {
-        if (!seen.has(file.key)) {
-          seen.add(file.key);
-          all.push(file);
-        }
-      }
-    }
+  if (separator <= 0 || separator === key.length - 1) {
+    throw new SafeError("Invalid Storage file reference", 500);
   }
 
-  return all.sort((a, b) => a.key.localeCompare(b.key));
+  const bucket = key.slice(0, separator);
+  const path = key.slice(separator + 1);
+
+  if (!BUCKETS.includes(bucket as typeof BUCKETS[number])) {
+    throw new SafeError("Unknown Storage bucket in operation record", 500);
+  }
+
+  if (
+    path.startsWith("/") ||
+    path.split("/").includes("..") ||
+    path.length === 0
+  ) {
+    throw new SafeError("Unsafe Storage path in operation record", 500);
+  }
+
+  return { bucket, path, key };
+}
+
+function isAuthUserMissing(error: unknown): boolean {
+  const e = asObject(error);
+  const message = String(e.message ?? "").trim().toLowerCase();
+  const code = String(e.code ?? "").trim().toLowerCase();
+  const status = Number(e.status ?? e.statusCode ?? 0);
+
+  return (
+    code === "user_not_found" ||
+    status === 404 ||
+    message === "user not found" ||
+    message === "user does not exist"
+  );
+}
+
+function assertOperationState(state: OperationState): void {
+  if (!isUuid(state.operationId) || !isUuid(state.traderId) ||
+      !isUuid(state.adminId) || !isUuid(state.leaseToken)) {
+    throw new SafeError("Invalid deletion operation identifiers", 500);
+  }
+
+  if (!Number.isSafeInteger(state.generation) || state.generation <= 0) {
+    throw new SafeError("Invalid execution generation", 500);
+  }
+
+  if (
+    !Number.isInteger(state.storesExpected) ||
+    state.storesExpected < 0 ||
+    state.storesExpected !== state.storeIds.length
+  ) {
+    throw new SafeError("Store plan does not match its expected count", 500);
+  }
+
+  if (!state.storeIds.every(isUuid) ||
+      !state.storesDeleted.every(isUuid)) {
+    throw new SafeError("Invalid store IDs in operation record", 500);
+  }
+
+  if (!state.storesDeleted.every((id) => state.storeIds.includes(id))) {
+    throw new SafeError("Deleted store list contains an unplanned store", 500);
+  }
+
+  for (const key of [
+    ...state.filesDiscovered,
+    ...state.filesDeleted,
+  ]) {
+    parseFileKey(key);
+  }
+
+  if (!state.filesDeleted.every((key) => state.filesDiscovered.includes(key))) {
+    throw new SafeError("Deleted file list contains an undiscovered file", 500);
+  }
 }
 
 async function guardExecution(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
 ): Promise<void> {
   const { data, error } = await admin.rpc(
@@ -253,15 +202,12 @@ async function guardExecution(
   const result = rpcObject(data);
 
   if (result.success !== true) {
-    throw new SafeError(
-      "Execution guard did not confirm the current lease",
-      409,
-    );
+    throw new SafeError("Execution guard did not confirm the lease", 409);
   }
 }
 
 async function renewLease(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
 ): Promise<void> {
   const { data, error } = await admin.rpc(
@@ -283,14 +229,14 @@ async function renewLease(
   const result = rpcObject(data);
 
   if (result.success !== true) {
-    throw new SafeError("Deletion lease renewal was not confirmed", 409);
+    throw new SafeError("Lease renewal was not confirmed", 409);
   }
 
   state.lastLeaseRenewal = Date.now();
 }
 
 async function ensureLeaseFresh(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
 ): Promise<void> {
   if (
@@ -304,11 +250,13 @@ async function ensureLeaseFresh(
 }
 
 async function saveProgress(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
   status: string,
   lastError: string | null = null,
 ): Promise<void> {
+  assertOperationState(state);
+
   const discovered = uniqueStrings(state.filesDiscovered);
   const deletedFiles = uniqueStrings(state.filesDeleted);
   const plannedStores = uniqueStrings(state.storeIds);
@@ -350,8 +298,106 @@ async function saveProgress(
   state.status = status;
 }
 
+async function collectStoreFiles(
+  admin: AdminClient,
+  bucket: string,
+  storeId: string,
+  heartbeat: () => Promise<void>,
+): Promise<FileEntry[]> {
+  const found: FileEntry[] = [];
+  const pendingFolders = [storeId];
+  const visitedFolders = new Set<string>();
+
+  while (pendingFolders.length > 0) {
+    const currentFolder = pendingFolders.shift()!;
+
+    if (visitedFolders.has(currentFolder)) continue;
+    visitedFolders.add(currentFolder);
+
+    let offset = 0;
+
+    while (true) {
+      await heartbeat();
+
+      const { data, error } = await admin.storage
+        .from(bucket)
+        .list(currentFolder, {
+          limit: PAGE_SIZE,
+          offset,
+          sortBy: { column: "name", order: "asc" },
+        });
+
+      if (error) {
+        throw new SafeError(
+          `Storage inventory failed for ${bucket}/${currentFolder}: ${error.message}`,
+          502,
+        );
+      }
+
+      const entries = data ?? [];
+
+      for (const entry of entries) {
+        if (!entry.name || entry.name === "." || entry.name === "..") {
+          continue;
+        }
+
+        const fullPath = `${currentFolder}/${entry.name}`;
+
+        const isFolder =
+          entry.id == null &&
+          entry.metadata == null;
+
+        if (isFolder) {
+          pendingFolders.push(fullPath);
+        } else {
+          found.push({
+            bucket,
+            path: fullPath,
+            key: makeFileKey(bucket, fullPath),
+          });
+        }
+      }
+
+      if (entries.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+  }
+
+  return found;
+}
+
+async function collectAllTraderFiles(
+  admin: AdminClient,
+  state: OperationState,
+): Promise<FileEntry[]> {
+  const all: FileEntry[] = [];
+  const seen = new Set<string>();
+
+  const heartbeat = () => ensureLeaseFresh(admin, state);
+
+  for (const storeId of state.storeIds) {
+    for (const bucket of BUCKETS) {
+      const files = await collectStoreFiles(
+        admin,
+        bucket,
+        storeId,
+        heartbeat,
+      );
+
+      for (const file of files) {
+        if (!seen.has(file.key)) {
+          seen.add(file.key);
+          all.push(file);
+        }
+      }
+    }
+  }
+
+  return all.sort((a, b) => a.key.localeCompare(b.key));
+}
+
 async function deleteFileBatch(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
   keys: string[],
 ): Promise<void> {
@@ -370,14 +416,11 @@ async function deleteFileBatch(
       index < paths.length;
       index += DELETE_BATCH_SIZE
     ) {
-      const batch = paths.slice(
-        index,
-        index + DELETE_BATCH_SIZE,
-      );
+      const batch = paths.slice(index, index + DELETE_BATCH_SIZE);
 
       await ensureLeaseFresh(admin, state);
 
-      const { data, error } = await admin.storage
+      const { error } = await admin.storage
         .from(bucket)
         .remove(batch);
 
@@ -388,36 +431,103 @@ async function deleteFileBatch(
         );
       }
 
-      // A successful response must account for the whole batch.
-      if (!data || data.length !== batch.length) {
-        throw new SafeError(
-          `Storage deletion result was incomplete in ${bucket}; operation will require reconciliation`,
-          502,
-        );
-      }
-
+      // Re-listing below is the authority for confirming deletion.
       await guardExecution(admin, state);
+
+      const current = await collectStoreFilesForPaths(
+        admin,
+        state,
+        bucket,
+        batch,
+      );
+
+      const stillPresent = new Set(current.map((file) => file.path));
+
+      const removedKeys = batch
+        .filter((path) => !stillPresent.has(path))
+        .map((path) => makeFileKey(bucket, path));
 
       state.filesDeleted = mergeStrings(
         state.filesDeleted,
-        batch.map((path) => makeFileKey(bucket, path)),
+        removedKeys,
       );
 
       await saveProgress(admin, state, state.status);
+
+      if (stillPresent.size > 0) {
+        throw new SafeError(
+          `${stillPresent.size} file(s) remain after a Storage deletion batch.`,
+          409,
+        );
+      }
     }
   }
 }
 
+async function collectStoreFilesForPaths(
+  admin: AdminClient,
+  state: OperationState,
+  bucket: string,
+  paths: string[],
+): Promise<FileEntry[]> {
+  const existing: FileEntry[] = [];
+
+  // Verify exact paths using Storage list results for their parent folders.
+  const byFolder = new Map<string, string[]>();
+
+  for (const path of paths) {
+    const slash = path.lastIndexOf("/");
+    const folder = slash >= 0 ? path.slice(0, slash) : "";
+    const name = slash >= 0 ? path.slice(slash + 1) : path;
+    const names = byFolder.get(folder) ?? [];
+    names.push(name);
+    byFolder.set(folder, names);
+  }
+
+  for (const [folder, names] of byFolder.entries()) {
+    await ensureLeaseFresh(admin, state);
+
+    const { data, error } = await admin.storage
+      .from(bucket)
+      .list(folder, {
+        limit: PAGE_SIZE,
+        search: undefined,
+      });
+
+    if (error) {
+      throw new SafeError(
+        `Could not verify Storage deletion in ${bucket}/${folder}: ${error.message}`,
+        502,
+      );
+    }
+
+    const remainingNames = new Set(
+      (data ?? [])
+        .filter((entry) => entry.id != null || entry.metadata != null)
+        .map((entry) => entry.name),
+    );
+
+    for (const name of names) {
+      if (remainingNames.has(name)) {
+        const path = folder ? `${folder}/${name}` : name;
+        existing.push({
+          bucket,
+          path,
+          key: makeFileKey(bucket, path),
+        });
+      }
+    }
+  }
+
+  return existing;
+}
+
 async function reconcileAndDeleteFiles(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
   phase: "deleting_storage" | "verifying_storage",
 ): Promise<void> {
-  const actualFiles = await collectAllTraderFiles(
-    admin,
-    state.storeIds,
-  );
-
+  const actualFiles = await collectAllTraderFiles(admin, state);
   const actualKeys = actualFiles.map((file) => file.key);
 
   state.filesDiscovered = mergeStrings(
@@ -425,16 +535,12 @@ async function reconcileAndDeleteFiles(
     actualKeys,
   );
 
-  // Previously discovered files that are now absent are reconciled
-  // as completed. This handles a lost response after Storage removal.
   const actualSet = new Set(actualKeys);
 
-  const absentPreviouslyDiscovered =
-    state.filesDiscovered.filter((key) => !actualSet.has(key));
-
+  // Reconcile a previous remove request whose response may have been lost.
   state.filesDeleted = mergeStrings(
     state.filesDeleted,
-    absentPreviouslyDiscovered,
+    state.filesDiscovered.filter((key) => !actualSet.has(key)),
   );
 
   await saveProgress(admin, state, phase);
@@ -447,11 +553,7 @@ async function reconcileAndDeleteFiles(
     await deleteFileBatch(admin, state, remaining);
   }
 
-  // Verify by reading Storage again, not only by trusting remove().
-  const finalInventory = await collectAllTraderFiles(
-    admin,
-    state.storeIds,
-  );
+  const finalInventory = await collectAllTraderFiles(admin, state);
 
   if (finalInventory.length > 0) {
     state.filesDiscovered = mergeStrings(
@@ -462,7 +564,7 @@ async function reconcileAndDeleteFiles(
     await saveProgress(admin, state, phase);
 
     throw new SafeError(
-      `Storage still contains ${finalInventory.length} file(s). The operation remains resumable.`,
+      `Storage still contains ${finalInventory.length} file(s). Operation remains resumable.`,
       409,
     );
   }
@@ -476,7 +578,7 @@ async function reconcileAndDeleteFiles(
 }
 
 async function verifyStores(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
 ): Promise<string[]> {
   if (state.storeIds.length === 0) return [];
@@ -498,7 +600,7 @@ async function verifyStores(
   for (const row of rows) {
     if (row.owner_user_id !== state.traderId) {
       throw new SafeError(
-        `Store ${row.id} no longer belongs to the expected trader. Deletion stopped.`,
+        `Store ${row.id} no longer belongs to the expected trader.`,
         409,
       );
     }
@@ -508,13 +610,12 @@ async function verifyStores(
 }
 
 async function deleteStores(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
 ): Promise<void> {
   const existing = await verifyStores(admin, state);
   const existingSet = new Set(existing);
 
-  // Reconcile stores already deleted before a previous request stopped.
   state.storesDeleted = mergeStrings(
     state.storesDeleted,
     state.storeIds.filter((id) => !existingSet.has(id)),
@@ -527,10 +628,7 @@ async function deleteStores(
     index < existing.length;
     index += DELETE_BATCH_SIZE
   ) {
-    const batch = existing.slice(
-      index,
-      index + DELETE_BATCH_SIZE,
-    );
+    const batch = existing.slice(index, index + DELETE_BATCH_SIZE);
 
     await ensureLeaseFresh(admin, state);
 
@@ -550,11 +648,11 @@ async function deleteStores(
     await guardExecution(admin, state);
 
     const stillExisting = await verifyStores(admin, state);
-    const stillExistingSet = new Set(stillExisting);
+    const stillSet = new Set(stillExisting);
 
     state.storesDeleted = mergeStrings(
       state.storesDeleted,
-      state.storeIds.filter((id) => !stillExistingSet.has(id)),
+      state.storeIds.filter((id) => !stillSet.has(id)),
     );
 
     await saveProgress(admin, state, "deleting_stores");
@@ -564,7 +662,7 @@ async function deleteStores(
 
   if (remaining.length > 0) {
     throw new SafeError(
-      `${remaining.length} store(s) still exist. The operation remains resumable.`,
+      `${remaining.length} store(s) still exist. Operation remains resumable.`,
       409,
     );
   }
@@ -574,12 +672,10 @@ async function deleteStores(
 }
 
 async function getAuthUser(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   traderId: string,
 ): Promise<{ exists: boolean }> {
-  const { data, error } = await admin.auth.admin.getUserById(
-    traderId,
-  );
+  const { data, error } = await admin.auth.admin.getUserById(traderId);
 
   if (!error && data?.user) {
     return { exists: true };
@@ -591,7 +687,7 @@ async function getAuthUser(
 
   if (error) {
     throw new SafeError(
-      `Could not verify trader authentication account: ${error.message}`,
+      `Could not verify trader Auth account: ${error.message}`,
       502,
     );
   }
@@ -600,53 +696,46 @@ async function getAuthUser(
 }
 
 async function releaseLeaseIfSafe(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   state: OperationState,
 ): Promise<void> {
-  // Never attempt profile lease release after the Auth user is gone.
-  const auth = await getAuthUser(admin, state.traderId);
-  if (!auth.exists) return;
+  try {
+    const auth = await getAuthUser(admin, state.traderId);
+    if (!auth.exists) return;
 
-  const { error } = await admin.rpc(
-    "release_trader_deletion_lease",
-    {
-      p_trader_id: state.traderId,
-      p_admin_id: state.adminId,
-      p_lease_token: state.leaseToken,
-    },
-  );
+    const { error } = await admin.rpc(
+      "release_trader_deletion_lease",
+      {
+        p_trader_id: state.traderId,
+        p_admin_id: state.adminId,
+        p_lease_token: state.leaseToken,
+      },
+    );
 
-  if (error) {
-    console.error("Lease release failed:", error.message);
+    if (error) {
+      console.error("Lease release failed:", error.message);
+    }
+  } catch (error) {
+    console.error("Lease release verification failed:", error);
   }
 }
-
-type ExtendedState = OperationState & {
-  adminId: string;
-  lastLeaseRenewal: number;
-};
 
 function buildState(
   result: Json,
   traderId: string,
-  leaseToken: string,
   adminId: string,
+  leaseToken: string,
   fallbackGeneration = 1,
-): ExtendedState {
+): OperationState {
   const operationId = result.operation_id;
-  const generation = result.execution_generation;
-
-  if (typeof operationId !== "string" || !isUuid(operationId)) {
-    throw new SafeError("Deletion operation ID is missing or invalid", 500);
-  }
+  const rawGeneration = result.execution_generation;
+  const generation = rawGeneration == null
+    ? fallbackGeneration
+    : Number(rawGeneration);
 
   const storeIds = asStringArray(
     result.planned_store_ids ?? result.store_ids,
   );
-
-  if (!storeIds.every(isUuid)) {
-    throw new SafeError("Operation contains an invalid store ID", 500);
-  }
 
   const filesDiscovered = asStringArray(
     result.discovered_file_paths,
@@ -660,38 +749,36 @@ function buildState(
     result.deleted_store_ids,
   );
 
-  // Validate persisted Storage keys before using them.
-  for (const key of [...filesDiscovered, ...filesDeleted]) {
-    parseFileKey(key);
+  const storesExpected = Number(
+    result.stores_expected ?? result.stores_count ?? storeIds.length,
+  );
+
+  if (typeof operationId !== "string" || !isUuid(operationId)) {
+    throw new SafeError("Deletion operation ID is missing or invalid", 500);
   }
 
-  if (!storesDeleted.every(isUuid)) {
-    throw new SafeError("Operation contains an invalid deleted store ID", 500);
-  }
-
-  return {
+  const state: OperationState = {
     operationId,
     traderId,
     adminId,
     leaseToken,
-    generation: typeof generation === "number"
-      ? generation
-      : fallbackGeneration,
+    generation,
     status: String(result.status ?? "preparing"),
     storeIds,
     filesDiscovered,
     filesDeleted,
-    storesExpected: Number(
-      result.stores_expected ?? storeIds.length,
-    ),
+    storesExpected,
     storesDeleted,
     authDeleted: result.auth_deleted === true,
     lastLeaseRenewal: Date.now(),
   };
+
+  assertOperationState(state);
+  return state;
 }
 
 async function findLatestOperation(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   traderId: string,
 ): Promise<Json | null> {
   const { data, error } = await admin
@@ -713,13 +800,13 @@ async function findLatestOperation(
 }
 
 async function startOrResume(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   traderId: string,
   adminId: string,
   leaseToken: string,
   profileExists: boolean,
   authExists: boolean,
-): Promise<ExtendedState | Json> {
+): Promise<OperationState | Json> {
   if (!profileExists && authExists) {
     throw new SafeError(
       "Trader profile is missing while the Auth account still exists. Automatic deletion is unsafe.",
@@ -740,8 +827,10 @@ async function startOrResume(
     if (error) {
       const latest = await findLatestOperation(admin, traderId);
 
-      if (latest?.status === "completed" &&
-          latest?.auth_deleted === true) {
+      if (
+        latest?.status === "completed" &&
+        latest?.auth_deleted === true
+      ) {
         return {
           success: true,
           already_completed: true,
@@ -760,8 +849,10 @@ async function startOrResume(
     if (result.success !== true || result.found !== true) {
       const latest = await findLatestOperation(admin, traderId);
 
-      if (latest?.status === "completed" &&
-          latest?.auth_deleted === true) {
+      if (
+        latest?.status === "completed" &&
+        latest?.auth_deleted === true
+      ) {
         return {
           success: true,
           already_completed: true,
@@ -778,9 +869,8 @@ async function startOrResume(
     return buildState(
       result,
       traderId,
-      leaseToken,
       adminId,
-      1,
+      leaseToken,
     );
   }
 
@@ -830,8 +920,8 @@ async function startOrResume(
     return buildState(
       result,
       traderId,
-      leaseToken,
       adminId,
+      leaseToken,
     );
   }
 
@@ -853,8 +943,12 @@ async function startOrResume(
 
   const result = rpcObject(data);
 
-  if (result.success !== true) {
-    throw new SafeError("Trader deletion preparation was not confirmed", 409);
+  // Validate required fields rather than assuming a success property exists.
+  if (!result.operation_id) {
+    throw new SafeError(
+      "Preparation did not return a deletion operation ID",
+      500,
+    );
   }
 
   result.status = "preparing";
@@ -863,15 +957,15 @@ async function startOrResume(
   return buildState(
     result,
     traderId,
-    leaseToken,
     adminId,
+    leaseToken,
     1,
   );
 }
 
 async function runDeletion(
-  admin: ReturnType<typeof createClient>,
-  state: ExtendedState,
+  admin: AdminClient,
+  state: OperationState,
 ): Promise<Json> {
   await ensureLeaseFresh(admin, state);
 
@@ -883,10 +977,7 @@ async function runDeletion(
     state.status === "inventorying_storage" ||
     state.status === "deleting_storage"
   ) {
-    const inventory = await collectAllTraderFiles(
-      admin,
-      state.storeIds,
-    );
+    const inventory = await collectAllTraderFiles(admin, state);
 
     state.filesDiscovered = mergeStrings(
       state.filesDiscovered,
@@ -900,8 +991,13 @@ async function runDeletion(
       state.filesDiscovered.filter((key) => !actualSet.has(key)),
     );
 
-    await saveProgress(admin, state, "inventorying_storage");
-    await saveProgress(admin, state, "deleting_storage");
+    // Do not move backwards from deleting_storage to inventorying_storage.
+    if (state.status === "inventorying_storage") {
+      await saveProgress(admin, state, "inventorying_storage");
+      await saveProgress(admin, state, "deleting_storage");
+    } else {
+      await saveProgress(admin, state, "deleting_storage");
+    }
 
     await reconcileAndDeleteFiles(
       admin,
@@ -919,10 +1015,7 @@ async function runDeletion(
       "verifying_storage",
     );
 
-    const finalInventory = await collectAllTraderFiles(
-      admin,
-      state.storeIds,
-    );
+    const finalInventory = await collectAllTraderFiles(admin, state);
 
     if (finalInventory.length !== 0) {
       throw new SafeError(
@@ -935,10 +1028,7 @@ async function runDeletion(
   }
 
   if (state.status === "deleting_stores") {
-    const inventory = await collectAllTraderFiles(
-      admin,
-      state.storeIds,
-    );
+    const inventory = await collectAllTraderFiles(admin, state);
 
     if (inventory.length > 0) {
       throw new SafeError(
@@ -954,10 +1044,7 @@ async function runDeletion(
   if (state.status === "deleting_auth") {
     await ensureLeaseFresh(admin, state);
 
-    const remainingFiles = await collectAllTraderFiles(
-      admin,
-      state.storeIds,
-    );
+    const remainingFiles = await collectAllTraderFiles(admin, state);
 
     if (remainingFiles.length > 0) {
       throw new SafeError(
@@ -985,18 +1072,13 @@ async function runDeletion(
       );
     }
 
-    // Final fencing check immediately before deleting Auth.
+    // Final lease and generation check immediately before Auth deletion.
     await ensureLeaseFresh(admin, state);
 
-    const authBeforeDelete = await getAuthUser(
-      admin,
-      state.traderId,
-    );
+    const authBeforeDelete = await getAuthUser(admin, state.traderId);
 
     if (authBeforeDelete.exists) {
-      const { error } = await admin.auth.admin.deleteUser(
-        state.traderId,
-      );
+      const { error } = await admin.auth.admin.deleteUser(state.traderId);
 
       if (error && !isAuthUserMissing(error)) {
         throw new SafeError(
@@ -1006,11 +1088,8 @@ async function runDeletion(
       }
     }
 
-    // Do not infer success from deleteUser's response alone.
-    const authAfterDelete = await getAuthUser(
-      admin,
-      state.traderId,
-    );
+    // Never infer success from the delete request response alone.
+    const authAfterDelete = await getAuthUser(admin, state.traderId);
 
     if (authAfterDelete.exists) {
       throw new SafeError(
@@ -1028,10 +1107,8 @@ async function runDeletion(
     );
 
     if (confirmError) {
-      // The Auth account may already be gone. A later request
-      // must recover through resume_trader_deletion_after_auth.
       throw new SafeError(
-        `Auth was removed, but database confirmation failed. Resume recovery is required: ${confirmError.message}`,
+        `Auth was removed, but database confirmation failed. Post-auth recovery is required: ${confirmError.message}`,
         409,
       );
     }
@@ -1079,11 +1156,14 @@ Deno.serve(async (req: Request) => {
   }
 
   if (req.method !== "POST") {
-    return response({ success: false, error: "Method not allowed" }, 405);
+    return response(
+      { success: false, error: "Method not allowed" },
+      405,
+    );
   }
 
-  let state: ExtendedState | null = null;
-  let admin: ReturnType<typeof createClient> | null = null;
+  let state: OperationState | null = null;
+  let admin: AdminClient | null = null;
   let shouldReleaseLease = false;
 
   try {
@@ -1139,7 +1219,10 @@ Deno.serve(async (req: Request) => {
       adminProfile.role !== "admin" ||
       adminProfile.is_active !== true
     ) {
-      throw new SafeError("Active administrator access is required", 403);
+      throw new SafeError(
+        "Active administrator access is required",
+        403,
+      );
     }
 
     const body = asObject(await req.json());
@@ -1152,7 +1235,7 @@ Deno.serve(async (req: Request) => {
     const { data: traderProfile, error: traderProfileError } =
       await admin
         .from("profiles")
-        .select("id, role, deletion_pending")
+        .select("id, role")
         .eq("id", traderId)
         .maybeSingle();
 
@@ -1163,13 +1246,16 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const authStatus = await getAuthUser(admin, traderId);
     const profileExists = Boolean(traderProfile);
 
     if (profileExists && traderProfile.role !== "trader") {
-      throw new SafeError("The requested account is not a trader", 409);
+      throw new SafeError(
+        "The requested account is not a trader",
+        409,
+      );
     }
 
+    const authStatus = await getAuthUser(admin, traderId);
     const leaseToken = crypto.randomUUID();
 
     const prepared = await startOrResume(
@@ -1185,9 +1271,7 @@ Deno.serve(async (req: Request) => {
       return response(prepared);
     }
 
-    state = prepared as ExtendedState;
-
-    // Release is safe only while the trader's Auth account still exists.
+    state = prepared as OperationState;
     shouldReleaseLease = authStatus.exists;
 
     const result = await runDeletion(admin, state);
